@@ -2,7 +2,7 @@
 
 A Kotlin Multiplatform runtime that takes over what ViewModels do: events, state, workflows and navigation. SwiftUI and Compose stay native and state-driven. AI is optional.
 
-**Status: pre-1.0.** The runtime, capabilities, optional agent, recording and versioning work. Apple's on-device model is an opt-in on iOS; Android has no model engine. Device performance is not yet measured.
+**Status: pre-1.0.** The runtime, capabilities, optional agent, recording and versioning work. Apple's on-device model is an opt-in on iOS; Android has no model engine. Android performance is not yet measured.
 
 | Document | Contents |
 |---|---|
@@ -63,4 +63,4 @@ Android needs `local.properties` with `sdk.dir`.
 - Session expiry is checked when something is attempted, not by a timer.
 - `AuditPolicy.METADATA_WITH_REDACTED_INPUT` records metadata only.
 - `InteractionCompleted` telemetry is declared but not emitted.
-- Performance has been measured on a desktop JVM only, not on devices (Phase 5).
+- Runtime overhead is measured on one iPhone ([report](docs/benchmarks/runtime-device.md)). UI rendering, cold launch, battery and Android are not measured.

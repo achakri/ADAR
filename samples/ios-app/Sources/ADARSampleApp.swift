@@ -37,7 +37,11 @@ final class AppEnvironment {
 struct ADARSampleApp: App {
     var body: some Scene {
         WindowGroup {
-            RootView()
+            if UserDefaults.standard.bool(forKey: "benchmark") {
+                BenchmarkView()
+            } else {
+                RootView()
+            }
         }
     }
 }
