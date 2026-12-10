@@ -14,7 +14,6 @@ import io.adar.contracts.DenialReason
 import io.adar.contracts.EventSource
 import io.adar.contracts.NavigationRequest
 import io.adar.contracts.ScreenLifecycle
-import io.adar.contracts.SideEffect
 import io.adar.contracts.invoke
 import io.adar.observability.TelemetryEvent
 import io.adar.testing.ADARTestScope
@@ -180,7 +179,7 @@ class RuntimeTest {
     }
 
     @Test
-    fun unknownSideEffectingAndUnauthorizedCapabilitiesNeverRun() {
+    fun unknownAndUnauthorizedCapabilitiesNeverRun() {
         val protected = fetch(access = AccessRequirement(AuthRequirement.AUTHENTICATED))
         runADARTest({ testApp(protected) }) {
             val screen = screen(HomeScreen)
@@ -192,13 +191,6 @@ class RuntimeTest {
                 denials().map { it.reason }.toSet(),
             )
             assertTrue(protected.invocations.isEmpty())
-        }
-        val write = fetch(sideEffect = SideEffect.REVERSIBLE)
-        runADARTest({ testApp(write) }) {
-            screen(HomeScreen).send(ListEvent.Load("a"))
-            awaitIdle()
-            assertEquals("UnauthorizedOperation", screen(HomeScreen).currentState.error)
-            assertTrue(write.invocations.isEmpty())
         }
     }
 

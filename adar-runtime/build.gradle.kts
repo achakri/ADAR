@@ -9,6 +9,7 @@ kotlin {
             api(projects.adarNavigation)
             api(projects.adarCapabilities)
             api(projects.adarObservability)
+            api(projects.adarSecurity)
         }
         commonTest.dependencies {
             implementation(projects.adarTesting)

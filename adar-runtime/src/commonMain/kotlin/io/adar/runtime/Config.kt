@@ -3,13 +3,20 @@ package io.adar.runtime
 import io.adar.capabilities.Capability
 import io.adar.capabilities.CapabilityProvider
 import io.adar.contracts.ADARClock
+import io.adar.contracts.AccessRequirement
 import io.adar.contracts.Destination
 import io.adar.contracts.IdGenerator
 import io.adar.contracts.SessionProvider
+import io.adar.navigation.DeepLinkResolver
+import io.adar.navigation.NavigationGuard
 import io.adar.observability.ADARTelemetry
 import io.adar.observability.DiagnosticLevel
+import io.adar.security.CapabilityAuthorizer
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 public data class ADARDispatchers(val main: CoroutineDispatcher, val default: CoroutineDispatcher) {
     public companion object {
@@ -21,11 +28,22 @@ public data class RuntimeLimits(
     val maxConcurrentOperations: Int = 8,
     /** Number of recent event ids each lane remembers for duplicate detection. */
     val dedupWindow: Int = 512,
+    val confirmationTimeout: Duration = 2.minutes,
+    /** Side-effecting operations kept visible in the application state. */
+    val retainedOperations: Int = 20,
+    val idempotencyCacheTtl: Duration = 5.minutes,
+    val shutdownGrace: Duration = 2.seconds,
 )
 
 public class ADARConfigBuilder internal constructor() {
     public lateinit var applicationId: String
     public lateinit var startDestination: Destination
+
+    /** Shown when nobody is signed in and the current screens require it. */
+    public var unauthenticatedDestination: Destination? = null
+
+    /** A string previously returned by `ADARPlatformBridge.saveState()`. */
+    public var restoredState: String? = null
     public var sessionProvider: SessionProvider = SessionProvider.Anonymous
     public var dispatchers: ADARDispatchers = ADARDispatchers.Default
     public var clock: ADARClock = ADARClock.System
@@ -39,6 +57,21 @@ public class ADARConfigBuilder internal constructor() {
 
     internal val screens = mutableListOf<ScreenDefinition<*, *, *>>()
     internal val capabilities = mutableListOf<Capability<*, *>>()
+    internal val authorizers = mutableListOf<CapabilityAuthorizer>()
+    internal val guards = mutableListOf<NavigationGuard>()
+    internal var deepLinkResolver: DeepLinkResolver? = null
+
+    public fun authorizer(authorizer: CapabilityAuthorizer) {
+        authorizers += authorizer
+    }
+
+    public fun navigationGuard(guard: NavigationGuard) {
+        guards += guard
+    }
+
+    public fun deepLinks(resolver: DeepLinkResolver) {
+        deepLinkResolver = resolver
+    }
 
     public fun registerScreen(definition: ScreenDefinition<*, *, *>) {
         screens += definition
@@ -59,6 +92,12 @@ public class ADARConfigBuilder internal constructor() {
         check(duplicates.isEmpty()) { "Duplicate screen ids: $duplicates" }
         check(screens.any { it.screenId == startDestination.id }) {
             "startDestination '${startDestination.id}' has no registered screen"
+        }
+        unauthenticatedDestination?.let { destination ->
+            val screen = screens.firstOrNull { it.screenId == destination.id }
+            check(screen != null && screen.access == AccessRequirement.None) {
+                "unauthenticatedDestination '${destination.id}' must be a registered screen open to anyone"
+            }
         }
         check(limits.maxConcurrentOperations > 0 && limits.dedupWindow > 0) { "limits must be positive" }
     }

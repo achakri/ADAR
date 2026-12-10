@@ -2,120 +2,338 @@ package io.adar.runtime.internal
 
 import io.adar.capabilities.Capability
 import io.adar.capabilities.CapabilityContext
+import io.adar.capabilities.CapabilityDescriptor
 import io.adar.capabilities.CapabilityRegistry
 import io.adar.capabilities.CommandOrigin
+import io.adar.contracts.ADARBuiltInEffect
 import io.adar.contracts.ADARCommand
 import io.adar.contracts.ADARError
 import io.adar.contracts.ADARProtocol
+import io.adar.contracts.ADARSession
+import io.adar.contracts.CancellationScope
 import io.adar.contracts.CapabilityResult
 import io.adar.contracts.DenialReason
+import io.adar.contracts.OperationPhase
 import io.adar.contracts.SideEffect
 import io.adar.observability.TelemetryEvent
+import io.adar.security.PolicyDecision
+import io.adar.security.PolicyEngine
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonElement
+import kotlin.time.Duration
 
-/**
- * Runs one capability command through the governance pipeline (ARCHITECTURE section 8).
- * Job tracking, supersede and cancellation belong to the originating screen lane.
- */
+/** Code of a failure after which the side effect may or may not have happened. */
+internal const val OUTCOME_UNKNOWN_CODE: String = "outcome_unknown"
+
+internal class CommandRequest(
+    val command: ADARCommand.Invoke,
+    val correlationId: String,
+    /** Position among the commands of one transition. */
+    val index: Int,
+    /** Session epoch when the command was produced. */
+    val epoch: Long,
+)
+
+/** How a running command reports back to whoever tracks it. */
+internal interface ExecutionControl {
+    fun requestConfirmation(effect: ADARBuiltInEffect.ConfirmationRequired)
+
+    /** Claims the right to run. False when the command was cancelled first. */
+    fun tryStartExecuting(): Boolean
+}
+
+private data class IdempotencyKey(val subject: String?, val capabilityId: String, val key: String)
+
+private class IdempotentCall(
+    val input: JsonElement,
+    val result: CompletableDeferred<CapabilityResult<Any?>> = CompletableDeferred(),
+    var completedAtMillis: Long? = null,
+)
+
+/** The governance pipeline of ARCHITECTURE section 8. Every command goes through it, in order. */
 internal class ExecutionManager(
     private val registry: CapabilityRegistry,
+    private val policy: PolicyEngine,
     private val environment: Environment,
     maxConcurrent: Int,
+    private val confirmationTimeout: Duration,
+    private val idempotencyTtl: Duration,
 ) {
     private val permits = Semaphore(maxConcurrent)
+    private val confirmations = MutableStateFlow<Map<String, CompletableDeferred<Boolean>>>(emptyMap())
+    private val mutex = Mutex()
+    private val calls = HashMap<IdempotencyKey, IdempotentCall>()
 
-    suspend fun execute(command: ADARCommand.Invoke, correlationId: String): CapabilityResult<Any?> {
-        val id = command.capabilityId
-        val capability = registry.capability(id)
-            ?: return deny(correlationId, ADARError.UnauthorizedOperation(id, DenialReason.UNKNOWN_CAPABILITY))
-        val descriptor = capability.descriptor
-        // Phase 1 runs read-only capabilities only; side effects need the Phase 2 policy engine.
-        if (descriptor.sideEffect != SideEffect.READ_ONLY) {
-            return deny(correlationId, ADARError.UnauthorizedOperation(id, DenialReason.AUTHORIZER_DENIED))
-        }
-        val session = environment.session()
-        accessDenial(id, descriptor.access, session, environment.clock.nowMillis())
-            ?.let { return deny(correlationId, it) }
-        environment.record {
-            TelemetryEvent.AuthorizationDecided(it, correlationId, id, CommandOrigin.REDUCER.name, true, null)
-        }
-        @Suppress("UNCHECKED_CAST")
-        return run(
-            capability as Capability<Any?, Any?>,
-            command,
-            CapabilityContext(correlationId, command.idempotencyKey, CommandOrigin.REDUCER, session.epoch, attempt = 1),
-        )
+    fun sideEffectOf(capabilityId: String): SideEffect? = registry.descriptor(capabilityId)?.sideEffect
+
+    fun resolveConfirmation(confirmationId: String, approved: Boolean) {
+        confirmations.value[confirmationId]?.complete(approved)
     }
 
-    private suspend fun run(
-        capability: Capability<Any?, Any?>,
-        command: ADARCommand.Invoke,
-        context: CapabilityContext,
-    ): CapabilityResult<Any?> {
+    /** Forgets finished results; calls still in flight are left to complete. */
+    suspend fun clearCompleted() {
+        mutex.withLock { calls.entries.removeAll { it.value.completedAtMillis != null } }
+    }
+
+    suspend fun execute(request: CommandRequest, control: ExecutionControl): CapabilityResult<Any?> {
+        val id = request.command.capabilityId
+        // 1. Resolve: anything not registered is denied.
+        val registered = registry.capability(id)
+            ?: return deny(request, ADARError.UnauthorizedOperation(id, DenialReason.UNKNOWN_CAPABILITY))
+        @Suppress("UNCHECKED_CAST")
+        val capability = registered as Capability<Any?, Any?>
         val descriptor = capability.descriptor
-        val id = descriptor.id
-        if (command.inputVersion != descriptor.key.version) return invalid(id, "input version mismatch")
+
+        // 3. Authorize, before looking at the input or bothering the user.
+        val decision = authorize(descriptor, request)
+        if (decision is PolicyDecision.Deny) return deny(request, decision.error)
+
+        // 4 and 5. Input schema, then domain constraints.
+        if (request.command.inputVersion != descriptor.key.version) return invalid(id, "input version mismatch")
         val input = try {
-            ADARProtocol.json.decodeFromJsonElement(descriptor.key.input, command.input)
+            ADARProtocol.json.decodeFromJsonElement(descriptor.key.input, request.command.input)
         } catch (e: IllegalArgumentException) { // includes SerializationException
             return invalid(id, "input does not decode")
         }
-        return permits.withPermit {
-            val started = environment.clock.nowMillis()
-            val result = try {
-                val violations = capability.validate(input)
-                if (violations.isNotEmpty()) {
-                    invalid(id, violations.joinToString())
-                } else {
-                    withTimeoutOrNull(descriptor.timeout) { checked(capability, capability.execute(input, context)) }
-                        ?: CapabilityResult.Failure(
-                            ADARError.ExecutionTimeout(id, descriptor.timeout.inWholeMilliseconds, outcomeUnknown = false),
-                        )
-                }
-            } catch (e: CancellationException) {
-                // Rethrow only when this job was cancelled; a capability's own timeout is a failure.
-                currentCoroutineContext().ensureActive()
-                failed(id)
-            } catch (e: Exception) {
-                failed(id)
+        val violations = try {
+            capability.validate(input)
+        } catch (e: Exception) {
+            return failed(id, descriptor.sideEffect, executed = false)
+        }
+        if (violations.isNotEmpty()) return invalid(id, violations.joinToString())
+
+        val needsConfirmation = decision is PolicyDecision.RequireConfirmation
+        if (descriptor.sideEffect == SideEffect.READ_ONLY) {
+            if (needsConfirmation) confirm(capability, input, request, control)?.let { return it }
+            return withRetries(capability, input, request, control)
+        }
+
+        // 6. Idempotency.
+        val key = request.command.idempotencyKey
+            ?: if (descriptor.sideEffect == SideEffect.FINANCIAL_OR_IRREVERSIBLE) {
+                return invalid(id, "an explicit idempotency key is required")
+            } else {
+                "${request.correlationId}:$id:${request.index}"
             }
-            environment.record {
-                TelemetryEvent.CapabilityCompleted(
-                    it, context.correlationId, id, context.attempt, it - started,
-                    result is CapabilityResult.Success, descriptor.sideEffect,
-                )
-            }
-            result
+        return once(IdempotencyKey(subject(), id, key), request, control) {
+            // 7. Confirmation, then 9. execute exactly once.
+            val refused = if (needsConfirmation) confirm(capability, input, request, control) else null
+            refused ?: attempt(capability, input, request.copyKey(key), control, 1)
         }
     }
 
-    /** Result validation: the output must be encodable by the declared serializer. */
+    private fun CommandRequest.copyKey(key: String) =
+        CommandRequest(command.copy(idempotencyKey = key), correlationId, index, epoch)
+
+    private fun subject(): String? = (environment.session() as? ADARSession.Authenticated)?.subjectRef
+
+    private fun authorize(descriptor: CapabilityDescriptor<*, *>, request: CommandRequest): PolicyDecision {
+        val session = environment.session()
+        return policy.authorize(descriptor, CommandOrigin.REDUCER, session, session.epoch, request.epoch)
+    }
+
+    /** Null when the user approved and the session still allows it. */
+    private suspend fun confirm(
+        capability: Capability<Any?, Any?>,
+        input: Any?,
+        request: CommandRequest,
+        control: ExecutionControl,
+    ): CapabilityResult.Failure? {
+        val descriptor = capability.descriptor
+        val summary = try {
+            capability.confirmationSummary(input)
+        } catch (e: Exception) {
+            return failed(descriptor.id, descriptor.sideEffect, executed = false)
+        }
+        val confirmationId = environment.ids.next()
+        val answer = CompletableDeferred<Boolean>()
+        confirmations.update { it + (confirmationId to answer) }
+        val approved = try {
+            control.requestConfirmation(
+                ADARBuiltInEffect.ConfirmationRequired(confirmationId, descriptor.id, descriptor.sideEffect, summary),
+            )
+            withTimeoutOrNull(confirmationTimeout) { answer.await() }
+        } finally {
+            confirmations.update { it - confirmationId }
+        }
+        return when (approved) {
+            null -> CapabilityResult.Failure(
+                ADARError.OperationCancelled(request.correlationId, CancellationScope.BUSINESS),
+            )
+            false -> deny(request, ADARError.UnauthorizedOperation(descriptor.id, DenialReason.CONFIRMATION_DECLINED))
+            // The session may have changed while the dialog was open.
+            true -> (authorize(descriptor, request) as? PolicyDecision.Deny)?.let { deny(request, it.error) }
+        }
+    }
+
+    /** Runs [block] for the first caller of [key]; later callers share its result. Only successes are kept. */
+    private suspend fun once(
+        key: IdempotencyKey,
+        request: CommandRequest,
+        control: ExecutionControl,
+        block: suspend () -> CapabilityResult<Any?>,
+    ): CapabilityResult<Any?> {
+        var primary = false
+        val call = mutex.withLock {
+            val now = environment.clock.nowMillis()
+            calls.entries.removeAll { entry ->
+                entry.value.completedAtMillis?.let { now - it >= idempotencyTtl.inWholeMilliseconds } == true
+            }
+            calls.getOrPut(key) {
+                primary = true
+                IdempotentCall(request.command.input)
+            }
+        }
+        if (!primary) {
+            if (call.input != request.command.input) {
+                return invalid(key.capabilityId, "idempotency key reused with different input")
+            }
+            // A joiner cannot cancel work it does not own.
+            if (!control.tryStartExecuting()) return cancelled(request)
+            return call.result.await()
+        }
+        var result: CapabilityResult<Any?> = cancelled(request)
+        try {
+            result = block()
+        } finally {
+            // NonCancellable so waiters are released even when this coroutine is cancelled.
+            withContext(NonCancellable) {
+                mutex.withLock {
+                    // Failures may be retried with the same key; the backend stays authoritative.
+                    if (result is CapabilityResult.Success) {
+                        call.completedAtMillis = environment.clock.nowMillis()
+                    } else {
+                        calls.remove(key)
+                    }
+                }
+            }
+            call.result.complete(result)
+        }
+        return result
+    }
+
+    private suspend fun withRetries(
+        capability: Capability<Any?, Any?>,
+        input: Any?,
+        request: CommandRequest,
+        control: ExecutionControl,
+    ): CapabilityResult<Any?> {
+        val retry = capability.descriptor.retry
+        var wait = retry.initialDelay
+        var number = 1
+        while (true) {
+            val result = attempt(capability, input, request, control, number)
+            val retryable = result is CapabilityResult.Failure && result.error.retryable
+            if (!retryable || number >= retry.maxAttempts) return result
+            delay(wait)
+            wait *= retry.multiplier
+            number++
+        }
+    }
+
+    private suspend fun attempt(
+        capability: Capability<Any?, Any?>,
+        input: Any?,
+        request: CommandRequest,
+        control: ExecutionControl,
+        number: Int,
+    ): CapabilityResult<Any?> = permits.withPermit {
+        if (!control.tryStartExecuting()) return@withPermit cancelled(request)
+        val descriptor = capability.descriptor
+        val id = descriptor.id
+        val sideEffect = descriptor.sideEffect
+        val context = CapabilityContext(
+            request.correlationId, request.command.idempotencyKey, CommandOrigin.REDUCER, request.epoch, number,
+        )
+        // 8. Audit before.
+        environment.record {
+            TelemetryEvent.AuthorizationDecided(it, request.correlationId, id, CommandOrigin.REDUCER.name, true, null)
+        }
+        val started = environment.clock.nowMillis()
+        val result = try {
+            withTimeoutOrNull(descriptor.timeout) { checked(capability, capability.execute(input, context)) }
+                ?: CapabilityResult.Failure(
+                    ADARError.ExecutionTimeout(
+                        id, descriptor.timeout.inWholeMilliseconds, outcomeUnknown = sideEffect != SideEffect.READ_ONLY,
+                    ),
+                )
+        } catch (e: CancellationException) {
+            // Rethrow only when this job was cancelled; a capability's own timeout is a failure.
+            currentCoroutineContext().ensureActive()
+            failed(id, sideEffect, executed = true)
+        } catch (e: Exception) {
+            failed(id, sideEffect, executed = true)
+        }
+        // 11. Audit after.
+        environment.record {
+            TelemetryEvent.CapabilityCompleted(
+                it, request.correlationId, id, number, it - started, result is CapabilityResult.Success, sideEffect,
+            )
+        }
+        result
+    }
+
+    /** 10. Result validation: the output must be encodable by the declared serializer. */
     private fun checked(capability: Capability<Any?, Any?>, result: CapabilityResult<Any?>): CapabilityResult<Any?> {
         if (result is CapabilityResult.Success) {
             try {
                 ADARProtocol.json.encodeToJsonElement(capability.descriptor.key.output, result.value)
             } catch (e: Exception) {
-                return invalid(capability.descriptor.id, "output does not match its schema")
+                val descriptor = capability.descriptor
+                return if (descriptor.sideEffect == SideEffect.READ_ONLY) {
+                    invalid(descriptor.id, "output does not match its schema")
+                } else {
+                    failed(descriptor.id, descriptor.sideEffect, executed = true)
+                }
             }
         }
         return result
     }
 
-    private fun deny(correlationId: String, error: ADARError.UnauthorizedOperation): CapabilityResult.Failure {
+    private fun deny(request: CommandRequest, error: ADARError.UnauthorizedOperation): CapabilityResult.Failure {
         environment.record {
-            TelemetryEvent.AuthorizationDecided(it, correlationId, error.subject, CommandOrigin.REDUCER.name, false, error.reason)
+            TelemetryEvent.AuthorizationDecided(
+                it, request.correlationId, error.subject, CommandOrigin.REDUCER.name, false, error.reason,
+            )
         }
         return CapabilityResult.Failure(error)
     }
 
+    private fun cancelled(request: CommandRequest) = CapabilityResult.Failure(
+        ADARError.OperationCancelled(request.correlationId, CancellationScope.BUSINESS),
+    )
+
     private fun invalid(capabilityId: String, detail: String) =
         CapabilityResult.Failure(ADARError.SchemaValidationFailed(capabilityId, detail))
 
-    private fun failed(capabilityId: String) =
-        CapabilityResult.Failure(ADARError.CapabilityExecutionFailed(capabilityId, "exception", retryable = false))
+    private fun failed(capabilityId: String, sideEffect: SideEffect, executed: Boolean) = CapabilityResult.Failure(
+        ADARError.CapabilityExecutionFailed(
+            capabilityId,
+            if (executed && sideEffect != SideEffect.READ_ONLY) OUTCOME_UNKNOWN_CODE else "exception",
+            retryable = false,
+        ),
+    )
+}
+
+internal fun operationPhaseOf(result: CapabilityResult<Any?>): OperationPhase = when (result) {
+    is CapabilityResult.Success -> OperationPhase.SUCCEEDED
+    is CapabilityResult.Failure -> {
+        val error = result.error
+        val unknown = (error is ADARError.ExecutionTimeout && error.outcomeUnknown) ||
+            (error is ADARError.CapabilityExecutionFailed && error.code == OUTCOME_UNKNOWN_CODE)
+        if (unknown) OperationPhase.OUTCOME_UNKNOWN else OperationPhase.FAILED
+    }
 }

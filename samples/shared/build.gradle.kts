@@ -14,6 +14,7 @@ kotlin {
             export(projects.adarNavigation)
             export(projects.adarCapabilities)
             export(projects.adarRuntime)
+            export(projects.adarSecurity)
         }
     }
     sourceSets {
@@ -23,6 +24,7 @@ kotlin {
             api(projects.adarNavigation)
             api(projects.adarCapabilities)
             api(projects.adarRuntime)
+            api(projects.adarSecurity)
         }
         commonTest.dependencies {
             implementation(projects.adarTesting)

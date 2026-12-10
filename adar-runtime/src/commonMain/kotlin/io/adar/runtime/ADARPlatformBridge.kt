@@ -32,4 +32,15 @@ public class ADARPlatformBridge(runtime: ADARApplicationRuntime) {
     public fun connectivity(state: Connectivity) {
         runtime.postConnectivity(state)
     }
+
+    public fun resolveConfirmation(confirmationId: String, approved: Boolean) {
+        runtime.postConfirmation(confirmationId, approved)
+    }
+
+    public fun openDeepLink(uri: String) {
+        runtime.postDeepLink(uri)
+    }
+
+    /** Navigation plus the state of screens that set `persistState`. Pass it back as `restoredState`. */
+    public fun saveState(): String = runtime.saveState()
 }

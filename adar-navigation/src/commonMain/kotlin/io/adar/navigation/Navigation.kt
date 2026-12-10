@@ -68,6 +68,18 @@ public class NavigationCoordinator(
         }
     }
 
+    /** Null when [destination] is registered, its parameters decode and every guard allows it. */
+    public fun validate(destination: Destination, origin: NavigationOrigin, session: ADARSession): ADARError? {
+        val spec = specs[destination.id]
+            ?: return ADARError.UnauthorizedOperation(destination.id, DenialReason.DESTINATION_NOT_REGISTERED)
+        try {
+            ADARProtocol.json.decodeFromJsonElement(spec.key.params, destination.params)
+        } catch (e: IllegalArgumentException) { // includes SerializationException
+            return ADARError.SchemaValidationFailed(destination.id, "destination parameters do not decode")
+        }
+        return guards.firstNotNullOfOrNull { it.check(spec, origin, session) }
+    }
+
     private fun add(
         destination: Destination,
         kept: List<BackStackEntry>,
@@ -75,19 +87,7 @@ public class NavigationCoordinator(
         origin: NavigationOrigin,
         session: ADARSession,
     ): NavigationOutcome {
-        val spec = specs[destination.id] ?: return NavigationOutcome.Rejected(
-            ADARError.UnauthorizedOperation(destination.id, DenialReason.DESTINATION_NOT_REGISTERED),
-        )
-        try {
-            ADARProtocol.json.decodeFromJsonElement(spec.key.params, destination.params)
-        } catch (e: IllegalArgumentException) { // includes SerializationException
-            return NavigationOutcome.Rejected(
-                ADARError.SchemaValidationFailed(destination.id, "destination parameters do not decode"),
-            )
-        }
-        guards.forEach { guard ->
-            guard.check(spec, origin, session)?.let { return NavigationOutcome.Rejected(it) }
-        }
+        validate(destination, origin, session)?.let { return NavigationOutcome.Rejected(it) }
         val entry = BackStackEntry(ids.next(), destination)
         return NavigationOutcome.Accepted(NavigationState(kept + entry), listOf(entry), removed)
     }

@@ -25,6 +25,7 @@ public class ScreenDefinition<P, S : ADARScreenState, E : ADARScreenEvent> inter
     internal val resultMappers: Map<String, (CapabilityResult<Any?>) -> E?>,
     internal val lifecycleMapper: ((ScreenLifecycle) -> E?)?,
     internal val validator: StateValidator<S>?,
+    internal val persistState: Boolean,
 ) {
     public val screenId: String get() = destination.id
 
@@ -51,6 +52,12 @@ public class ScreenBuilder<P, S : ADARScreenState, E : ADARScreenEvent> internal
     public var stateSchemaVersion: Int = 1
     public var eventSchemaVersion: Int = 1
     public var access: AccessRequirement = AccessRequirement.None
+
+    /**
+     * Include this screen's state in `saveState()`. Mark in-flight flags `@Transient` so a restored
+     * screen does not claim to be busy with work that died with the process.
+     */
+    public var persistState: Boolean = false
 
     private var initialState: ((P) -> S)? = null
     private var reducer: StateProjector<S, E>? = null
@@ -88,7 +95,7 @@ public class ScreenBuilder<P, S : ADARScreenState, E : ADARScreenEvent> internal
         destination, state, events, stateSchemaVersion, eventSchemaVersion, access,
         checkNotNull(initialState) { "Screen '${destination.id}' needs initialState { }" },
         checkNotNull(reducer) { "Screen '${destination.id}' needs a reducer { }" },
-        resultMappers.toMap(), lifecycleMapper, validator,
+        resultMappers.toMap(), lifecycleMapper, validator, persistState,
     )
 }
 

@@ -11,12 +11,15 @@ import io.adar.contracts.ADAREventTypes
 import io.adar.contracts.ADARProtocol
 import io.adar.contracts.ADARScreenEvent
 import io.adar.contracts.ADARScreenState
+import io.adar.contracts.ADARSession
 import io.adar.contracts.ADARStateUpdate
 import io.adar.contracts.CancellationScope
 import io.adar.contracts.CapabilityResult
+import io.adar.contracts.DenialReason
 import io.adar.contracts.EventSource
 import io.adar.contracts.InternalADARApi
 import io.adar.contracts.ScreenLifecycle
+import io.adar.contracts.SideEffect
 import io.adar.contracts.UpdateSource
 import io.adar.observability.TelemetryEvent
 import io.adar.runtime.ADARScreen
@@ -40,6 +43,9 @@ internal sealed interface LaneMessage {
     class Result(val token: Long, val result: CapabilityResult<Any?>) : LaneMessage
     class Cancel(val correlationId: String) : LaneMessage
     class Effect(val effect: ADARAppEffect) : LaneMessage
+
+    /** The outcome of side-effecting work owned by the OperationManager. */
+    class Outcome(val capabilityId: String, val correlationId: String, val result: CapabilityResult<Any?>) : LaneMessage
 }
 
 private class Pending(
@@ -61,6 +67,9 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     val mainScope: CoroutineScope,
     private val environment: Environment,
     private val executor: ExecutionManager,
+    private val operations: OperationManager,
+    /** Who this screen was created for; its commands never run for a different user. */
+    private val owner: String?,
     private val navigate: (ADARCommand.Navigate, correlationId: String, originInstanceId: String) -> Unit,
     dedupWindow: Int,
 ) {
@@ -135,6 +144,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             }
             is LaneMessage.Cancel -> cancelWork(message.correlationId)
             is LaneMessage.Effect -> effects.trySend(message.effect)
+            is LaneMessage.Outcome -> deliver(message.capabilityId, message.correlationId, message.result)
         }
     }
 
@@ -211,12 +221,12 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             }
         }
         transition.effects.forEach { effects.trySend(it) }
-        transition.commands.forEach { run(it, correlationId) }
+        transition.commands.forEachIndexed { index, command -> run(command, correlationId, index) }
     }
 
-    private fun run(command: ADARCommand, correlationId: String) {
+    private fun run(command: ADARCommand, correlationId: String, index: Int) {
         when (command) {
-            is ADARCommand.Invoke -> invoke(command, correlationId)
+            is ADARCommand.Invoke -> invoke(command, correlationId, index)
             is ADARCommand.Navigate -> navigate(command, correlationId, instanceId)
             is ADARCommand.EmitScreenEvent -> {
                 val error = ADARError.UnsupportedEvent(command.eventType, command.instanceId)
@@ -225,7 +235,19 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         }
     }
 
-    private fun invoke(command: ADARCommand.Invoke, correlationId: String) {
+    private fun invoke(command: ADARCommand.Invoke, correlationId: String, index: Int) {
+        val session = environment.session()
+        if (owner != null && owner != (session as? ADARSession.Authenticated)?.subjectRef) {
+            val error = ADARError.UnauthorizedOperation(command.capabilityId, DenialReason.SESSION_INVALID)
+            inbox.trySend(LaneMessage.Outcome(command.capabilityId, correlationId, CapabilityResult.Failure(error)))
+            return
+        }
+        val request = CommandRequest(command, correlationId, index, session.epoch)
+        val sideEffect = executor.sideEffectOf(command.capabilityId)
+        if (sideEffect != null && sideEffect != SideEffect.READ_ONLY) {
+            operations.submit(request, sideEffect, instanceId)
+            return
+        }
         command.supersedeKey?.let { key ->
             val stale = pending.filterValues { it.supersedeKey == key }.keys.toList()
             stale.forEach { token ->
@@ -241,13 +263,27 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         pending[token] = work
         // LAZY so the job is recorded before it can possibly finish.
         val job = scope.launch(start = CoroutineStart.LAZY) {
-            inbox.trySend(LaneMessage.Result(token, executor.execute(command, correlationId)))
+            inbox.trySend(LaneMessage.Result(token, executor.execute(request, readControl())))
         }
         work.job = job
         job.start()
     }
 
+    /** Reads live and die with this screen, so they are always allowed to start. */
+    private fun readControl() = object : ExecutionControl {
+        override fun requestConfirmation(effect: ADARBuiltInEffect.ConfirmationRequired) {
+            effects.trySend(effect)
+        }
+
+        override fun tryStartExecuting(): Boolean = true
+    }
+
+    fun deliverOutcome(capabilityId: String, correlationId: String, result: CapabilityResult<Any?>) {
+        inbox.trySend(LaneMessage.Outcome(capabilityId, correlationId, result))
+    }
+
     private fun cancelWork(correlationId: String) {
+        operations.cancel(correlationId)
         val matching = pending.filterValues { it.correlationId == correlationId }.keys.toList()
         if (matching.isEmpty()) return
         environment.record { TelemetryEvent.Cancelled(it, correlationId, CancellationScope.UI) }

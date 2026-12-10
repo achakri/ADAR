@@ -48,4 +48,12 @@ public data class ADARApplicationState(
 
 public sealed interface ADARBuiltInEffect : ADARAppEffect {
     public data class ErrorOccurred(val error: ADARError) : ADARBuiltInEffect
+
+    /** Answer with `resolveConfirmation`. [summary] comes from the capability, never from a model. */
+    public data class ConfirmationRequired(
+        val confirmationId: String,
+        val capabilityId: String,
+        val sideEffect: SideEffect,
+        val summary: String,
+    ) : ADARBuiltInEffect
 }

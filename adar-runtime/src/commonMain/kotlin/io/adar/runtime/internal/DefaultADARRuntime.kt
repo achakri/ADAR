@@ -5,6 +5,13 @@ package io.adar.runtime.internal
 import io.adar.capabilities.CapabilityRegistry
 import io.adar.contracts.ADARApplicationState
 import io.adar.contracts.ADARBuiltInEffect
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.Serializable
+import io.adar.security.PolicyEngine
+import io.adar.contracts.CapabilityResult
+import io.adar.contracts.ADARScreenState
+import io.adar.contracts.ADARScreenEvent
+import io.adar.contracts.ADARAppEffect
 import io.adar.contracts.ADARCommand
 import io.adar.contracts.ADARError
 import io.adar.contracts.ADAREventEnvelope
@@ -24,7 +31,6 @@ import io.adar.contracts.NavigationRequest
 import io.adar.contracts.NavigationState
 import io.adar.navigation.DestinationSpec
 import io.adar.navigation.NavigationCoordinator
-import io.adar.navigation.NavigationGuard
 import io.adar.navigation.NavigationOrigin
 import io.adar.navigation.NavigationOutcome
 import io.adar.observability.TelemetryEvent
@@ -57,7 +63,24 @@ private sealed interface AppMessage {
     class Lifecycle(val state: AppLifecycle) : AppMessage
     class Network(val state: Connectivity) : AppMessage
     class Cancel(val correlationId: String) : AppMessage
+    class Session(val session: ADARSession) : AppMessage
+    class DeepLink(val uri: String) : AppMessage
 }
+
+@Serializable
+private data class SavedScreen(val screenId: String, val schemaVersion: Int, val state: JsonElement)
+
+@Serializable
+private data class SavedState(
+    /** Whose session this was; state is never restored for anyone else. */
+    val subject: String?,
+    val backStack: List<BackStackEntry>,
+    val screens: Map<String, SavedScreen>,
+)
+
+private const val MAX_SAVED_STATE_CHARS = 256 * 1024
+
+private fun ADARSession.subject(): String? = (this as? ADARSession.Authenticated)?.subjectRef
 
 internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARApplicationRuntime {
     private val definitions: Map<String, ScreenDefinition<*, *, *>> = config.screens.associateBy { it.screenId }
@@ -81,19 +104,49 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         scope = { runtimeScope },
     )
 
+    private val policy = PolicyEngine(config.authorizers, config.clock)
+
     private val executor = ExecutionManager(
         CapabilityRegistry(config.capabilities),
+        policy,
         environment,
         config.limits.maxConcurrentOperations,
+        config.limits.confirmationTimeout,
+        config.limits.idempotencyCacheTtl,
     )
 
     private val coordinator = NavigationCoordinator(
         destinations = definitions.values.map { DestinationSpec(it.destination, it.access) },
-        guards = listOf(
-            NavigationGuard { spec, _, session -> accessDenial(spec.key.id, spec.access, session, config.clock.nowMillis()) },
-        ),
+        guards = listOf(policy.asNavigationGuard()) + config.guards,
         ids = config.ids,
     )
+
+    private val operations = OperationManager(
+        scope = CoroutineScope(runtimeScope.coroutineContext + SupervisorJob(runtimeScope.coroutineContext.job)),
+        executor = executor,
+        environment = environment,
+        origin = object : OperationOrigin {
+            override fun isAlive(instanceId: String) = instanceId in instances.value
+
+            override fun deliver(
+                instanceId: String,
+                capabilityId: String,
+                correlationId: String,
+                result: CapabilityResult<Any?>,
+            ) {
+                instances.value[instanceId]?.deliverOutcome(capabilityId, correlationId, result)
+            }
+
+            override fun effect(instanceId: String, effect: ADARAppEffect) {
+                instances.value[instanceId]?.postEffect(effect)
+            }
+        },
+        retained = config.limits.retainedOperations,
+        publish = { statuses -> publish { it.copy(operations = statuses) } },
+    )
+
+    /** Last session the app lane acted on. */
+    private var session: ADARSession = sessionFlow.value
 
     private val state = MutableStateFlow(
         ADARApplicationState(
@@ -114,10 +167,23 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
 
     override fun start() {
         if (!started.compareAndSet(expect = false, update = true)) return
+        session = sessionFlow.value
+        publish { it.copy(session = session) }
         // Applied before the lane starts, so the first screen exists when start() returns.
-        navigateNow(NavigationRequest.Push(config.startDestination), NavigationOrigin.SYSTEM, config.ids.next(), null)
+        if (!restore()) {
+            val fallback = config.unauthenticatedDestination
+            val start = if (
+                fallback != null &&
+                coordinator.validate(config.startDestination, NavigationOrigin.SYSTEM, session) != null
+            ) {
+                fallback
+            } else {
+                config.startDestination
+            }
+            navigateNow(NavigationRequest.Push(start), NavigationOrigin.SYSTEM, config.ids.next(), null)
+        }
         runtimeScope.launch {
-            launch { sessionFlow.collect { session -> publish { it.copy(session = session) } } }
+            launch { sessionFlow.collect { inbox.trySend(AppMessage.Session(it)) } }
             for (message in inbox) process(message)
         }
     }
@@ -152,8 +218,14 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         inbox.trySend(AppMessage.Cancel(correlationId))
     }
 
+    override suspend fun resolveConfirmation(confirmationId: String, approved: Boolean) {
+        executor.resolveConfirmation(confirmationId, approved)
+    }
+
     override suspend fun shutdown() {
         inbox.close()
+        // Give submitted operations a moment to finish; the backend's idempotency covers the rest.
+        operations.drain(config.limits.shutdownGrace)
         instances.value.values.forEach { it.dispose() }
         instances.value = emptyMap()
         publish { it.copy(lifecycle = AppLifecycle.SHUTDOWN) }
@@ -177,16 +249,151 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         inbox.trySend(AppMessage.Network(connectivity))
     }
 
+    fun postConfirmation(confirmationId: String, approved: Boolean) {
+        executor.resolveConfirmation(confirmationId, approved)
+    }
+
+    fun postDeepLink(uri: String) {
+        inbox.trySend(AppMessage.DeepLink(uri))
+    }
+
+    fun saveState(): String {
+        val stack = state.value.navigation.backStack
+        val screens = stack.mapNotNull { entry -> instances.value[entry.instanceId]?.let { persisted(it) } }.toMap()
+        val saved = SavedState(sessionFlow.value.subject(), stack, screens)
+        val encoded = ADARProtocol.json.encodeToString(SavedState.serializer(), saved)
+        return if (encoded.length <= MAX_SAVED_STATE_CHARS) {
+            encoded
+        } else {
+            ADARProtocol.json.encodeToString(SavedState.serializer(), saved.copy(screens = emptyMap()))
+        }
+    }
+
+    private fun <S : ADARScreenState> persisted(instance: ScreenInstance<*, S, *>): Pair<String, SavedScreen>? {
+        val definition = instance.definition
+        if (!definition.persistState) return null
+        val encoded = ADARProtocol.json.encodeToJsonElement(definition.stateSerializer, instance.state.value)
+        return instance.instanceId to SavedScreen(definition.screenId, definition.stateSchemaVersion, encoded)
+    }
+
+    /** All or nothing: any entry the current session may not see means a normal start. */
+    private fun restore(): Boolean {
+        val encoded = config.restoredState ?: return false
+        val saved = try {
+            ADARProtocol.json.decodeFromString(SavedState.serializer(), encoded)
+        } catch (e: IllegalArgumentException) { // includes SerializationException
+            return false
+        }
+        val allowed = saved.subject == session.subject() && saved.backStack.isNotEmpty() &&
+            saved.backStack.all { coordinator.validate(it.destination, NavigationOrigin.SYSTEM, session) == null }
+        if (!allowed) return false
+        val created = saved.backStack.mapNotNull { create(it, saved.screens[it.instanceId]) }
+        if (created.size != saved.backStack.size) {
+            created.forEach { it.dispose() }
+            return false
+        }
+        instances.value = created.associateBy { it.instanceId }
+        publish { it.copy(navigation = NavigationState(saved.backStack)) }
+        return true
+    }
+
+    /**
+     * Signing out or switching user discards every screen. A refresh of the same user keeps them
+     * unless the new session may no longer see one.
+     */
+    private suspend fun changeSession(next: ADARSession) {
+        val previous = session
+        if (next == previous) return
+        session = next
+        publish { it.copy(session = next) }
+        operations.onSessionChanged(next.epoch)
+        val switched = previous.subject() != null && previous.subject() != next.subject()
+        val forbidden = state.value.navigation.backStack.any {
+            coordinator.validate(it.destination, NavigationOrigin.SYSTEM, next) != null
+        }
+        if (switched) {
+            operations.clearFinished()
+            executor.clearCompleted()
+        }
+        if (!switched && !forbidden) return
+        val signedOut = next !is ADARSession.Authenticated
+        val target = config.unauthenticatedDestination?.takeIf { signedOut } ?: config.startDestination
+        val correlationId = config.ids.next()
+        navigateNow(NavigationRequest.ResetTo(target), NavigationOrigin.SYSTEM, correlationId, null)
+        // The target itself was refused: never leave the old screens up.
+        if (state.value.navigation.backStack.any {
+                coordinator.validate(it.destination, NavigationOrigin.SYSTEM, next) != null
+            }
+        ) {
+            config.unauthenticatedDestination?.let {
+                navigateNow(NavigationRequest.ResetTo(it), NavigationOrigin.SYSTEM, correlationId, null)
+            } ?: clearStack()
+        }
+    }
+
+    private fun clearStack() {
+        val removed = state.value.navigation.backStack
+        publish { it.copy(navigation = NavigationState(emptyList())) }
+        removed.forEach { dispose(it.instanceId) }
+    }
+
+    private fun dispose(instanceId: String) {
+        val removed = instances.value[instanceId] ?: return
+        instances.update { it - instanceId }
+        removed.dispose()
+        operations.onScreenDisposed(instanceId)
+    }
+
+    private fun openDeepLink(uri: String) {
+        val correlationId = config.ids.next()
+        val destination = config.deepLinkResolver?.resolve(uri)
+        if (destination == null) {
+            environment.record { TelemetryEvent.NavigationDecided(it, correlationId, "DeepLink", null, false, null) }
+            return
+        }
+        // Checked first, so a refused link does not wipe the current stack.
+        val refusal = coordinator.validate(destination, NavigationOrigin.DEEP_LINK, session)
+        if (refusal != null) {
+            reject("DeepLink", refusal, correlationId, null)
+            return
+        }
+        if (destination == config.startDestination) {
+            navigateNow(NavigationRequest.ResetTo(destination), NavigationOrigin.DEEP_LINK, correlationId, null)
+        } else {
+            navigateNow(NavigationRequest.ResetTo(config.startDestination), NavigationOrigin.DEEP_LINK, correlationId, null)
+            navigateNow(NavigationRequest.Push(destination), NavigationOrigin.DEEP_LINK, correlationId, null)
+        }
+    }
+
+    private fun reject(name: String, error: ADARError, correlationId: String, originInstanceId: String?) {
+        val reason: DenialReason? = (error as? ADARError.UnauthorizedOperation)?.reason
+        environment.record { TelemetryEvent.NavigationDecided(it, correlationId, name, null, false, reason) }
+        originInstanceId?.let { instances.value[it]?.postEffect(ADARBuiltInEffect.ErrorOccurred(error)) }
+        val needsSignIn = reason == DenialReason.NOT_AUTHENTICATED || reason == DenialReason.SESSION_INVALID
+        val signIn = config.unauthenticatedDestination
+        // Never redirect a refusal of the sign-in screen itself: that would loop.
+        val refused = (error as? ADARError.UnauthorizedOperation)?.subject
+        if (needsSignIn && signIn != null && refused != signIn.id && state.value.navigation.top?.destination != signIn) {
+            navigateNow(NavigationRequest.ResetTo(signIn), NavigationOrigin.SYSTEM, correlationId, null)
+        }
+    }
+
     // ---- app lane ----
 
-    private fun process(message: AppMessage) {
+    private suspend fun process(message: AppMessage) {
         when (message) {
             is AppMessage.Envelope -> handle(message.envelope)
             is AppMessage.Navigate ->
                 navigateNow(message.request, message.origin, message.correlationId, message.originInstanceId)
             is AppMessage.Lifecycle -> publish { it.copy(lifecycle = message.state) }
             is AppMessage.Network -> publish { it.copy(connectivity = message.state) }
-            is AppMessage.Cancel -> instances.value.values.forEach { it.cancel(message.correlationId) }
+            is AppMessage.Cancel -> {
+                // Detached operations have no screen to cancel them.
+                operations.cancel(message.correlationId)
+                instances.value.values.forEach { it.cancel(message.correlationId) }
+            }
+            is AppMessage.Session -> changeSession(message.session)
+            is AppMessage.DeepLink -> openDeepLink(message.uri)
         }
     }
 
@@ -227,26 +434,17 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         correlationId: String,
         originInstanceId: String?,
     ) {
-        val session: ADARSession = sessionFlow.value
         val name = request::class.simpleName.orEmpty()
-        when (val outcome = coordinator.reduce(state.value.navigation, request, origin, session)) {
-            is NavigationOutcome.Rejected -> {
-                val error = outcome.error
-                val reason: DenialReason? = (error as? ADARError.UnauthorizedOperation)?.reason
-                environment.record { TelemetryEvent.NavigationDecided(it, correlationId, name, null, false, reason) }
-                originInstanceId?.let { instances.value[it]?.postEffect(ADARBuiltInEffect.ErrorOccurred(error)) }
-            }
+        val current = sessionFlow.value
+        when (val outcome = coordinator.reduce(state.value.navigation, request, origin, current)) {
+            is NavigationOutcome.Rejected -> reject(name, outcome.error, correlationId, originInstanceId)
             is NavigationOutcome.Accepted -> {
                 // Instances exist before the new back stack is visible, so the UI can never race attach().
                 val created = outcome.added.mapNotNull { create(it) }
                 if (created.size != outcome.added.size) return
                 instances.update { map -> map + created.associateBy { it.instanceId } }
                 publish { it.copy(navigation = outcome.state) }
-                outcome.removed.forEach { entry ->
-                    val removed = instances.value[entry.instanceId]
-                    instances.update { it - entry.instanceId }
-                    removed?.dispose()
-                }
+                outcome.removed.forEach { dispose(it.instanceId) }
                 environment.record {
                     TelemetryEvent.NavigationDecided(
                         it, correlationId, name, outcome.state.top?.destination?.id, true, null,
@@ -256,8 +454,8 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         }
     }
 
-    private fun create(entry: BackStackEntry): ScreenInstance<*, *, *>? = try {
-        build(entry, definitions.getValue(entry.destination.id))
+    private fun create(entry: BackStackEntry, saved: SavedScreen? = null): ScreenInstance<*, *, *>? = try {
+        build(entry, definitions.getValue(entry.destination.id), saved)
     } catch (e: Exception) {
         environment.record {
             TelemetryEvent.ExecutionFailed(
@@ -268,12 +466,13 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         null
     }
 
-    private fun <P, S : io.adar.contracts.ADARScreenState, E : io.adar.contracts.ADARScreenEvent> build(
+    private fun <P, S : ADARScreenState, E : ADARScreenEvent> build(
         entry: BackStackEntry,
         definition: ScreenDefinition<P, S, E>,
+        saved: SavedScreen?,
     ): ScreenInstance<P, S, E> {
         val params = ADARProtocol.json.decodeFromJsonElement(definition.destination.params, entry.destination.params)
-        val initial = definition.initialState(params)
+        val initial = restoredState(definition, saved) ?: definition.initialState(params)
         val parent = runtimeScope.coroutineContext.job
         return ScreenInstance(
             instanceId = entry.instanceId,
@@ -283,11 +482,26 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
             mainScope = mainScope(),
             environment = environment,
             executor = executor,
+            operations = operations,
+            owner = sessionFlow.value.subject(),
             navigate = { command: ADARCommand.Navigate, correlationId, origin ->
                 inbox.trySend(AppMessage.Navigate(command.request, NavigationOrigin.REDUCER, correlationId, origin))
             },
             dedupWindow = config.limits.dedupWindow,
         )
+    }
+
+    private fun <S : ADARScreenState> restoredState(definition: ScreenDefinition<*, S, *>, saved: SavedScreen?): S? {
+        if (saved == null || !definition.persistState || saved.screenId != definition.screenId ||
+            saved.schemaVersion != definition.stateSchemaVersion
+        ) {
+            return null
+        }
+        return try {
+            ADARProtocol.json.decodeFromJsonElement(definition.stateSerializer, saved.state)
+        } catch (e: IllegalArgumentException) { // includes SerializationException
+            null
+        }
     }
 
     private inline fun publish(change: (ADARApplicationState) -> ADARApplicationState) {

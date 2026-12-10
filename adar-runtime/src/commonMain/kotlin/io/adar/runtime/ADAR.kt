@@ -30,6 +30,9 @@ public interface ADARApplicationRuntime {
 
     public suspend fun cancel(correlationId: String)
 
+    /** Answers an `ADARBuiltInEffect.ConfirmationRequired`. Unknown or expired ids are ignored. */
+    public suspend fun resolveConfirmation(confirmationId: String, approved: Boolean)
+
     public suspend fun shutdown()
 }
 
