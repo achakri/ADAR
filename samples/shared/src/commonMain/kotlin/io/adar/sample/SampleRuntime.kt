@@ -1,6 +1,10 @@
 package io.adar.sample
 
 import io.adar.contracts.CapabilityResult
+import io.adar.inference.LocalInferenceProvider
+import io.adar.contracts.EventClass
+import io.adar.agent.intelligence
+import io.adar.agent.ExecutionMode
 import io.adar.contracts.ScreenLifecycle
 import io.adar.contracts.SessionProvider
 import io.adar.contracts.invoke
@@ -36,6 +40,7 @@ object SampleScreens {
 
     val account = screenDefinition(AccountDestination, AccountState.serializer(), AccountEvent.serializer()) {
         access = signedIn
+        agentExposed = true
         initialState { params -> AccountState(params.accountId) }
         reducer(AccountReducer)
         onLifecycle { if (it == ScreenLifecycle.APPEAR) AccountEvent.Appeared else null }
@@ -43,6 +48,22 @@ object SampleScreens {
             when (result) {
                 is CapabilityResult.Success -> AccountEvent.Loaded(result.value)
                 is CapabilityResult.Failure -> AccountEvent.LoadFailed
+            }
+        }
+    }
+
+    val assistant = screenDefinition(AssistantDestination, AssistantState.serializer(), AssistantEvent.serializer()) {
+        access = signedIn
+        initialState { AssistantState() }
+        reducer(AssistantReducer)
+        classify { if (it is AssistantEvent.Ask) EventClass.Intent() else EventClass.Deterministic }
+        agentEvents(AssistantEvent.Reply.serializer())
+        intentCompleted { AssistantEvent.Done }
+        intentFallback { _, _ -> AssistantEvent.Unavailable }
+        onResult(TransactionKeys.list) { result ->
+            when (result) {
+                is CapabilityResult.Success -> AssistantEvent.TransactionsLoaded(result.value)
+                is CapabilityResult.Failure -> AssistantEvent.Unavailable
             }
         }
     }
@@ -99,6 +120,8 @@ class SampleServices(
     val accounts: FakeAccountRepository = FakeAccountRepository(),
     val payments: FakePaymentBackend = FakePaymentBackend(),
     val profile: FakeProfileRepository = FakeProfileRepository(),
+    /** Null runs the sample with no AI at all. */
+    val model: LocalInferenceProvider? = sampleModel(),
 )
 
 fun ADARConfigBuilder.sampleApp(services: SampleServices) {
@@ -111,13 +134,22 @@ fun ADARConfigBuilder.sampleApp(services: SampleServices) {
     registerScreen(SampleScreens.account)
     registerScreen(SampleScreens.payment)
     registerScreen(SampleScreens.profile)
+    registerScreen(SampleScreens.assistant)
+    registerCapability(TransactionCapabilities())
+    intentRule(TransactionsRule)
+    services.model?.let { model ->
+        intelligence {
+            executionMode = ExecutionMode.LOCAL
+            localProvider = model
+        }
+    }
     registerCapability(AuthCapabilities(services.auth))
     registerCapability(AccountCapabilities(services.accounts))
     registerCapability(PaymentCapabilities(services.payments))
     registerCapability(ProfileCapabilities(services.profile))
 }
 
-/** The whole sample application, assembled without any AI. */
+/** The whole sample application. Everything but the assistant screen is deterministic. */
 fun createSampleRuntime(signedIn: Boolean, restoredState: String?): ADARApplicationRuntime = ADAR.create {
     sampleApp(SampleServices(auth = FakeAuth(signedIn)))
     this.restoredState = restoredState

@@ -25,6 +25,7 @@ kotlin {
             api(projects.adarCapabilities)
             api(projects.adarRuntime)
             api(projects.adarSecurity)
+            api(projects.adarAgent)
         }
         commonTest.dependencies {
             implementation(projects.adarTesting)

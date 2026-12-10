@@ -18,6 +18,7 @@ struct HomeView: View {
         List {
             Button("New payment") { screen.send(HomeEvent.NewPayment.shared) }
             Button("Profile") { screen.send(HomeEvent.OpenProfile.shared) }
+            Button("Assistant") { screen.send(HomeEvent.OpenAssistant.shared) }
             Button("Sign out") { screen.send(HomeEvent.SignOut.shared) }
             if screen.state.isLoading {
                 ProgressView().accessibilityIdentifier("loading")

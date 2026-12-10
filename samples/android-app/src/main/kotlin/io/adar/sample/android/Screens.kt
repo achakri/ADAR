@@ -41,6 +41,7 @@ fun HomeRoute(screen: ADARScreen<HomeState, HomeEvent>) {
             TextButton(onClick = { screen.send(HomeEvent.OpenProfile) }) { Text("Profile") }
             TextButton(onClick = { screen.send(HomeEvent.SignOut) }) { Text("Sign out") }
         }
+        TextButton(onClick = { screen.send(HomeEvent.OpenAssistant) }) { Text("Assistant") }
         if (state.isLoading) CircularProgressIndicator(Modifier.testTag("loading"))
         state.error?.let {
             Text(it, color = MaterialTheme.colorScheme.error)

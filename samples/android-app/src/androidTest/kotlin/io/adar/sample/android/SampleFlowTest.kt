@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -28,8 +29,14 @@ class SampleFlowTest {
 
     private fun back() = compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
 
+    private fun ask(question: String) {
+        compose.onNodeWithTag("question").performTextClearance()
+        compose.onNodeWithTag("question").performTextInput(question)
+        compose.onNodeWithTag("ask").performClick()
+    }
+
     @Test
-    fun signInBrowsePayAndSignOut() {
+    fun signInBrowsePayAskAndSignOut() {
         waitForText("Sign in")
         compose.onNodeWithText("Sign in").performClick()
 
@@ -60,6 +67,21 @@ class SampleFlowTest {
         waitForText("Pay 12.50 EUR")
         compose.onNodeWithText("Confirm").performClick()
         waitForText("Payment sent")
+        back()
+
+        // The assistant: a proposal that loads data, one that navigates, and one it cannot handle.
+        waitForText("Assistant")
+        compose.onNodeWithText("Assistant").performClick()
+        waitForTag("question")
+        ask("show my transactions")
+        waitForText("Here are your latest transactions")
+        waitForText("Coffee  -3.50 EUR")
+        ask("open savings")
+        waitForText("Savings")
+        back()
+        waitForTag("question")
+        ask("sing a song")
+        waitForText("I could not do that. Try \"show my transactions\".")
         back()
 
         waitForText("Sign out")

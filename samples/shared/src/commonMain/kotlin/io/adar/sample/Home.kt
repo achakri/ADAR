@@ -37,6 +37,7 @@ sealed class HomeEvent : ADARScreenEvent {
     @Serializable @SerialName("home.pay") data object NewPayment : HomeEvent()
     @Serializable @SerialName("home.profile") data object OpenProfile : HomeEvent()
     @Serializable @SerialName("home.signOut") data object SignOut : HomeEvent()
+    @Serializable @SerialName("home.assistant") data object OpenAssistant : HomeEvent()
 }
 
 val HomeReducer = StateProjector<HomeState, HomeEvent> { state, event ->
@@ -64,6 +65,10 @@ val HomeReducer = StateProjector<HomeState, HomeEvent> { state, event ->
         HomeEvent.OpenProfile -> StateTransition(
             state,
             commands = listOf(ADARCommand.Navigate(NavigationRequest.Push(ProfileDestination()))),
+        )
+        HomeEvent.OpenAssistant -> StateTransition(
+            state,
+            commands = listOf(ADARCommand.Navigate(NavigationRequest.Push(AssistantDestination()))),
         )
         HomeEvent.SignOut -> StateTransition(state, commands = listOf(AuthKeys.signOut.command(Unit)))
     }

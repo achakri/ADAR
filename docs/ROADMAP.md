@@ -1,6 +1,6 @@
 # ADAR — Implementation Roadmap
 
-Progress: Phases 1 and 2 are complete. Next: Phase 3.
+Progress: Phases 1 to 3 are complete. Next: Phase 4, which starts with the P4-01 engine decision.
 
 Read `docs/ARCHITECTURE.md` and `docs/adr/` first. Each task below is small, has its own files, and has a verification step. A task is done only when its verification passes. Do not start a phase before the previous phase's gate passes.
 

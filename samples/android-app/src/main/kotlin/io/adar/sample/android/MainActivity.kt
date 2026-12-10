@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
                         screen(SampleScreens.account) { AccountRoute(it) }
                         screen(SampleScreens.payment) { PaymentRoute(it, platform) }
                         screen(SampleScreens.profile) { ProfileRoute(it) }
+                        screen(SampleScreens.assistant) { AssistantRoute(it) }
                     }
                 }
             }

@@ -44,6 +44,28 @@ To navigate, return `ADARCommand.Navigate(NavigationRequest.Push(...))` from a r
 - Set `unauthenticatedDestination` and a `sessionProvider`. Signing out or switching user discards every screen.
 - To survive process death, set `persistState = true`, mark in-flight flags `@Transient`, store `bridge.saveState()` and pass it back as `restoredState`.
 
+## Optional: intents and the agent
+
+A screen opts in. Events are deterministic unless `classify` says otherwise.
+
+```kotlin
+classify { if (it is AssistantEvent.Ask) EventClass.Intent() else EventClass.Deterministic }
+agentEvents(AssistantEvent.Reply.serializer())   // the only events a proposal may send
+intentCompleted { AssistantEvent.Done }
+intentFallback { _, _ -> AssistantEvent.Unavailable }
+```
+
+```kotlin
+intentRule(TransactionsRule)                     // works with no model at all
+intelligence {
+    executionMode = ExecutionMode.LOCAL
+    localProvider = myProvider
+}
+```
+
+A model may only use capabilities marked `AgentExposure.PROPOSABLE` and screens marked
+`agentExposed`. See `samples/shared/.../Assistant.kt`.
+
 ## 2. Android
 
 Create the runtime in `Application.onCreate`, forward process lifecycle to `ADARPlatformBridge`, then:

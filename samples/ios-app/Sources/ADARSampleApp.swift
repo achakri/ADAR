@@ -81,6 +81,8 @@ struct RootView: View {
             }
         case screens.profile.screenId:
             ADARScreenHost({ .attach(screens.profile, runtime: runtime, instanceId: id) }) { ProfileView(screen: $0) }
+        case screens.assistant.screenId:
+            ADARScreenHost({ .attach(screens.assistant, runtime: runtime, instanceId: id) }) { AssistantView(screen: $0) }
         default:
             Text("Unknown destination")
         }

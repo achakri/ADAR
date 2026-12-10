@@ -2,7 +2,7 @@
 
 A Kotlin Multiplatform runtime that takes over what ViewModels do: events, state, workflows and navigation. SwiftUI and Compose stay native and state-driven. AI is optional and arrives in later phases.
 
-**Status: Phase 2 (capability architecture).** Authorized, confirmed and idempotent operations work. No AI yet.
+**Status: Phase 3 (reactive agent).** Intents are routed to an optional agent whose proposals are validated and authorized. Only a scripted mock model exists so far.
 
 | Document | Contents |
 |---|---|
@@ -30,7 +30,9 @@ Android needs `local.properties` with `sdk.dir`.
 
 ## Known limitations
 
-- No agent, context or inference (Phases 3 and 4).
+- No real model yet: the sample uses a scripted mock. On-device and cloud providers are Phase 4.
+- Prompt-injection protection has been tested against a mock that obeys the injected text, not against a real model.
+- The sample UI tests run with the mock enabled; the no-model keyword fallback is covered by shared tests only.
 - Authorization in the app is not a substitute for the server's: the backend must enforce permissions and idempotency keys.
 - Session expiry is checked when something is attempted, not by a timer.
 - `AuditPolicy.METADATA_WITH_REDACTED_INPUT` records metadata only.

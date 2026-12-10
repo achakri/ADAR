@@ -2,7 +2,7 @@ import XCTest
 
 @MainActor
 final class SampleFlowUITests: XCTestCase {
-    func testSignInBrowsePayAndSignOut() {
+    func testSignInBrowsePayAskAndSignOut() {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-signedIn", "NO"]
@@ -44,10 +44,37 @@ final class SampleFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Payment sent"].waitForExistence(timeout: 10))
         back(app)
 
+        // The assistant: a proposal that loads data, one that navigates, and one it cannot handle.
+        let assistant = app.buttons["Assistant"]
+        XCTAssertTrue(assistant.waitForExistence(timeout: 10))
+        assistant.tap()
+        ask(app, "show my transactions")
+        XCTAssertTrue(app.staticTexts["Here are your latest transactions"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Coffee  -3.50 EUR"].exists)
+        ask(app, "open savings")
+        XCTAssertTrue(app.navigationBars["Savings"].waitForExistence(timeout: 10))
+        back(app)
+        ask(app, "sing a song")
+        XCTAssertTrue(app.staticTexts["reply"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["reply"].label.hasPrefix("I could not do that"))
+        back(app)
+
         let signOut = app.buttons["Sign out"]
         XCTAssertTrue(signOut.waitForExistence(timeout: 10))
         signOut.tap()
         XCTAssertTrue(signIn.waitForExistence(timeout: 10))
+    }
+
+    private func ask(_ app: XCUIApplication, _ question: String) {
+        let field = app.textFields["question"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        let current = field.value as? String ?? ""
+        if current != "Ask" {
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
+        }
+        field.typeText(question)
+        app.buttons["ask"].tap()
     }
 
     private func back(_ app: XCUIApplication) {
