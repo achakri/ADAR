@@ -216,12 +216,13 @@ open a query. A later ADR should cover debounce.
 
 ## As built
 
-Steps 1 to 7 are implemented. Differences and gaps:
+All eight steps are implemented. Differences and gaps:
 
 - A refused `Observe` from a model-caused transition leaves an existing stream with that key running.
 - The strict-mode warning for a host that never sends APPEAR was not added.
 - The cost of validating large values has not been benchmarked.
-- Step 8, streams implemented in Swift, is not done.
+- Step 8, streams implemented in Swift, was added later as `NativeStreamCapability`. It is tested from
+  Kotlin with a scripted source and from the iOS UI test, not by a separate Swift unit test.
 
 Since then the SwiftUI adapter also reports DISAPPEAR and APPEAR around the background, as Android does.
 

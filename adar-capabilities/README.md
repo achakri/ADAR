@@ -7,3 +7,5 @@ The typed registry through which ADAR reaches the app domain.
 **Depends on:** adar-contracts
 
 **Streams:** `StreamCapability`, a live read-only source
+
+**Native sources:** `NativeStreamSource`, `NativeStreamCapability`

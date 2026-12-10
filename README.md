@@ -58,7 +58,7 @@ Android needs `local.properties` with `sdk.dir`.
 - Both apps report connectivity, but no UI test observes it and no airplane-mode test exists.
 - Prompt-injection protection holds structurally (a mock that obeys the attack, and three attempts on Apple's model), but has not been tested broadly.
 - The sample UI tests run with the mock enabled; the no-model keyword fallback is covered by shared tests only.
-- Streams are read-only, deliver only the latest value and are written in Kotlin. No debounce or paging; see the [migration guide](docs/MIGRATING_FROM_VIEWMODEL.md).
+- Streams are read-only and deliver only the latest value. No debounce or paging; see the [migration guide](docs/MIGRATING_FROM_VIEWMODEL.md).
 - Authorization in the app is not a substitute for the server's: the backend must enforce permissions and idempotency keys.
 - Session expiry is checked when something is attempted, not by a timer.
 - `AuditPolicy.METADATA_WITH_REDACTED_INPUT` records metadata only.

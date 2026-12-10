@@ -52,6 +52,14 @@ final enum class io.adar.capabilities/ConfirmationRequirement : kotlin/Enum<io.a
     final fun values(): kotlin/Array<io.adar.capabilities/ConfirmationRequirement> // io.adar.capabilities/ConfirmationRequirement.values|values#static(){}[0]
 }
 
+abstract fun interface io.adar.capabilities/NativeStreamHandle { // io.adar.capabilities/NativeStreamHandle|null[0]
+    abstract fun close() // io.adar.capabilities/NativeStreamHandle.close|close(){}[0]
+}
+
+abstract fun interface io.adar.capabilities/NativeStreamSource { // io.adar.capabilities/NativeStreamSource|null[0]
+    abstract fun open(kotlin/String, io.adar.capabilities/NativeStreamSink): io.adar.capabilities/NativeStreamHandle // io.adar.capabilities/NativeStreamSource.open|open(kotlin.String;io.adar.capabilities.NativeStreamSink){}[0]
+}
+
 abstract interface <#A: kotlin/Any?, #B: kotlin/Any?> io.adar.capabilities/Capability { // io.adar.capabilities/Capability|null[0]
     abstract val descriptor // io.adar.capabilities/Capability.descriptor|{}descriptor[0]
         abstract fun <get-descriptor>(): io.adar.capabilities/CapabilityDescriptor<#A, #B> // io.adar.capabilities/Capability.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
@@ -79,6 +87,12 @@ abstract interface io.adar.capabilities/CapabilityCatalog { // io.adar.capabilit
 abstract interface io.adar.capabilities/CapabilityProvider { // io.adar.capabilities/CapabilityProvider|null[0]
     abstract val capabilities // io.adar.capabilities/CapabilityProvider.capabilities|{}capabilities[0]
         abstract fun <get-capabilities>(): kotlin.collections/List<io.adar.capabilities/Capability<*, *>> // io.adar.capabilities/CapabilityProvider.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+}
+
+abstract interface io.adar.capabilities/NativeStreamSink { // io.adar.capabilities/NativeStreamSink|null[0]
+    abstract fun completed() // io.adar.capabilities/NativeStreamSink.completed|completed(){}[0]
+    abstract fun failed(kotlin/String, kotlin/Boolean) // io.adar.capabilities/NativeStreamSink.failed|failed(kotlin.String;kotlin.Boolean){}[0]
+    abstract fun next(kotlin/String) // io.adar.capabilities/NativeStreamSink.next|next(kotlin.String){}[0]
 }
 
 final class <#A: kotlin/Any?, #B: kotlin/Any?> io.adar.capabilities/CapabilityDescriptor { // io.adar.capabilities/CapabilityDescriptor|null[0]
@@ -110,6 +124,15 @@ final class <#A: kotlin/Any?, #B: kotlin/Any?> io.adar.capabilities/CapabilityDe
         final fun <get-sideEffect>(): io.adar.contracts/SideEffect // io.adar.capabilities/CapabilityDescriptor.sideEffect.<get-sideEffect>|<get-sideEffect>(){}[0]
     final val timeout // io.adar.capabilities/CapabilityDescriptor.timeout|{}timeout[0]
         final fun <get-timeout>(): kotlin.time/Duration // io.adar.capabilities/CapabilityDescriptor.timeout.<get-timeout>|<get-timeout>(){}[0]
+}
+
+final class <#A: kotlin/Any?, #B: kotlin/Any?> io.adar.capabilities/NativeStreamCapability : io.adar.capabilities/StreamCapability<#A, #B> { // io.adar.capabilities/NativeStreamCapability|null[0]
+    constructor <init>(io.adar.capabilities/CapabilityDescriptor<#A, #B>, io.adar.capabilities/NativeStreamSource) // io.adar.capabilities/NativeStreamCapability.<init>|<init>(io.adar.capabilities.CapabilityDescriptor<1:0,1:1>;io.adar.capabilities.NativeStreamSource){}[0]
+
+    final val descriptor // io.adar.capabilities/NativeStreamCapability.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): io.adar.capabilities/CapabilityDescriptor<#A, #B> // io.adar.capabilities/NativeStreamCapability.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    final fun open(#A, io.adar.capabilities/CapabilityContext): kotlinx.coroutines.flow/Flow<io.adar.contracts/CapabilityResult<#B>> // io.adar.capabilities/NativeStreamCapability.open|open(1:0;io.adar.capabilities.CapabilityContext){}[0]
 }
 
 final class io.adar.capabilities/CapabilityContext { // io.adar.capabilities/CapabilityContext|null[0]

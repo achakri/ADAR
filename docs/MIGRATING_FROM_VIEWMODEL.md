@@ -8,7 +8,6 @@ committing an application to it.
 | If your screens… | Then |
 |---|---|
 | Observe a stream of changes (chat messages, events) | Streams keep only the **latest** value, so each emission must carry the whole list or state |
-| Need a stream implemented in Swift | Not supported yet |
 | Debounce input, as in search-as-you-type | No debounce. `supersedeKey` cancels the earlier call but still starts each one |
 | Page through long lists | No paging support |
 | Share a navigation graph with screens you cannot migrate | See *Migrating step by step* |
@@ -113,6 +112,11 @@ registerStream(ActivityStream(dao))
   does; a quiet socket needs to emit its current state on connecting, or a longer timeout.
 - Do not observe again on every `Failed`: a refusal would repeat forever. Offer a retry action.
 - At most 16 streams run at once (`RuntimeLimits.maxActiveStreams`).
+
+A source can also be written in Swift. Declare the descriptor in shared Kotlin, wrap it with
+`NativeStreamCapability(descriptor, source)`, and implement `NativeStreamSource`
+(`SwiftActivitySource.swift` in the iOS sample). Values cross as JSON. **ADAR calls `open` off the main
+thread**, so the Swift type must not be main-actor bound, or Swift 6 stops the app.
 
 ## Migrating step by step
 

@@ -97,6 +97,27 @@ public final class io/adar/capabilities/ConfirmationRequirement : java/lang/Enum
 	public static fun values ()[Lio/adar/capabilities/ConfirmationRequirement;
 }
 
+public final class io/adar/capabilities/NativeStreamCapability : io/adar/capabilities/StreamCapability {
+	public fun <init> (Lio/adar/capabilities/CapabilityDescriptor;Lio/adar/capabilities/NativeStreamSource;)V
+	public fun getDescriptor ()Lio/adar/capabilities/CapabilityDescriptor;
+	public fun open (Ljava/lang/Object;Lio/adar/capabilities/CapabilityContext;)Lkotlinx/coroutines/flow/Flow;
+	public fun validate (Ljava/lang/Object;)Ljava/util/List;
+}
+
+public abstract interface class io/adar/capabilities/NativeStreamHandle {
+	public abstract fun close ()V
+}
+
+public abstract interface class io/adar/capabilities/NativeStreamSink {
+	public abstract fun completed ()V
+	public abstract fun failed (Ljava/lang/String;Z)V
+	public abstract fun next (Ljava/lang/String;)V
+}
+
+public abstract interface class io/adar/capabilities/NativeStreamSource {
+	public abstract fun open (Ljava/lang/String;Lio/adar/capabilities/NativeStreamSink;)Lio/adar/capabilities/NativeStreamHandle;
+}
+
 public final class io/adar/capabilities/RetryPolicy {
 	public static final field Companion Lio/adar/capabilities/RetryPolicy$Companion;
 	public fun <init> ()V

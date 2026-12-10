@@ -98,6 +98,20 @@ final class SampleFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Coffee  -3.50 EUR"].waitForExistence(timeout: 20))
     }
 
+    func testALiveSourceWrittenInSwiftFeedsTheScreen() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-signedIn", "YES", "-swiftActivity", "YES"]
+        app.launch()
+        let account = app.buttons["account-acc-1"]
+        XCTAssertTrue(account.waitForExistence(timeout: 10))
+        account.tap()
+        XCTAssertTrue(app.staticTexts["From Swift 3"].waitForExistence(timeout: 10))
+        // Leaving the screen closes the source; coming back opens a new one.
+        back(app)
+        account.tap()
+        XCTAssertTrue(app.staticTexts["From Swift 3"].waitForExistence(timeout: 10))
+    }
+
     private func ask(_ app: XCUIApplication, _ question: String) {
         let field = app.textFields["question"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))

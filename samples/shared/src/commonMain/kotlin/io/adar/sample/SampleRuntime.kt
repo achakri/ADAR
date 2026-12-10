@@ -4,6 +4,8 @@ import io.adar.contracts.CapabilityResult
 import io.adar.contracts.CloudPolicy
 import io.adar.contracts.DataClassification
 import io.adar.inference.CloudInferenceProvider
+import io.adar.capabilities.NativeStreamCapability
+import io.adar.capabilities.NativeStreamSource
 import io.adar.inference.LocalInferenceProvider
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Duration
@@ -139,6 +141,8 @@ class SampleServices(
     val modelTimeout: Duration? = null,
     /** Set to answer intents through the application's backend instead of on the device. */
     val cloud: CloudInferenceProvider? = null,
+    /** A platform's own activity feed, replacing the Kotlin one. */
+    val activity: NativeStreamSource? = null,
 )
 
 fun ADARConfigBuilder.sampleApp(services: SampleServices) {
@@ -171,7 +175,8 @@ fun ADARConfigBuilder.sampleApp(services: SampleServices) {
     }
     registerCapability(AuthCapabilities(services.auth))
     registerCapability(AccountCapabilities(services.accounts))
-    registerStream(ActivityStream())
+    val activity = ActivityStream()
+    registerStream(services.activity?.let { NativeStreamCapability(activity.descriptor, it) } ?: activity)
     registerCapability(PaymentCapabilities(services.payments))
     registerCapability(ProfileCapabilities(services.profile))
 }
@@ -180,6 +185,7 @@ fun ADARConfigBuilder.sampleApp(services: SampleServices) {
  * The whole sample application. Everything but the assistant screen is deterministic.
  *
  * @param engine a platform's on-device model; without one the scripted model is used.
+ * @param activity a live source written natively, replacing the Kotlin activity feed.
  * @param backendUrl where the stand-in backend listens; set to use the cloud path instead of any model.
  */
 fun createSampleRuntime(
@@ -187,15 +193,18 @@ fun createSampleRuntime(
     restoredState: String?,
     engine: NativeInferenceEngine? = null,
     backendUrl: String? = null,
+    activity: NativeStreamSource? = null,
 ): ADARApplicationRuntime = ADAR.create {
     val auth = FakeAuth(signedIn)
     sampleApp(
         if (backendUrl != null) {
-            SampleServices(auth = auth, cloud = BackendInferenceProvider(httpTransport(backendUrl)))
+            val cloud = BackendInferenceProvider(httpTransport(backendUrl))
+            SampleServices(auth = auth, cloud = cloud, activity = activity)
         } else if (engine == null) {
-            SampleServices(auth = auth)
+            SampleServices(auth = auth, activity = activity)
         } else {
-            SampleServices(auth = auth, model = NativeLocalInferenceProvider(engine), modelTimeout = 30.seconds)
+            val model = NativeLocalInferenceProvider(engine)
+            SampleServices(auth = auth, model = model, modelTimeout = 30.seconds, activity = activity)
         },
     )
     this.restoredState = restoredState

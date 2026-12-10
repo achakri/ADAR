@@ -16,7 +16,7 @@ final class AppEnvironment {
         let signedIn = UserDefaults.standard.bool(forKey: "signedIn")
         runtime = SampleRuntimeKt.createSampleRuntime(
             signedIn: signedIn, restoredState: restoredState, engine: DeviceModelEngine.ifRequested(),
-            backendUrl: Self.stubURL()
+            backendUrl: Self.stubURL(), activity: SwiftActivitySource.ifRequested()
         )
         runtime.start()
         bridge = ADARPlatformBridge(runtime: runtime)
