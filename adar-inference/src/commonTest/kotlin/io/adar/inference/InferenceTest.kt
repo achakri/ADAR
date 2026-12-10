@@ -50,6 +50,20 @@ class InferenceTest {
         assertTrue(cancelled)
     }
 
+    @Test
+    fun aNativeAnswerThatIsNotAnObjectIsInvalid() = runTest {
+        val engine = object : NativeInferenceEngine {
+            override val info = ProviderInfo("native", ProviderKind.LOCAL, null)
+            override fun isAvailable() = true
+            override fun generate(requestJson: String, callback: NativeInferenceCallback): NativeCancellable {
+                callback.onSuccess("sorry")
+                return NativeCancellable { }
+            }
+        }
+        val result = NativeLocalInferenceProvider(engine).generate(request)
+        assertIs<ADARError.InvalidModelOutput>(assertIs<InferenceResult.Failure>(result).error)
+    }
+
     @Serializable
     sealed class Action {
         @Serializable @SerialName("go") data class Go(val where: String, val fast: Boolean = false) : Action()

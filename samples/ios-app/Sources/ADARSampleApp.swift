@@ -1,4 +1,5 @@
 import ADARSwiftUI
+import Network
 import SampleShared
 import SwiftUI
 
@@ -8,6 +9,7 @@ final class AppEnvironment {
     let runtime: ADARApplicationRuntime
     let bridge: ADARPlatformBridge
     let navigator: ADARNavigator
+    private let network = NWPathMonitor()
 
     init(restoredState: String?) {
         // Stands in for the real auth layer persisting its own session.
@@ -19,6 +21,13 @@ final class AppEnvironment {
         _ = bridge.watchApplication { state in
             UserDefaults.standard.set(state.session is ADARSessionAuthenticated, forKey: "signedIn")
         }
+        // The runtime routes on this; until it is told, it never uses the cloud.
+        // The environment is main-actor bound, so it may cross into the handler; the bridge may not.
+        network.pathUpdateHandler = { [weak self] path in
+            let online = path.status == .satisfied
+            Task { @MainActor in self?.bridge.connectivity(state: online ? .online : .offline) }
+        }
+        network.start(queue: .global(qos: .utility))
     }
 }
 

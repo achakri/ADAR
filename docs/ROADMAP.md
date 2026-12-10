@@ -1,6 +1,6 @@
 # ADAR — Implementation Roadmap
 
-Progress: Phases 1 to 3 are complete. Next: Phase 4, which starts with the P4-01 engine decision.
+Progress: Phases 1 to 3 are complete, and P4-04 to P4-06 of Phase 4. P4-01 to P4-03 wait for the engine decision ([status](benchmarks/inference-eval.md)).
 
 Read `docs/ARCHITECTURE.md` and `docs/adr/` first. Each task below is small, has its own files, and has a verification step. A task is done only when its verification passes. Do not start a phase before the previous phase's gate passes.
 

@@ -4,6 +4,7 @@ import io.adar.contracts.ADARError
 import io.adar.contracts.ADARProtocol
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlin.coroutines.resume
@@ -49,14 +50,16 @@ public class NativeLocalInferenceProvider(private val engine: NativeInferenceEng
                     payload,
                     object : NativeInferenceCallback {
                         override fun onSuccess(outputJson: String) {
-                            val result = try {
-                                InferenceResult.Success(
-                                    ADARProtocol.json.parseToJsonElement(outputJson),
-                                    info,
-                                    started.elapsedNow().inWholeMilliseconds,
-                                )
+                            // The parser accepts bare words, so require an object.
+                            val output = try {
+                                ADARProtocol.json.parseToJsonElement(outputJson) as? JsonObject
                             } catch (e: IllegalArgumentException) {
-                                failure(ADARError.InvalidModelOutput(info.id, listOf("output is not JSON")))
+                                null
+                            }
+                            val result = if (output == null) {
+                                failure(ADARError.InvalidModelOutput(info.id, listOf("output is not a JSON object")))
+                            } else {
+                                InferenceResult.Success(output, info, started.elapsedNow().inWholeMilliseconds)
                             }
                             if (continuation.isActive) continuation.resume(result)
                         }

@@ -1,12 +1,16 @@
 package io.adar.sample.android
 
 import android.app.Application
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import androidx.core.content.edit
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import io.adar.contracts.ADARSession
 import io.adar.contracts.AppLifecycle
+import io.adar.contracts.Connectivity
 import io.adar.runtime.ADARApplicationRuntime
 import io.adar.runtime.ADARPlatformBridge
 import io.adar.sample.createSampleRuntime
@@ -34,6 +38,23 @@ class SampleApplication : Application() {
                 override fun onStop(owner: LifecycleOwner) = bridge.appLifecycle(AppLifecycle.BACKGROUND)
             },
         )
+        reportConnectivity(bridge)
         return runtime to bridge
+    }
+
+    /** The runtime routes on this; until it is told, it never uses the cloud. */
+    private fun reportConnectivity(bridge: ADARPlatformBridge) {
+        val manager = getSystemService(ConnectivityManager::class.java)
+        if (manager.activeNetwork == null) bridge.connectivity(Connectivity.OFFLINE)
+        manager.registerDefaultNetworkCallback(
+            object : ConnectivityManager.NetworkCallback() {
+                override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+                    val validated = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                    bridge.connectivity(if (validated) Connectivity.ONLINE else Connectivity.OFFLINE)
+                }
+
+                override fun onLost(network: Network) = bridge.connectivity(Connectivity.OFFLINE)
+            },
+        )
     }
 }

@@ -14,6 +14,9 @@ import io.adar.contracts.ADARExtensionApi
 import io.adar.contracts.AccessRequirement
 import io.adar.contracts.AppLifecycle
 import io.adar.contracts.CapabilityResult
+import io.adar.contracts.DataClassification
+import io.adar.contracts.Connectivity
+import io.adar.contracts.CloudPolicy
 import io.adar.contracts.DestinationKey
 import io.adar.contracts.EventClass
 import io.adar.contracts.ExecutionResult
@@ -228,6 +231,48 @@ class IntentTest {
             awaitIdle()
             assertEquals("fallback:OperationCancelled", screen(Assistant).currentState.error)
             assertTrue(capability.invocations.isEmpty())
+        }
+    }
+
+    private fun ADARConfigBuilder.cloud(strategy: ExecutionStrategy, budget: Int, max: DataClassification) {
+        assistant(strategy)
+        routing = RoutingConfig(CloudPolicy(enabled = true, maxClassification = max), maxCloudCallsPerSession = budget)
+    }
+
+    private fun ADARTestScope.online() {
+        ADARPlatformBridge(runtime).connectivity(Connectivity.ONLINE)
+        awaitIdle()
+    }
+
+    @Test
+    fun theCloudIsUsedOnlyWhenOnlineAndAllowedByPrivacy() {
+        val strategy = Scripted(StrategyKind.CLOUD_AGENT) { proposal() }
+        runADARTest({ cloud(strategy, budget = 10, max = DataClassification.PERSONAL) }) {
+            ask() // connectivity not yet known
+            ADARPlatformBridge(runtime).connectivity(Connectivity.OFFLINE)
+            ask()
+            assertTrue(strategy.contexts.isEmpty())
+            online()
+            ask()
+            assertEquals(1, strategy.contexts.size)
+        }
+        val denied = Scripted(StrategyKind.CLOUD_AGENT) { proposal() }
+        runADARTest({ cloud(denied, budget = 10, max = DataClassification.INTERNAL) }) {
+            online()
+            assertEquals("fallback:UnsupportedEvent", ask().error)
+            assertTrue(denied.contexts.isEmpty())
+        }
+    }
+
+    @Test
+    fun theCloudBudgetAlsoCoversFollowUpSteps() {
+        val strategy = Scripted(StrategyKind.CLOUD_AGENT) { proposal(Fetch.command("again")) }
+        runADARTest({ cloud(strategy, budget = 2, max = DataClassification.PERSONAL) }) {
+            online()
+            ask()
+            assertEquals(2, strategy.contexts.size)
+            assertEquals("fallback:UnsupportedEvent", ask().error)
+            assertEquals(2, strategy.contexts.size)
         }
     }
 

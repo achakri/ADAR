@@ -37,12 +37,14 @@ internal class InteractionRunner(
         cloudCalls.value = 0
     }
 
+    private fun budgetExhausted() = cloudCalls.value >= routing.maxCloudCallsPerSession
+
     suspend fun run(trigger: ADAREventEnvelope, context: ADARContext, intent: EventClass.Intent): StrategyOutcome {
         val available = strategies.filterValues { available(it) }.keys + StrategyKind.DETERMINISTIC
         val chain = policy.route(
             RoutingInput(
                 intent, connectivity(), available, routing.cloudPolicy,
-                cloudBudgetExhausted = cloudCalls.value >= routing.maxCloudCallsPerSession,
+                cloudBudgetExhausted = budgetExhausted(),
                 routing.deviceTier,
             ),
         ).chain
@@ -66,7 +68,17 @@ internal class InteractionRunner(
     }
 
     /** Further steps of one interaction stay with the strategy that started it. */
-    suspend fun attempt(kind: StrategyKind, trigger: ADAREventEnvelope, context: ADARContext): StrategyOutcome {
+    suspend fun attempt(requested: StrategyKind, trigger: ADAREventEnvelope, context: ADARContext): StrategyOutcome {
+        // Routing excludes the cloud once the budget is spent; follow-up steps must respect it too.
+        var kind = requested
+        if (budgetExhausted()) {
+            if (kind == StrategyKind.HYBRID_AGENT && StrategyKind.LOCAL_AGENT in strategies) {
+                kind = StrategyKind.LOCAL_AGENT
+            } else if (kind == StrategyKind.CLOUD_AGENT || kind == StrategyKind.HYBRID_AGENT) {
+                val error = ADARError.InferenceUnavailable(null, "cloud budget exhausted")
+                return StrategyOutcome(kind, ExecutionResult.Failed(error, null))
+            }
+        }
         val strategy = if (kind == StrategyKind.DETERMINISTIC) deterministic else strategies.getValue(kind)
         if (kind == StrategyKind.CLOUD_AGENT || kind == StrategyKind.HYBRID_AGENT) cloudCalls.update { it + 1 }
         val timeout = when (kind) {

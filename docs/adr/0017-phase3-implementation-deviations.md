@@ -18,5 +18,5 @@ Where Phase 3 differs from `docs/ARCHITECTURE.md`.
 ## Consequences
 
 - If the runtime refuses a proposal that the agent accepted (bad destination parameters or event payload), the screen gets `intentFallback`. A hybrid strategy does not escalate to the cloud for it.
-- The cloud call budget is checked when an interaction is routed, not on its follow-up steps (at most `maxAgentSteps - 1` more calls).
+- The cloud call budget covers follow-up steps (added in Phase 4). A hybrid attempt counts against it even when it stays on the device.
 - `DecisionRecord` is produced but only summarized into telemetry. Recording it for replay is Phase 5.
