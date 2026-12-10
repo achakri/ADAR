@@ -2,6 +2,8 @@
 
 package io.adar.runtime
 
+import io.adar.contracts.DataClassification
+import io.adar.observability.EventRecorder
 import io.adar.contracts.ADARExtensionApi
 import io.adar.contracts.ExecutionStrategy
 import io.adar.capabilities.Capability
@@ -71,6 +73,27 @@ public class ADARConfigBuilder internal constructor() {
     internal val authorizers = mutableListOf<CapabilityAuthorizer>()
     internal val guards = mutableListOf<NavigationGuard>()
     internal var deepLinkResolver: DeepLinkResolver? = null
+
+    internal var eventRecorder: EventRecorder? = null
+    internal var recordingClassification = DataClassification.INTERNAL
+    internal var capabilityOverride: ((Capability<*, *>) -> Capability<*, *>)? = null
+    internal var strategyOverride: List<ExecutionStrategy>? = null
+
+    /**
+     * Records the session for replay. Data above [maxClassification] is removed first, and secrets
+     * always are; keeping less than a flow needs makes that recording impossible to replay.
+     */
+    public fun recorder(recorder: EventRecorder, maxClassification: DataClassification = DataClassification.INTERNAL) {
+        eventRecorder = recorder
+        recordingClassification = maxClassification
+    }
+
+    /** For replay tools: swaps every capability and strategy for recorded stand-ins. */
+    @ADARExtensionApi
+    public fun replaceForReplay(capability: (Capability<*, *>) -> Capability<*, *>, strategies: List<ExecutionStrategy>) {
+        capabilityOverride = capability
+        strategyOverride = strategies
+    }
 
     internal val intentRules = mutableListOf<IntentRule>()
     internal val strategyFactories = mutableListOf<(StrategyEnvironment) -> List<ExecutionStrategy>>()

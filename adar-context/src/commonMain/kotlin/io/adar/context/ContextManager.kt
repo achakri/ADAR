@@ -1,5 +1,7 @@
 package io.adar.context
 
+import io.adar.contracts.InternalADARApi
+import io.adar.contracts.sha256Hex
 import io.adar.contracts.ADARContext
 import io.adar.contracts.CloudPolicy
 import io.adar.contracts.DataClassification
@@ -38,6 +40,7 @@ public class ContextManager(
     private val cloudPolicy: CloudPolicy,
     private val budget: ContextBudget = ContextBudget(),
 ) {
+    @OptIn(InternalADARApi::class)
     public fun build(context: ADARContext, target: InferenceTarget): AgentContext {
         val max = when (target) {
             // SECRET is removed by redact() whatever the maximum.

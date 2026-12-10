@@ -2,6 +2,7 @@
 
 package io.adar.runtime.internal
 
+import io.adar.observability.RecordedEntry
 import io.adar.contracts.ADARExtensionApi
 import io.adar.contracts.ApplicationContext
 import io.adar.contracts.ExecutionStrategy
@@ -114,11 +115,13 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
 
     private val policy = PolicyEngine(config.authorizers, config.clock)
 
-    private val registry = CapabilityRegistry(config.capabilities)
+    private val registry = CapabilityRegistry(
+        config.capabilityOverride?.let { config.capabilities.map(it) } ?: config.capabilities,
+    )
 
     private val strategies: Map<StrategyKind, ExecutionStrategy> = run {
         val environment = StrategyEnvironment(registry, config.clock)
-        val built = config.strategyFactories.flatMap { it(environment) }
+        val built = config.strategyOverride ?: config.strategyFactories.flatMap { it(environment) }
         // The deterministic strategy is trusted, so nothing else may claim to be it.
         check(built.none { it.kind == StrategyKind.DETERMINISTIC }) { "Strategies cannot replace the deterministic one" }
         check(built.map { it.kind }.toSet().size == built.size) { "Only one strategy per kind" }
@@ -175,6 +178,13 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         checkDestination = { coordinator.validate(it, NavigationOrigin.AGENT, sessionFlow.value) },
     )
 
+    private val recorder: Recorder = Recorder(
+        config.eventRecorder,
+        config.recordingClassification,
+        executor = { executor },
+        destinationSchema = { definitions[it]?.destination?.params?.descriptor },
+    )
+
     /** Last session the app lane acted on. */
     private var session: ADARSession = sessionFlow.value
 
@@ -196,6 +206,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
     private val started = MutableStateFlow(false)
 
     override fun start() {
+        recorder.record { RecordedEntry.Header(ADARProtocol.ENVELOPE_VERSION, config.applicationId) }
         if (!started.compareAndSet(expect = false, update = true)) return
         session = sessionFlow.value
         publish { it.copy(session = session) }
@@ -249,6 +260,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
     }
 
     override suspend fun resolveConfirmation(confirmationId: String, approved: Boolean) {
+        recorder.record { RecordedEntry.Confirmation(approved) }
         executor.resolveConfirmation(confirmationId, approved)
     }
 
@@ -280,6 +292,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
     }
 
     fun postConfirmation(confirmationId: String, approved: Boolean) {
+        recorder.record { RecordedEntry.Confirmation(approved) }
         executor.resolveConfirmation(confirmationId, approved)
     }
 
@@ -432,6 +445,9 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
     // ---- app lane ----
 
     private suspend fun process(message: AppMessage) {
+        if (message is AppMessage.Navigate && message.origin == NavigationOrigin.USER && message.originInstanceId == null) {
+            recorder.record { RecordedEntry.Navigation(navigation(message.request)) }
+        }
         when (message) {
             is AppMessage.Envelope -> handle(message.envelope)
             is AppMessage.Navigate ->
@@ -536,6 +552,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
             operations = operations,
             owner = sessionFlow.value.subject(),
             intents = intents,
+            recorder = recorder,
             navigate = { command: ADARCommand.Navigate, correlationId, from, origin ->
                 inbox.trySend(AppMessage.Navigate(command.request, origin, correlationId, from))
             },

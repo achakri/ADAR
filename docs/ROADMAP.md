@@ -1,6 +1,6 @@
 # ADAR — Implementation Roadmap
 
-Progress: Phases 1 to 3 are complete. In Phase 4, P4-02 and P4-04 to P4-06 are done; P4-01 is decided for iOS only; P4-03 (Android engine) waits for a physical device ([evaluation](benchmarks/inference-eval.md)).
+Progress: Phases 1 to 3 are complete. In Phase 4, P4-02 and P4-04 to P4-06 are done; P4-01 is decided for iOS only; P4-03 (Android engine) waits for a physical device ([evaluation](benchmarks/inference-eval.md)). In Phase 5, P5-01 (recording and replay) is done.
 
 Read `docs/ARCHITECTURE.md` and `docs/adr/` first. Each task below is small, has its own files, and has a verification step. A task is done only when its verification passes. Do not start a phase before the previous phase's gate passes.
 

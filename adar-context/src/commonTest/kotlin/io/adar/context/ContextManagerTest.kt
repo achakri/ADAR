@@ -1,5 +1,7 @@
 package io.adar.context
 
+import io.adar.contracts.InternalADARApi
+import io.adar.contracts.sha256Hex
 import io.adar.contracts.ADARContext
 import io.adar.contracts.ADAREventEnvelope
 import io.adar.contracts.ADARProtocol
@@ -22,6 +24,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
+@OptIn(InternalADARApi::class)
 class ContextManagerTest {
     @Serializable
     data class Ask(@Classified(DataClassification.INTERNAL) val text: String)

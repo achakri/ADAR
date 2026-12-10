@@ -20,5 +20,6 @@
 | [0016](0016-phase2-implementation-deviations.md) | Phase 2 implementation deviations | Implemented, needs approval |
 | [0017](0017-phase3-implementation-deviations.md) | Phase 3 implementation deviations | Implemented, needs approval |
 | [0018](0018-on-device-model-adapter.md) | On-device model adapter | Implemented, needs approval |
+| [0019](0019-session-recording-and-replay.md) | Session recording and replay | Implemented, needs approval |
 
 "Proposed" means the ADR deviates from or interprets the spec and needs the owner's approval before its phase starts. The implementer follows proposed ADRs unless they are rejected.

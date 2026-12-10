@@ -2,6 +2,7 @@
 
 package io.adar.runtime.internal
 
+import io.adar.observability.RecordedEntry
 import io.adar.capabilities.CommandOrigin
 import io.adar.contracts.ADARContext
 import io.adar.contracts.ApplicationContext
@@ -114,6 +115,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     /** Who this screen was created for; its commands never run for a different user. */
     private val owner: String?,
     private val intents: IntentServices,
+    private val recorder: Recorder,
     private val navigate: (ADARCommand.Navigate, correlationId: String, originInstanceId: String, NavigationOrigin) -> Unit,
     dedupWindow: Int,
 ) {
@@ -126,6 +128,11 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     private var nextToken = 0L
     private var interaction: Interaction<E>? = null
     private var nextInteraction = 0L
+
+    init {
+        // Instances are created one at a time on the app lane, so this order identifies them in a replay.
+        recorder.record { RecordedEntry.Screen(this@ScreenInstance.instanceId, definition.screenId) }
+    }
 
     private val active = MutableStateFlow(true)
     val isActive: Boolean get() = active.value
@@ -236,6 +243,8 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         think(next)
     }
 
+    private fun encode(state: S) = ADARProtocol.json.encodeToJsonElement(definition.stateSerializer, state)
+
     // ---- intents ----
 
     private fun think(current: Interaction<E>) {
@@ -274,6 +283,14 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         val current = interaction?.takeIf { it.id == message.interaction } ?: return
         current.kind = message.outcome.kind
         val correlationId = current.trigger.correlationId
+        recorder.record {
+            val commands = (message.outcome.result as? ExecutionResult.Proposal)?.commands
+            RecordedEntry.Decision(
+                correlationId,
+                message.outcome.kind,
+                commands?.map { command(it, definition.eventSerializer.descriptor) },
+            )
+        }
         // Rules are application code; anything else is untrusted and checked again here.
         val trusted = current.kind == StrategyKind.DETERMINISTIC
         val commands = when (val result = message.outcome.result) {
@@ -418,6 +435,9 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
                 }
                 is CommitResult.Committed -> {
                     state.value = result.snapshot.state
+                    recorder.record {
+                        RecordedEntry.Commit(instanceId, result.snapshot.revision, hash(encode(result.snapshot.state)))
+                    }
                     environment.record {
                         TelemetryEvent.StateCommitted(
                             it, correlationId, instanceId, definition.screenId, result.snapshot.revision,
@@ -517,6 +537,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         interactionId: Long?,
         result: CapabilityResult<Any?>,
     ) {
+        recorder.record { result(correlationId, capabilityId, result) }
         mapResult(capabilityId, correlationId, result)
         if (interactionId != null) continueAfter(interactionId, capabilityId, result)
     }
@@ -544,6 +565,15 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     )
 
     private fun accepted(envelope: ADAREventEnvelope) {
+        recorder.record {
+            // A lifecycle payload is just the phase, not one of the screen's events.
+            val payload = if (envelope.eventType == ADAREventTypes.SCREEN_LIFECYCLE) {
+                envelope.payload
+            } else {
+                clean(envelope.payload, definition.eventSerializer.descriptor)
+            }
+            RecordedEntry.Input(envelope.copy(payload = payload))
+        }
         environment.record {
             TelemetryEvent.EventAccepted(
                 it, envelope.correlationId, envelope.eventId, envelope.eventType, envelope.source, envelope.route,

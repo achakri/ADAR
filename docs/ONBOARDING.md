@@ -90,6 +90,23 @@ ADARNavHost(runtime) {
 3. Copy `samples/ios-app/Sources/ADARBridge.swift` and change the framework import. It is the only file that knows both sides.
 4. Render with `ADARNavigationStack` and `ADARScreenHost` (see `ADARSampleApp.swift`).
 
+## Recording and replay
+
+```kotlin
+recorder(myRecorder)   // keeps nothing above INTERNAL; secrets are never recorded
+```
+
+To reproduce a session in a test, record with enough kept for the flow to decode, then:
+
+```kotlin
+val replay = Replay(parseRecording(text), DataClassification.SENSITIVE)
+runADARTest({ myApp(); replay.install(this) }) {
+    assertEquals(emptyList(), replay.run(this).mismatches)
+}
+```
+
+See `samples/shared/.../ReplayTest.kt`.
+
 ## 4. Test
 
 For Compose UI tests use `androidx.compose.ui.test.junit4.v2`. The older rule resumes composition on
