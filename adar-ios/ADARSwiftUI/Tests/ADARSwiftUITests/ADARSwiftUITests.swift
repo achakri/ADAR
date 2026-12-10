@@ -30,7 +30,7 @@ final class ADARSwiftUITests: XCTestCase {
         XCTAssertTrue(stopped)
     }
 
-    func testEffectsAreStreamed() async {
+    func testEffectsAreQueuedUntilTakenAndTakenOnce() {
         var emit: (@MainActor (AnyObject) -> Void)?
         let screen = ADARScreen<Value, Value>(
             initial: Value(0),
@@ -41,13 +41,9 @@ final class ADARSwiftUITests: XCTestCase {
             send: { _ in },
             lifecycle: { _ in }
         )
-        emit?(Value(5))
-        var received: Int?
-        for await effect in screen.effects {
-            received = (effect as? Value)?.number
-            break
-        }
-        XCTAssertEqual(received, 5)
+        for number in 0..<20 { emit?(Value(number)) }
+        XCTAssertEqual(screen.takeEffects().compactMap { ($0 as? Value)?.number }, Array(4..<20))
+        XCTAssertTrue(screen.takeEffects().isEmpty)
     }
 
     private let home = ADAREntry(instanceId: "1", destinationId: "home")

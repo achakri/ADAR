@@ -38,7 +38,7 @@ class SampleFlowTest {
     }
 
     @Test
-    fun browseRefreshAndGoBack() = runADARTest({ sampleApp(FakeAccountRepository()) }) {
+    fun browseRefreshAndGoBack() = runADARTest({ sampleApp(SampleServices(FakeAuth(signedIn = true))) }) {
         val home = screen(SampleScreens.home)
         home.lifecycle(ScreenLifecycle.APPEAR)
         runCurrent()
@@ -66,7 +66,7 @@ class SampleFlowTest {
     }
 
     @Test
-    fun failingAccountShowsAnError() = runADARTest({ sampleApp(FakeAccountRepository()) }) {
+    fun failingAccountShowsAnError() = runADARTest({ sampleApp(SampleServices(FakeAuth(signedIn = true))) }) {
         screen(SampleScreens.home).send(HomeEvent.Open("acc-error"))
         awaitIdle()
         val account = screen(SampleScreens.account)
@@ -74,5 +74,34 @@ class SampleFlowTest {
         awaitIdle()
         assertNotNull(account.currentState.error)
         assertEquals(false, account.currentState.isLoading)
+    }
+
+    @Test
+    fun signInThenSignOut() {
+        val services = SampleServices()
+        runADARTest({ sampleApp(services) }) {
+            assertEquals("login", top().destination.id)
+            screen(SampleScreens.login).send(LoginEvent.SignIn)
+            awaitIdle()
+            assertEquals("home", top().destination.id)
+            val home = screen(SampleScreens.home)
+            home.send(HomeEvent.SignOut)
+            awaitIdle()
+            assertEquals(listOf("login"), runtime.applicationState.value.navigation.backStack.map { it.destination.id })
+            assertEquals(false, home.isActive)
+        }
+    }
+
+    @Test
+    fun updatingTheAddress() {
+        val services = SampleServices(FakeAuth(signedIn = true))
+        runADARTest({ sampleApp(services) }) {
+            screen(SampleScreens.home).send(HomeEvent.OpenProfile)
+            awaitIdle()
+            screen(SampleScreens.profile).send(ProfileEvent.Save("2 Side Street"))
+            awaitIdle()
+            assertEquals("Saved", screen(SampleScreens.profile).currentState.message)
+            assertEquals("2 Side Street", services.profile.address)
+        }
     }
 }

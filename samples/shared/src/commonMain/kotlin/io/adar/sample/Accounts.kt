@@ -5,7 +5,6 @@ import io.adar.capabilities.CapabilityContext
 import io.adar.capabilities.CapabilityDescriptor
 import io.adar.capabilities.CapabilityProvider
 import io.adar.contracts.ADARError
-import io.adar.contracts.AccessRequirement
 import io.adar.contracts.CapabilityKey
 import io.adar.contracts.CapabilityResult
 import io.adar.contracts.SideEffect
@@ -67,10 +66,9 @@ object AccountKeys {
 
 class AccountCapabilities(repository: FakeAccountRepository) : CapabilityProvider {
     override val capabilities: List<Capability<*, *>> = listOf(
-        // The sample has no login yet, so access is explicitly opened (descriptors default to authenticated).
         object : Capability<Unit, List<AccountSummary>> {
             override val descriptor = CapabilityDescriptor(
-                AccountKeys.list, "List accounts", SideEffect.READ_ONLY, access = AccessRequirement.None,
+                AccountKeys.list, "List accounts", SideEffect.READ_ONLY,
             )
 
             override suspend fun execute(input: Unit, context: CapabilityContext) =
@@ -78,7 +76,7 @@ class AccountCapabilities(repository: FakeAccountRepository) : CapabilityProvide
         },
         object : Capability<String, AccountDetails> {
             override val descriptor = CapabilityDescriptor(
-                AccountKeys.details, "Read one account", SideEffect.READ_ONLY, access = AccessRequirement.None,
+                AccountKeys.details, "Read one account", SideEffect.READ_ONLY,
             )
 
             override fun validate(input: String) =

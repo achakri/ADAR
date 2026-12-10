@@ -16,8 +16,8 @@ final class Subscription: @unchecked Sendable {
 @MainActor
 public final class ADARScreen<State: AnyObject, Event: AnyObject>: ObservableObject {
     @Published public private(set) var state: State
-    /// One-off interactions. Single consumer.
-    public let effects: AsyncStream<AnyObject>
+    /// One-off interactions not yet handled. Consume them with `.adarEffects(_:perform:)`.
+    @Published public private(set) var pendingEffects: [AnyObject] = []
 
     private let sendEvent: (Event) -> Void
     private let report: (ADARScreenPhase) -> Void
@@ -33,15 +33,22 @@ public final class ADARScreen<State: AnyObject, Event: AnyObject>: ObservableObj
         state = initial
         sendEvent = send
         report = lifecycle
-        let (stream, continuation) = AsyncStream<AnyObject>.makeStream(bufferingPolicy: .bufferingNewest(16))
-        effects = stream
         subscription = Subscription(watch(
             { [weak self] next in self?.state = next },
-            { effect in
-                nonisolated(unsafe) let value = effect
-                continuation.yield(value)
-            }
+            { [weak self] effect in self?.enqueue(effect) }
         ))
+    }
+
+    private func enqueue(_ effect: AnyObject) {
+        pendingEffects.append(effect)
+        if pendingEffects.count > 16 { pendingEffects.removeFirst() }
+    }
+
+    /// Returns and clears the pending effects, so each is handled once.
+    public func takeEffects() -> [AnyObject] {
+        let taken = pendingEffects
+        if !taken.isEmpty { pendingEffects = [] }
+        return taken
     }
 
     public func send(_ event: Event) {
@@ -58,6 +65,20 @@ public extension View {
     func adarLifecycle<State, Event>(_ screen: ADARScreen<State, Event>) -> some View {
         onAppear { screen.lifecycle(.appear) }
             .onDisappear { screen.lifecycle(.disappear) }
+    }
+}
+
+public extension View {
+    /// Handles a screen's effects while the view is shown. Effects raised meanwhile wait.
+    func adarEffects<State, Event>(
+        _ screen: ADARScreen<State, Event>,
+        perform: @escaping @MainActor (AnyObject) -> Void
+    ) -> some View {
+        onReceive(screen.$pendingEffects) { pending in
+            guard !pending.isEmpty else { return }
+            // `@Published` fires before the value is stored, so take it on the next turn.
+            Task { @MainActor in screen.takeEffects().forEach(perform) }
+        }
     }
 }
 

@@ -31,7 +31,10 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.elementDescriptors
 
-/** A started runtime on virtual time with deterministic ids and clock, in strict mode. */
+/**
+ * A started runtime on virtual time with deterministic ids and clock, in strict mode.
+ * [ADARTestScope.session] drives the runtime unless [configure] sets its own `sessionProvider`.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 public fun runADARTest(configure: ADARConfigBuilder.() -> Unit, test: suspend ADARTestScope.() -> Unit) {
     runTest {
