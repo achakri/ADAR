@@ -7,6 +7,7 @@ import io.adar.contracts.CapabilityKey
 import io.adar.contracts.CapabilityResult
 import io.adar.contracts.SideEffect
 import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.coroutines.flow.Flow
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -116,4 +117,21 @@ public class CapabilityRegistry(capabilities: Collection<Capability<*, *>>) : Ca
     override val descriptors: List<CapabilityDescriptor<*, *>> = byId.values.map { it.descriptor }
     override fun descriptor(id: String): CapabilityDescriptor<*, *>? = byId[id]?.descriptor
     public fun capability(id: String): Capability<*, *>? = byId[id]
+}
+
+/**
+ * A live, read-only source. [open] must be safe to call again at any time: the runtime closes and
+ * reopens streams as screens hide and return. Each value must be complete in itself, because a slow
+ * screen skips to the latest one. Emit something, usually the current value, within the descriptor's
+ * timeout, or the stream fails.
+ */
+public interface StreamCapability<I, O> {
+    /** Must be read-only, hidden from models and without confirmation. */
+    public val descriptor: CapabilityDescriptor<I, O>
+
+    /** Domain constraints. Pure. An empty list means valid. */
+    public fun validate(input: I): List<String> = emptyList()
+
+    /** A cold flow. [CapabilityResult.Failure] ends the stream. */
+    public fun open(input: I, context: CapabilityContext): Flow<CapabilityResult<O>>
 }

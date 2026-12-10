@@ -6,6 +6,7 @@ import io.adar.contracts.CapabilityResult
 import io.adar.contracts.DataClassification
 import io.adar.contracts.InternalADARApi
 import io.adar.contracts.NavigationRequest
+import io.adar.contracts.StreamUpdate
 import io.adar.contracts.redact
 import io.adar.contracts.sha256Hex
 import io.adar.contracts.withoutDetail
@@ -57,6 +58,29 @@ internal class Recorder(
                 if (max >= DataClassification.PERSONAL) result.error else result.error.withoutDetail(),
             )
         }
+    }
+
+    fun stream(
+        correlationId: String,
+        streamId: String,
+        output: KSerializer<Any?>?,
+        update: StreamUpdate<Any?>,
+    ): RecordedEntry = when (update) {
+        is StreamUpdate.Value -> RecordedEntry.StreamValue(
+            correlationId,
+            streamId,
+            output?.let { clean(ADARProtocol.json.encodeToJsonElement(it, update.value), it.descriptor) },
+            null,
+            end = false,
+        )
+        is StreamUpdate.Failed -> RecordedEntry.StreamValue(
+            correlationId,
+            streamId,
+            null,
+            if (max >= DataClassification.PERSONAL) update.error else update.error.withoutDetail(),
+            end = true,
+        )
+        StreamUpdate.Completed -> RecordedEntry.StreamValue(correlationId, streamId, null, null, end = true)
     }
 
     fun command(command: ADARCommand, eventSchema: SerialDescriptor): ADARCommand = when (command) {

@@ -48,6 +48,8 @@ class SampleFlowTest {
         compose.onNodeWithText("Refresh").performClick()
         waitForText("1250.51 EUR")
         compose.onNodeWithTag("balance").assertTextEquals("1250.51 EUR")
+        // The third entry arrives only if the stream keeps delivering.
+        waitForText("Direct debit")
 
         back()
         waitForTag("account-acc-1")

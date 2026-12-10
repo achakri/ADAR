@@ -51,6 +51,7 @@ struct AccountView: View {
                 Text(error).foregroundStyle(.red).accessibilityIdentifier("error")
             }
             Button("Refresh") { screen.send(.refresh) }
+            ForEach(screen.state.activity, id: \.self) { Text($0).font(.footnote) }
         }
         .navigationTitle(screen.state.name ?? "")
     }

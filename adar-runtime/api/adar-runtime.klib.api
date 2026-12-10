@@ -71,6 +71,7 @@ final class <#A: kotlin/Any?, #B: io.adar.contracts/ADARScreenState, #C: io.adar
         final fun <set-stateSchemaVersion>(kotlin/Int) // io.adar.runtime/ScreenBuilder.stateSchemaVersion.<set-stateSchemaVersion>|<set-stateSchemaVersion>(kotlin.Int){}[0]
 
     final fun <#A1: kotlin/Any?> onResult(io.adar.contracts/CapabilityKey<*, #A1>, kotlin/Function1<io.adar.contracts/CapabilityResult<#A1>, #C?>) // io.adar.runtime/ScreenBuilder.onResult|onResult(io.adar.contracts.CapabilityKey<*,0:0>;kotlin.Function1<io.adar.contracts.CapabilityResult<0:0>,1:2?>){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> onStream(io.adar.contracts/CapabilityKey<*, #A1>, kotlin/Function1<io.adar.contracts/StreamUpdate<#A1>, #C?>) // io.adar.runtime/ScreenBuilder.onStream|onStream(io.adar.contracts.CapabilityKey<*,0:0>;kotlin.Function1<io.adar.contracts.StreamUpdate<0:0>,1:2?>){0§<kotlin.Any?>}[0]
     final fun agentEvents(kotlin/Array<out kotlinx.serialization/KSerializer<out #C>>...) // io.adar.runtime/ScreenBuilder.agentEvents|agentEvents(kotlin.Array<out|kotlinx.serialization.KSerializer<out|1:2>>...){}[0]
     final fun classify(kotlin/Function1<#C, io.adar.contracts/EventClass>) // io.adar.runtime/ScreenBuilder.classify|classify(kotlin.Function1<1:2,io.adar.contracts.EventClass>){}[0]
     final fun initialState(kotlin/Function1<#A, #B>) // io.adar.runtime/ScreenBuilder.initialState|initialState(kotlin.Function1<1:0,1:1>){}[0]
@@ -153,7 +154,8 @@ final class io.adar.runtime/ADARConfigBuilder { // io.adar.runtime/ADARConfigBui
     final fun registerCapability(io.adar.capabilities/Capability<*, *>) // io.adar.runtime/ADARConfigBuilder.registerCapability|registerCapability(io.adar.capabilities.Capability<*,*>){}[0]
     final fun registerCapability(io.adar.capabilities/CapabilityProvider) // io.adar.runtime/ADARConfigBuilder.registerCapability|registerCapability(io.adar.capabilities.CapabilityProvider){}[0]
     final fun registerScreen(io.adar.runtime/ScreenDefinition<*, *, *>) // io.adar.runtime/ADARConfigBuilder.registerScreen|registerScreen(io.adar.runtime.ScreenDefinition<*,*,*>){}[0]
-    final fun replaceForReplay(kotlin/Function1<io.adar.capabilities/Capability<*, *>, io.adar.capabilities/Capability<*, *>>, kotlin.collections/List<io.adar.contracts/ExecutionStrategy>) // io.adar.runtime/ADARConfigBuilder.replaceForReplay|replaceForReplay(kotlin.Function1<io.adar.capabilities.Capability<*,*>,io.adar.capabilities.Capability<*,*>>;kotlin.collections.List<io.adar.contracts.ExecutionStrategy>){}[0]
+    final fun registerStream(io.adar.capabilities/StreamCapability<*, *>) // io.adar.runtime/ADARConfigBuilder.registerStream|registerStream(io.adar.capabilities.StreamCapability<*,*>){}[0]
+    final fun replaceForReplay(kotlin/Function1<io.adar.capabilities/Capability<*, *>, io.adar.capabilities/Capability<*, *>>, kotlin.collections/List<io.adar.contracts/ExecutionStrategy>, kotlin/Function1<io.adar.capabilities/StreamCapability<*, *>, io.adar.capabilities/StreamCapability<*, *>> = ...) // io.adar.runtime/ADARConfigBuilder.replaceForReplay|replaceForReplay(kotlin.Function1<io.adar.capabilities.Capability<*,*>,io.adar.capabilities.Capability<*,*>>;kotlin.collections.List<io.adar.contracts.ExecutionStrategy>;kotlin.Function1<io.adar.capabilities.StreamCapability<*,*>,io.adar.capabilities.StreamCapability<*,*>>){}[0]
     final fun strategies(kotlin/Function1<io.adar.runtime/StrategyEnvironment, kotlin.collections/List<io.adar.contracts/ExecutionStrategy>>) // io.adar.runtime/ADARConfigBuilder.strategies|strategies(kotlin.Function1<io.adar.runtime.StrategyEnvironment,kotlin.collections.List<io.adar.contracts.ExecutionStrategy>>){}[0]
 }
 
@@ -226,7 +228,7 @@ final class io.adar.runtime/RoutingConfig { // io.adar.runtime/RoutingConfig|nul
 }
 
 final class io.adar.runtime/RuntimeLimits { // io.adar.runtime/RuntimeLimits|null[0]
-    constructor <init>(kotlin/Int = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ...) // io.adar.runtime/RuntimeLimits.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.time.Duration;kotlin.Int;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int){}[0]
+    constructor <init>(kotlin/Int = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin/Int = ...) // io.adar.runtime/RuntimeLimits.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.time.Duration;kotlin.Int;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int;kotlin.Int){}[0]
 
     final val confirmationTimeout // io.adar.runtime/RuntimeLimits.confirmationTimeout|{}confirmationTimeout[0]
         final fun <get-confirmationTimeout>(): kotlin.time/Duration // io.adar.runtime/RuntimeLimits.confirmationTimeout.<get-confirmationTimeout>|<get-confirmationTimeout>(){}[0]
@@ -234,6 +236,8 @@ final class io.adar.runtime/RuntimeLimits { // io.adar.runtime/RuntimeLimits|nul
         final fun <get-dedupWindow>(): kotlin/Int // io.adar.runtime/RuntimeLimits.dedupWindow.<get-dedupWindow>|<get-dedupWindow>(){}[0]
     final val idempotencyCacheTtl // io.adar.runtime/RuntimeLimits.idempotencyCacheTtl|{}idempotencyCacheTtl[0]
         final fun <get-idempotencyCacheTtl>(): kotlin.time/Duration // io.adar.runtime/RuntimeLimits.idempotencyCacheTtl.<get-idempotencyCacheTtl>|<get-idempotencyCacheTtl>(){}[0]
+    final val maxActiveStreams // io.adar.runtime/RuntimeLimits.maxActiveStreams|{}maxActiveStreams[0]
+        final fun <get-maxActiveStreams>(): kotlin/Int // io.adar.runtime/RuntimeLimits.maxActiveStreams.<get-maxActiveStreams>|<get-maxActiveStreams>(){}[0]
     final val maxAgentSteps // io.adar.runtime/RuntimeLimits.maxAgentSteps|{}maxAgentSteps[0]
         final fun <get-maxAgentSteps>(): kotlin/Int // io.adar.runtime/RuntimeLimits.maxAgentSteps.<get-maxAgentSteps>|<get-maxAgentSteps>(){}[0]
     final val maxConcurrentOperations // io.adar.runtime/RuntimeLimits.maxConcurrentOperations|{}maxConcurrentOperations[0]
@@ -250,7 +254,8 @@ final class io.adar.runtime/RuntimeLimits { // io.adar.runtime/RuntimeLimits|nul
     final fun component5(): kotlin.time/Duration // io.adar.runtime/RuntimeLimits.component5|component5(){}[0]
     final fun component6(): kotlin.time/Duration // io.adar.runtime/RuntimeLimits.component6|component6(){}[0]
     final fun component7(): kotlin/Int // io.adar.runtime/RuntimeLimits.component7|component7(){}[0]
-    final fun copy(kotlin/Int = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ...): io.adar.runtime/RuntimeLimits // io.adar.runtime/RuntimeLimits.copy|copy(kotlin.Int;kotlin.Int;kotlin.time.Duration;kotlin.Int;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int){}[0]
+    final fun component8(): kotlin/Int // io.adar.runtime/RuntimeLimits.component8|component8(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin/Int = ...): io.adar.runtime/RuntimeLimits // io.adar.runtime/RuntimeLimits.copy|copy(kotlin.Int;kotlin.Int;kotlin.time.Duration;kotlin.Int;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int;kotlin.Int){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.runtime/RuntimeLimits.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.adar.runtime/RuntimeLimits.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // io.adar.runtime/RuntimeLimits.toString|toString(){}[0]

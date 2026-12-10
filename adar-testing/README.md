@@ -7,3 +7,5 @@ Virtual-time test harness and fakes.
 **Depends on:** adar-runtime, coroutines-test
 
 **Replay:** `Replay`, `InMemoryRecorder`, `ReplayReport`
+
+**Streams:** `FakeStream`

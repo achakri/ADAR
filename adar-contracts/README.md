@@ -5,3 +5,5 @@ Wire and protocol types shared by everything: envelopes, commands, state, errors
 **Public API:** `ADAREventEnvelope`, `ADARCommand`, `CapabilityKey`, `DestinationKey`, `ADARError`, `redact`
 
 **Depends on:** kotlinx-serialization, kotlinx-coroutines
+
+**Streams:** `StreamCommand`, `StreamUpdate`, `CapabilityKey.observe`

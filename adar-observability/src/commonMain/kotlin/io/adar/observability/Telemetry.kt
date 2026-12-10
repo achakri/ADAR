@@ -21,6 +21,9 @@ public fun interface ADARTelemetry {
     }
 }
 
+/** Why a stream was closed. Pausing does not close one. */
+public enum class StreamStopReason { STOPPED, REPLACED, DISPOSED, FAILED, COMPLETED, SESSION, LIMIT }
+
 /** Structurally unable to carry payloads, state values, prompts or user text. */
 public sealed interface TelemetryEvent {
     public val timestampMillis: Long
@@ -72,6 +75,19 @@ public sealed interface TelemetryEvent {
     public data class CapabilityCompleted(
         override val timestampMillis: Long, override val correlationId: String?,
         val capabilityId: String, val attempt: Int, val latencyMillis: Long, val success: Boolean, val sideEffect: SideEffect,
+    ) : TelemetryEvent {
+        override val level: DiagnosticLevel get() = DiagnosticLevel.STANDARD
+    }
+
+    public data class StreamStarted(
+        override val timestampMillis: Long, override val correlationId: String?, val streamId: String,
+    ) : TelemetryEvent {
+        override val level: DiagnosticLevel get() = DiagnosticLevel.STANDARD
+    }
+
+    public data class StreamStopped(
+        override val timestampMillis: Long, override val correlationId: String?, val streamId: String,
+        val reason: StreamStopReason, val delivered: Int, val skipped: Int,
     ) : TelemetryEvent {
         override val level: DiagnosticLevel get() = DiagnosticLevel.STANDARD
     }

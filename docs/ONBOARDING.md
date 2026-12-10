@@ -44,6 +44,11 @@ To navigate, return `ADARCommand.Navigate(NavigationRequest.Push(...))` from a r
 - Set `unauthenticatedDestination` and a `sessionProvider`. Signing out or switching user discards every screen.
 - To survive process death, set `persistState = true`, mark in-flight flags `@Transient`, store `bridge.saveState()` and pass it back as `restoredState`.
 
+## Live data
+
+A screen observes a `StreamCapability` by returning `streams` from its reducer. See
+[the migration guide](MIGRATING_FROM_VIEWMODEL.md#live-data); test with `FakeStream`.
+
 ## Optional: intents and the agent
 
 A screen opts in. Events are deterministic unless `classify` says otherwise.

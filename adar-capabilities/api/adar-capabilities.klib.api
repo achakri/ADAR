@@ -61,6 +61,14 @@ abstract interface <#A: kotlin/Any?, #B: kotlin/Any?> io.adar.capabilities/Capab
     open fun validate(#A): kotlin.collections/List<kotlin/String> // io.adar.capabilities/Capability.validate|validate(1:0){}[0]
 }
 
+abstract interface <#A: kotlin/Any?, #B: kotlin/Any?> io.adar.capabilities/StreamCapability { // io.adar.capabilities/StreamCapability|null[0]
+    abstract val descriptor // io.adar.capabilities/StreamCapability.descriptor|{}descriptor[0]
+        abstract fun <get-descriptor>(): io.adar.capabilities/CapabilityDescriptor<#A, #B> // io.adar.capabilities/StreamCapability.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+    abstract fun open(#A, io.adar.capabilities/CapabilityContext): kotlinx.coroutines.flow/Flow<io.adar.contracts/CapabilityResult<#B>> // io.adar.capabilities/StreamCapability.open|open(1:0;io.adar.capabilities.CapabilityContext){}[0]
+    open fun validate(#A): kotlin.collections/List<kotlin/String> // io.adar.capabilities/StreamCapability.validate|validate(1:0){}[0]
+}
+
 abstract interface io.adar.capabilities/CapabilityCatalog { // io.adar.capabilities/CapabilityCatalog|null[0]
     abstract val descriptors // io.adar.capabilities/CapabilityCatalog.descriptors|{}descriptors[0]
         abstract fun <get-descriptors>(): kotlin.collections/List<io.adar.capabilities/CapabilityDescriptor<*, *>> // io.adar.capabilities/CapabilityCatalog.descriptors.<get-descriptors>|<get-descriptors>(){}[0]

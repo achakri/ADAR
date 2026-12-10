@@ -19,6 +19,8 @@ final class SampleFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["1250.50 EUR"].waitForExistence(timeout: 10))
         app.buttons["Refresh"].tap()
         XCTAssertTrue(app.staticTexts["1250.51 EUR"].waitForExistence(timeout: 10))
+        // The third entry arrives only if the stream keeps delivering.
+        XCTAssertTrue(app.staticTexts["Direct debit"].waitForExistence(timeout: 10))
 
         back(app)
         XCTAssertTrue(everyday.waitForExistence(timeout: 10))

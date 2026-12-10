@@ -1,6 +1,6 @@
 # ADR-0022: Streaming data
 
-Status: Proposed; not implemented, awaiting owner approval.
+Status: Accepted by the owner on 2026-12-10, with all recommendations.
 
 ## Summary
 
@@ -213,6 +213,15 @@ open a query. A later ADR should cover debounce.
 | 6 | Telemetry, `RecordedEntry.StreamValue`, replay | `LeakTest` and `RedactionLeakTest` cover stream values; replay of interleaved values and taps reports no mismatch |
 | 7 | Sample and docs: live transactions on the account screen; MIGRATING, SECURITY, ARCHITECTURE, VERSIONING | Android `SampleFlowTest` sees a fake database update; the iOS sample builds and shows it |
 | 8 | Later: Swift callback adapter for streams | Swift test drives a stream from a closure |
+
+## As built
+
+Steps 1 to 7 are implemented. Differences and gaps:
+
+- A refused `Observe` from a model-caused transition leaves an existing stream with that key running.
+- The strict-mode warning for a host that never sends APPEAR was not added.
+- The cost of validating large values has not been benchmarked.
+- Step 8, streams implemented in Swift, is not done.
 
 ## Known risks
 

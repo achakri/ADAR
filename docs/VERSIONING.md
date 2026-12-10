@@ -30,3 +30,8 @@ Each module's public surface is committed under `<module>/api/`.
 
 `adar-compose` and the Swift packages are not covered. The project is before 1.0: no compatibility
 is promised yet, the dumps make changes visible.
+
+## Recordings with streams
+
+Recordings made without streams still replay. One that contains `stream` entries cannot be read by an
+SDK from before streams existed.

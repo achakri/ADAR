@@ -13,6 +13,7 @@ import io.adar.contracts.CapabilityKey
 import io.adar.contracts.CapabilityResult
 import io.adar.contracts.DestinationKey
 import io.adar.contracts.ScreenLifecycle
+import io.adar.contracts.StreamUpdate
 import io.adar.state.StateProjector
 import io.adar.state.StateValidator
 import kotlinx.serialization.KSerializer
@@ -39,6 +40,7 @@ public class ScreenDefinition<P, S : ADARScreenState, E : ADARScreenEvent> inter
     internal val agentEvents: Map<String, SerialDescriptor>,
     internal val intentFallback: ((E, ADARError) -> E?)?,
     internal val intentCompleted: ((E) -> E?)?,
+    internal val streamMappers: Map<String, (StreamUpdate<Any?>) -> E?>,
 ) {
     init {
         require(eventMigration == null || eventMigration.oldestSupported < eventSchemaVersion) {
@@ -98,6 +100,7 @@ public class ScreenBuilder<P, S : ADARScreenState, E : ADARScreenEvent> internal
     private var reducer: StateProjector<S, E>? = null
     private val resultMappers = mutableMapOf<String, (CapabilityResult<Any?>) -> E?>()
     private var lifecycleMapper: ((ScreenLifecycle) -> E?)? = null
+    private val streamMappers = mutableMapOf<String, (StreamUpdate<Any?>) -> E?>()
     private var validator: StateValidator<S>? = null
     private var classifier: ((E) -> EventClass)? = null
     private val agentEvents = mutableMapOf<String, SerialDescriptor>()
@@ -144,6 +147,15 @@ public class ScreenBuilder<P, S : ADARScreenState, E : ADARScreenEvent> internal
         resultMappers[capability.id] = map as (CapabilityResult<Any?>) -> E?
     }
 
+    /**
+     * Turns what a stream reports into one of this screen's events. Do not observe again on every
+     * failure: a refusal would repeat forever.
+     */
+    public fun <O> onStream(stream: CapabilityKey<*, O>, map: (StreamUpdate<O>) -> E?) {
+        @Suppress("UNCHECKED_CAST")
+        streamMappers[stream.id] = map as (StreamUpdate<Any?>) -> E?
+    }
+
     public fun onLifecycle(map: (ScreenLifecycle) -> E?) {
         lifecycleMapper = map
     }
@@ -162,6 +174,7 @@ public class ScreenBuilder<P, S : ADARScreenState, E : ADARScreenEvent> internal
         checkNotNull(reducer) { "Screen '${destination.id}' needs a reducer { }" },
         resultMappers.toMap(), lifecycleMapper, validator, persistState,
         agentExposed, agentDescription, classifier, agentEvents.toMap(), intentFallback, intentCompleted,
+        streamMappers.toMap(),
     )
 }
 

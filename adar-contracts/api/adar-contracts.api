@@ -1570,6 +1570,127 @@ public final class io/adar/contracts/StrategyKind$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class io/adar/contracts/StreamActivity : java/lang/Enum {
+	public static final field Companion Lio/adar/contracts/StreamActivity$Companion;
+	public static final field WHILE_ALIVE Lio/adar/contracts/StreamActivity;
+	public static final field WHILE_VISIBLE Lio/adar/contracts/StreamActivity;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/contracts/StreamActivity;
+	public static fun values ()[Lio/adar/contracts/StreamActivity;
+}
+
+public final class io/adar/contracts/StreamActivity$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class io/adar/contracts/StreamCommand {
+	public static final field Companion Lio/adar/contracts/StreamCommand$Companion;
+}
+
+public final class io/adar/contracts/StreamCommand$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/StreamCommand$Observe : io/adar/contracts/StreamCommand {
+	public static final field Companion Lio/adar/contracts/StreamCommand$Observe$Companion;
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;ILjava/lang/String;Lio/adar/contracts/StreamActivity;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;ILjava/lang/String;Lio/adar/contracts/StreamActivity;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lio/adar/contracts/StreamActivity;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;ILjava/lang/String;Lio/adar/contracts/StreamActivity;)Lio/adar/contracts/StreamCommand$Observe;
+	public static synthetic fun copy$default (Lio/adar/contracts/StreamCommand$Observe;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;ILjava/lang/String;Lio/adar/contracts/StreamActivity;ILjava/lang/Object;)Lio/adar/contracts/StreamCommand$Observe;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActiveWhen ()Lio/adar/contracts/StreamActivity;
+	public final fun getInput ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getInputVersion ()I
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getStreamId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/StreamCommand$Observe$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/StreamCommand$Observe$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/StreamCommand$Observe;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/StreamCommand$Observe;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/StreamCommand$Observe$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/StreamCommand$Stop : io/adar/contracts/StreamCommand {
+	public static final field Companion Lio/adar/contracts/StreamCommand$Stop$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/adar/contracts/StreamCommand$Stop;
+	public static synthetic fun copy$default (Lio/adar/contracts/StreamCommand$Stop;Ljava/lang/String;ILjava/lang/Object;)Lio/adar/contracts/StreamCommand$Stop;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/StreamCommand$Stop$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/StreamCommand$Stop$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/StreamCommand$Stop;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/StreamCommand$Stop;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/StreamCommand$Stop$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class io/adar/contracts/StreamUpdate {
+}
+
+public final class io/adar/contracts/StreamUpdate$Completed : io/adar/contracts/StreamUpdate {
+	public static final field INSTANCE Lio/adar/contracts/StreamUpdate$Completed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/StreamUpdate$Failed : io/adar/contracts/StreamUpdate {
+	public fun <init> (Lio/adar/contracts/ADARError;)V
+	public final fun component1 ()Lio/adar/contracts/ADARError;
+	public final fun copy (Lio/adar/contracts/ADARError;)Lio/adar/contracts/StreamUpdate$Failed;
+	public static synthetic fun copy$default (Lio/adar/contracts/StreamUpdate$Failed;Lio/adar/contracts/ADARError;ILjava/lang/Object;)Lio/adar/contracts/StreamUpdate$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lio/adar/contracts/ADARError;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/StreamUpdate$Value : io/adar/contracts/StreamUpdate {
+	public fun <init> (Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;)Lio/adar/contracts/StreamUpdate$Value;
+	public static synthetic fun copy$default (Lio/adar/contracts/StreamUpdate$Value;Ljava/lang/Object;ILjava/lang/Object;)Lio/adar/contracts/StreamUpdate$Value;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/StreamsKt {
+	public static final fun observe (Lio/adar/contracts/CapabilityKey;Ljava/lang/Object;Ljava/lang/String;Lio/adar/contracts/StreamActivity;)Lio/adar/contracts/StreamCommand$Observe;
+	public static synthetic fun observe$default (Lio/adar/contracts/CapabilityKey;Ljava/lang/Object;Ljava/lang/String;Lio/adar/contracts/StreamActivity;ILjava/lang/Object;)Lio/adar/contracts/StreamCommand$Observe;
+}
+
 public final class io/adar/contracts/UpdateSource : java/lang/Enum {
 	public static final field AGENT_PROPOSAL Lio/adar/contracts/UpdateSource;
 	public static final field CAPABILITY_RESULT Lio/adar/contracts/UpdateSource;

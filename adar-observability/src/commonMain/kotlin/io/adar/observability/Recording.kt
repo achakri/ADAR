@@ -37,6 +37,16 @@ public sealed interface RecordedEntry {
         val error: ADARError?,
     ) : RecordedEntry
 
+    /** One delivery from a stream. [end] marks the last; with an [error] it failed. */
+    @Serializable @SerialName("stream")
+    public data class StreamValue(
+        val correlationId: String,
+        val streamId: String,
+        val value: JsonElement?,
+        val error: ADARError?,
+        val end: Boolean,
+    ) : RecordedEntry
+
     @Serializable @SerialName("decision")
     public data class Decision(
         val correlationId: String,

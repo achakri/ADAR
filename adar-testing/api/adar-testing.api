@@ -24,6 +24,19 @@ public final class io/adar/testing/FakeCapability : io/adar/capabilities/Capabil
 	public fun validate (Ljava/lang/Object;)Ljava/util/List;
 }
 
+public final class io/adar/testing/FakeStream : io/adar/capabilities/StreamCapability {
+	public fun <init> (Lio/adar/capabilities/CapabilityDescriptor;)V
+	public final fun complete ()V
+	public final fun emit (Ljava/lang/Object;)V
+	public final fun fail (Lio/adar/contracts/ADARError;)V
+	public fun getDescriptor ()Lio/adar/capabilities/CapabilityDescriptor;
+	public final fun getLastInput ()Ljava/lang/Object;
+	public final fun getOpenCount ()I
+	public final fun isOpen ()Z
+	public fun open (Ljava/lang/Object;Lio/adar/capabilities/CapabilityContext;)Lkotlinx/coroutines/flow/Flow;
+	public fun validate (Ljava/lang/Object;)Ljava/util/List;
+}
+
 public final class io/adar/testing/InMemoryRecorder : io/adar/observability/EventRecorder {
 	public fun <init> ()V
 	public final fun getEntries ()Ljava/util/List;

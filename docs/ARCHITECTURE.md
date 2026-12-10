@@ -1282,6 +1282,11 @@ No live model and no network are needed. Unit tests never require an LLM.
 
 ---
 
+## 13a. Streams
+
+Live, read-only sources, added after the phases above. The design is
+[ADR-0022](adr/0022-streaming-data.md); the code is `StreamManager.kt`.
+
 ## 14. Performance benchmark plan
 
 | Metric (spec §13 target) | How measured | Where / when |

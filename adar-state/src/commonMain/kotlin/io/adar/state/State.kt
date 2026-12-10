@@ -7,6 +7,7 @@ import io.adar.contracts.ADARScreenSnapshot
 import io.adar.contracts.ADARScreenState
 import io.adar.contracts.ADARStateUpdate
 import io.adar.contracts.InternalADARApi
+import io.adar.contracts.StreamCommand
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,6 +22,8 @@ public data class StateTransition<S>(
     val state: S,
     val effects: List<ADARAppEffect> = emptyList(),
     val commands: List<ADARCommand> = emptyList(),
+    /** Live sources to start or stop, applied before [commands]. */
+    val streams: List<StreamCommand> = emptyList(),
 )
 
 /** App-defined invariants. An empty list means valid. Must be pure and fast. */

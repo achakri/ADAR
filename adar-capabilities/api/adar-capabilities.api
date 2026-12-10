@@ -119,3 +119,13 @@ public final class io/adar/capabilities/RetryPolicy$Companion {
 	public final fun getNone ()Lio/adar/capabilities/RetryPolicy;
 }
 
+public abstract interface class io/adar/capabilities/StreamCapability {
+	public abstract fun getDescriptor ()Lio/adar/capabilities/CapabilityDescriptor;
+	public abstract fun open (Ljava/lang/Object;Lio/adar/capabilities/CapabilityContext;)Lkotlinx/coroutines/flow/Flow;
+	public fun validate (Ljava/lang/Object;)Ljava/util/List;
+}
+
+public final class io/adar/capabilities/StreamCapability$DefaultImpls {
+	public static fun validate (Lio/adar/capabilities/StreamCapability;Ljava/lang/Object;)Ljava/util/List;
+}
+

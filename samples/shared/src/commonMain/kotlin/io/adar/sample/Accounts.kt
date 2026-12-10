@@ -4,11 +4,16 @@ import io.adar.capabilities.Capability
 import io.adar.capabilities.CapabilityContext
 import io.adar.capabilities.CapabilityDescriptor
 import io.adar.capabilities.CapabilityProvider
+import io.adar.capabilities.StreamCapability
 import io.adar.contracts.ADARError
 import io.adar.contracts.CapabilityKey
 import io.adar.contracts.CapabilityResult
 import io.adar.contracts.SideEffect
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
@@ -57,11 +62,30 @@ class FakeAccountRepository(private val latencyMillis: Long = 300) {
     }
 }
 
+/** Stands in for a database query or socket: each emission is the whole recent list. */
+fun recentActivity(accountId: String): Flow<List<String>> = flow {
+    val entries = mutableListOf<String>()
+    for (entry in listOf("Card payment", "Transfer received", "Direct debit")) {
+        entries.add(0, entry)
+        emit(entries.toList())
+        delay(700)
+    }
+    awaitCancellation()
+}
+
+class ActivityStream : StreamCapability<String, List<String>> {
+    override val descriptor = CapabilityDescriptor(AccountKeys.activity, "Recent activity, live", SideEffect.READ_ONLY)
+
+    override fun open(input: String, context: CapabilityContext) =
+        recentActivity(input).map { CapabilityResult.Success(it) }
+}
+
 // ---- capabilities: the only way ADAR reaches the domain ----
 
 object AccountKeys {
     val list = CapabilityKey("account.list", Unit.serializer(), ListSerializer(AccountSummary.serializer()))
     val details = CapabilityKey("account.getDetails", String.serializer(), AccountDetails.serializer())
+    val activity = CapabilityKey("account.activity", String.serializer(), ListSerializer(String.serializer()))
 }
 
 class AccountCapabilities(repository: FakeAccountRepository) : CapabilityProvider {

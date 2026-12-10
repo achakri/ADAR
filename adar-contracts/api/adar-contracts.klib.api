@@ -251,6 +251,22 @@ final enum class io.adar.contracts/StrategyKind : kotlin/Enum<io.adar.contracts/
     }
 }
 
+final enum class io.adar.contracts/StreamActivity : kotlin/Enum<io.adar.contracts/StreamActivity> { // io.adar.contracts/StreamActivity|null[0]
+    enum entry WHILE_ALIVE // io.adar.contracts/StreamActivity.WHILE_ALIVE|null[0]
+    enum entry WHILE_VISIBLE // io.adar.contracts/StreamActivity.WHILE_VISIBLE|null[0]
+
+    final val entries // io.adar.contracts/StreamActivity.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.adar.contracts/StreamActivity> // io.adar.contracts/StreamActivity.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.adar.contracts/StreamActivity // io.adar.contracts/StreamActivity.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.adar.contracts/StreamActivity> // io.adar.contracts/StreamActivity.values|values#static(){}[0]
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // io.adar.contracts/StreamActivity.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<io.adar.contracts/StreamActivity> // io.adar.contracts/StreamActivity.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // io.adar.contracts/StreamActivity.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
 final enum class io.adar.contracts/UpdateSource : kotlin/Enum<io.adar.contracts/UpdateSource> { // io.adar.contracts/UpdateSource|null[0]
     enum entry AGENT_PROPOSAL // io.adar.contracts/UpdateSource.AGENT_PROPOSAL|null[0]
     enum entry CAPABILITY_RESULT // io.adar.contracts/UpdateSource.CAPABILITY_RESULT|null[0]
@@ -377,6 +393,40 @@ sealed interface <#A: out kotlin/Any?> io.adar.contracts/CapabilityResult { // i
     final object Companion : kotlinx.serialization.internal/SerializerFactory { // io.adar.contracts/CapabilityResult.Companion|null[0]
         final fun <#A2: kotlin/Any?> serializer(kotlinx.serialization/KSerializer<#A2>): kotlinx.serialization/KSerializer<io.adar.contracts/CapabilityResult<#A2>> // io.adar.contracts/CapabilityResult.Companion.serializer|serializer(kotlinx.serialization.KSerializer<0:0>){0§<kotlin.Any?>}[0]
         final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // io.adar.contracts/CapabilityResult.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
+sealed interface <#A: out kotlin/Any?> io.adar.contracts/StreamUpdate { // io.adar.contracts/StreamUpdate|null[0]
+    final class <#A1: kotlin/Any?> Value : io.adar.contracts/StreamUpdate<#A1> { // io.adar.contracts/StreamUpdate.Value|null[0]
+        constructor <init>(#A1) // io.adar.contracts/StreamUpdate.Value.<init>|<init>(1:0){}[0]
+
+        final val value // io.adar.contracts/StreamUpdate.Value.value|{}value[0]
+            final fun <get-value>(): #A1 // io.adar.contracts/StreamUpdate.Value.value.<get-value>|<get-value>(){}[0]
+
+        final fun component1(): #A1 // io.adar.contracts/StreamUpdate.Value.component1|component1(){}[0]
+        final fun copy(#A1 = ...): io.adar.contracts/StreamUpdate.Value<#A1> // io.adar.contracts/StreamUpdate.Value.copy|copy(1:0){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.contracts/StreamUpdate.Value.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.adar.contracts/StreamUpdate.Value.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.adar.contracts/StreamUpdate.Value.toString|toString(){}[0]
+    }
+
+    final class Failed : io.adar.contracts/StreamUpdate<kotlin/Nothing> { // io.adar.contracts/StreamUpdate.Failed|null[0]
+        constructor <init>(io.adar.contracts/ADARError) // io.adar.contracts/StreamUpdate.Failed.<init>|<init>(io.adar.contracts.ADARError){}[0]
+
+        final val error // io.adar.contracts/StreamUpdate.Failed.error|{}error[0]
+            final fun <get-error>(): io.adar.contracts/ADARError // io.adar.contracts/StreamUpdate.Failed.error.<get-error>|<get-error>(){}[0]
+
+        final fun component1(): io.adar.contracts/ADARError // io.adar.contracts/StreamUpdate.Failed.component1|component1(){}[0]
+        final fun copy(io.adar.contracts/ADARError = ...): io.adar.contracts/StreamUpdate.Failed // io.adar.contracts/StreamUpdate.Failed.copy|copy(io.adar.contracts.ADARError){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.contracts/StreamUpdate.Failed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.adar.contracts/StreamUpdate.Failed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.adar.contracts/StreamUpdate.Failed.toString|toString(){}[0]
+    }
+
+    final object Completed : io.adar.contracts/StreamUpdate<kotlin/Nothing> { // io.adar.contracts/StreamUpdate.Completed|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.contracts/StreamUpdate.Completed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.adar.contracts/StreamUpdate.Completed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.adar.contracts/StreamUpdate.Completed.toString|toString(){}[0]
     }
 }
 
@@ -1114,6 +1164,79 @@ sealed interface io.adar.contracts/NavigationRequest { // io.adar.contracts/Navi
     }
 }
 
+sealed interface io.adar.contracts/StreamCommand { // io.adar.contracts/StreamCommand|null[0]
+    final class Observe : io.adar.contracts/StreamCommand { // io.adar.contracts/StreamCommand.Observe|null[0]
+        constructor <init>(kotlin/String, kotlinx.serialization.json/JsonElement, kotlin/Int, kotlin/String, io.adar.contracts/StreamActivity = ...) // io.adar.contracts/StreamCommand.Observe.<init>|<init>(kotlin.String;kotlinx.serialization.json.JsonElement;kotlin.Int;kotlin.String;io.adar.contracts.StreamActivity){}[0]
+
+        final val activeWhen // io.adar.contracts/StreamCommand.Observe.activeWhen|{}activeWhen[0]
+            final fun <get-activeWhen>(): io.adar.contracts/StreamActivity // io.adar.contracts/StreamCommand.Observe.activeWhen.<get-activeWhen>|<get-activeWhen>(){}[0]
+        final val input // io.adar.contracts/StreamCommand.Observe.input|{}input[0]
+            final fun <get-input>(): kotlinx.serialization.json/JsonElement // io.adar.contracts/StreamCommand.Observe.input.<get-input>|<get-input>(){}[0]
+        final val inputVersion // io.adar.contracts/StreamCommand.Observe.inputVersion|{}inputVersion[0]
+            final fun <get-inputVersion>(): kotlin/Int // io.adar.contracts/StreamCommand.Observe.inputVersion.<get-inputVersion>|<get-inputVersion>(){}[0]
+        final val key // io.adar.contracts/StreamCommand.Observe.key|{}key[0]
+            final fun <get-key>(): kotlin/String // io.adar.contracts/StreamCommand.Observe.key.<get-key>|<get-key>(){}[0]
+        final val streamId // io.adar.contracts/StreamCommand.Observe.streamId|{}streamId[0]
+            final fun <get-streamId>(): kotlin/String // io.adar.contracts/StreamCommand.Observe.streamId.<get-streamId>|<get-streamId>(){}[0]
+
+        final fun component1(): kotlin/String // io.adar.contracts/StreamCommand.Observe.component1|component1(){}[0]
+        final fun component2(): kotlinx.serialization.json/JsonElement // io.adar.contracts/StreamCommand.Observe.component2|component2(){}[0]
+        final fun component3(): kotlin/Int // io.adar.contracts/StreamCommand.Observe.component3|component3(){}[0]
+        final fun component4(): kotlin/String // io.adar.contracts/StreamCommand.Observe.component4|component4(){}[0]
+        final fun component5(): io.adar.contracts/StreamActivity // io.adar.contracts/StreamCommand.Observe.component5|component5(){}[0]
+        final fun copy(kotlin/String = ..., kotlinx.serialization.json/JsonElement = ..., kotlin/Int = ..., kotlin/String = ..., io.adar.contracts/StreamActivity = ...): io.adar.contracts/StreamCommand.Observe // io.adar.contracts/StreamCommand.Observe.copy|copy(kotlin.String;kotlinx.serialization.json.JsonElement;kotlin.Int;kotlin.String;io.adar.contracts.StreamActivity){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.contracts/StreamCommand.Observe.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.adar.contracts/StreamCommand.Observe.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.adar.contracts/StreamCommand.Observe.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<io.adar.contracts/StreamCommand.Observe> { // io.adar.contracts/StreamCommand.Observe.$serializer|null[0]
+            final val descriptor // io.adar.contracts/StreamCommand.Observe.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.adar.contracts/StreamCommand.Observe.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // io.adar.contracts/StreamCommand.Observe.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): io.adar.contracts/StreamCommand.Observe // io.adar.contracts/StreamCommand.Observe.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, io.adar.contracts/StreamCommand.Observe) // io.adar.contracts/StreamCommand.Observe.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.adar.contracts.StreamCommand.Observe){}[0]
+        }
+
+        final object Companion { // io.adar.contracts/StreamCommand.Observe.Companion|null[0]
+            final val $childSerializers // io.adar.contracts/StreamCommand.Observe.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<io.adar.contracts/StreamCommand.Observe> // io.adar.contracts/StreamCommand.Observe.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class Stop : io.adar.contracts/StreamCommand { // io.adar.contracts/StreamCommand.Stop|null[0]
+        constructor <init>(kotlin/String) // io.adar.contracts/StreamCommand.Stop.<init>|<init>(kotlin.String){}[0]
+
+        final val key // io.adar.contracts/StreamCommand.Stop.key|{}key[0]
+            final fun <get-key>(): kotlin/String // io.adar.contracts/StreamCommand.Stop.key.<get-key>|<get-key>(){}[0]
+
+        final fun component1(): kotlin/String // io.adar.contracts/StreamCommand.Stop.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): io.adar.contracts/StreamCommand.Stop // io.adar.contracts/StreamCommand.Stop.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.contracts/StreamCommand.Stop.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.adar.contracts/StreamCommand.Stop.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.adar.contracts/StreamCommand.Stop.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<io.adar.contracts/StreamCommand.Stop> { // io.adar.contracts/StreamCommand.Stop.$serializer|null[0]
+            final val descriptor // io.adar.contracts/StreamCommand.Stop.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.adar.contracts/StreamCommand.Stop.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // io.adar.contracts/StreamCommand.Stop.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): io.adar.contracts/StreamCommand.Stop // io.adar.contracts/StreamCommand.Stop.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, io.adar.contracts/StreamCommand.Stop) // io.adar.contracts/StreamCommand.Stop.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.adar.contracts.StreamCommand.Stop){}[0]
+        }
+
+        final object Companion { // io.adar.contracts/StreamCommand.Stop.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<io.adar.contracts/StreamCommand.Stop> // io.adar.contracts/StreamCommand.Stop.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // io.adar.contracts/StreamCommand.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<io.adar.contracts/StreamCommand> // io.adar.contracts/StreamCommand.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // io.adar.contracts/StreamCommand.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    }
+}
+
 final class <#A: io.adar.contracts/ADARScreenState> io.adar.contracts/ADARStateUpdate { // io.adar.contracts/ADARStateUpdate|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/String, kotlin/Long, kotlin/Long, #A, io.adar.contracts/UpdateSource) // io.adar.contracts/ADARStateUpdate.<init>|<init>(kotlin.String;kotlin.String;kotlin.String;kotlin.Long;kotlin.Long;1:0;io.adar.contracts.UpdateSource){}[0]
 
@@ -1751,5 +1874,6 @@ final object io.adar.contracts/ADARProtocol { // io.adar.contracts/ADARProtocol|
 
 final fun (io.adar.contracts/ADARError).io.adar.contracts/withoutDetail(): io.adar.contracts/ADARError // io.adar.contracts/withoutDetail|withoutDetail@io.adar.contracts.ADARError(){}[0]
 final fun (io.adar.contracts/DestinationKey<kotlin/Unit>).io.adar.contracts/invoke(): io.adar.contracts/Destination // io.adar.contracts/invoke|invoke@io.adar.contracts.DestinationKey<kotlin.Unit>(){}[0]
+final fun <#A: kotlin/Any?, #B: kotlin/Any?> (io.adar.contracts/CapabilityKey<#A, #B>).io.adar.contracts/observe(#A, kotlin/String = ..., io.adar.contracts/StreamActivity = ...): io.adar.contracts/StreamCommand.Observe // io.adar.contracts/observe|observe@io.adar.contracts.CapabilityKey<0:0,0:1>(0:0;kotlin.String;io.adar.contracts.StreamActivity){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
 final fun io.adar.contracts/redact(kotlinx.serialization.json/JsonElement, kotlinx.serialization.descriptors/SerialDescriptor, io.adar.contracts/DataClassification, io.adar.contracts/DataClassification = ...): kotlinx.serialization.json/JsonElement // io.adar.contracts/redact|redact(kotlinx.serialization.json.JsonElement;kotlinx.serialization.descriptors.SerialDescriptor;io.adar.contracts.DataClassification;io.adar.contracts.DataClassification){}[0]
 final fun io.adar.contracts/sha256Hex(kotlin/String): kotlin/String // io.adar.contracts/sha256Hex|sha256Hex(kotlin.String){}[0]

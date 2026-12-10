@@ -6,7 +6,11 @@ import io.adar.contracts.DataClassification
 import io.adar.observability.EventRecorder
 import io.adar.contracts.ADARExtensionApi
 import io.adar.contracts.ExecutionStrategy
+import io.adar.capabilities.AgentExposure
 import io.adar.capabilities.Capability
+import io.adar.capabilities.ConfirmationRequirement
+import io.adar.capabilities.StreamCapability
+import io.adar.contracts.SideEffect
 import io.adar.capabilities.CapabilityProvider
 import io.adar.contracts.ADARClock
 import io.adar.contracts.AccessRequirement
@@ -43,6 +47,8 @@ public data class RuntimeLimits(
     val shutdownGrace: Duration = 2.seconds,
     /** Proposals per intent: the first plus follow-ups after capability results. */
     val maxAgentSteps: Int = 4,
+    /** Streams collected at once, across all screens. */
+    val maxActiveStreams: Int = 16,
 )
 
 /** The configuration block of `ADAR.create { }`. */
@@ -73,6 +79,8 @@ public class ADARConfigBuilder internal constructor() {
 
     internal val screens = mutableListOf<ScreenDefinition<*, *, *>>()
     internal val capabilities = mutableListOf<Capability<*, *>>()
+    internal val streams = mutableListOf<StreamCapability<*, *>>()
+    internal var streamOverride: ((StreamCapability<*, *>) -> StreamCapability<*, *>)? = null
     internal val authorizers = mutableListOf<CapabilityAuthorizer>()
     internal val guards = mutableListOf<NavigationGuard>()
     internal var deepLinkResolver: DeepLinkResolver? = null
@@ -93,9 +101,14 @@ public class ADARConfigBuilder internal constructor() {
 
     /** For replay tools: swaps every capability and strategy for recorded stand-ins. */
     @ADARExtensionApi
-    public fun replaceForReplay(capability: (Capability<*, *>) -> Capability<*, *>, strategies: List<ExecutionStrategy>) {
+    public fun replaceForReplay(
+        capability: (Capability<*, *>) -> Capability<*, *>,
+        strategies: List<ExecutionStrategy>,
+        stream: (StreamCapability<*, *>) -> StreamCapability<*, *> = { it },
+    ) {
         capabilityOverride = capability
         strategyOverride = strategies
+        streamOverride = stream
     }
 
     internal val intentRules = mutableListOf<IntentRule>()
@@ -135,6 +148,11 @@ public class ADARConfigBuilder internal constructor() {
         capabilities += provider.capabilities
     }
 
+    /** A live, read-only source. Its id must not clash with any capability's. */
+    public fun registerStream(stream: StreamCapability<*, *>) {
+        streams += stream
+    }
+
     internal fun validate() {
         check(::applicationId.isInitialized && applicationId.isNotBlank()) { "applicationId is required" }
         check(::startDestination.isInitialized) { "startDestination is required" }
@@ -149,6 +167,18 @@ public class ADARConfigBuilder internal constructor() {
                 "unauthenticatedDestination '${destination.id}' must be a registered screen open to anyone"
             }
         }
-        check(limits.maxConcurrentOperations > 0 && limits.dedupWindow > 0) { "limits must be positive" }
+        check(limits.maxConcurrentOperations > 0 && limits.dedupWindow > 0 && limits.maxActiveStreams > 0) {
+            "limits must be positive"
+        }
+        val ids = streams.map { it.descriptor.id } + capabilities.map { it.descriptor.id }
+        streams.forEach {
+            val descriptor = it.descriptor
+            check(descriptor.sideEffect == SideEffect.READ_ONLY) { "Stream '${descriptor.id}' must be read-only" }
+            check(descriptor.confirmation == ConfirmationRequirement.NEVER) {
+                "Stream '${descriptor.id}' cannot ask for confirmation"
+            }
+            check(descriptor.agentExposure == AgentExposure.HIDDEN) { "Stream '${descriptor.id}' cannot be proposable" }
+            check(ids.count { id -> id == descriptor.id } == 1) { "Duplicate id '${descriptor.id}'" }
+        }
     }
 }

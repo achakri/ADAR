@@ -3,6 +3,7 @@ package io.adar.sample
 import io.adar.contracts.ADARScreenEvent
 import io.adar.contracts.ADARScreenState
 import io.adar.contracts.DestinationKey
+import io.adar.contracts.observe
 import io.adar.state.StateProjector
 import io.adar.state.StateTransition
 import kotlinx.serialization.SerialName
@@ -20,6 +21,8 @@ data class AccountState(
     val name: String? = null,
     val balance: Money? = null,
     val error: String? = null,
+    /** Fed by a stream, newest first. */
+    val activity: List<String> = emptyList(),
 ) : ADARScreenState
 
 @Serializable
@@ -28,6 +31,7 @@ sealed class AccountEvent : ADARScreenEvent {
     @Serializable @SerialName("account.refresh") data object Refresh : AccountEvent()
     @Serializable @SerialName("account.loaded") data class Loaded(val details: AccountDetails) : AccountEvent()
     @Serializable @SerialName("account.loadFailed") data object LoadFailed : AccountEvent()
+    @Serializable @SerialName("account.activityChanged") data class ActivityChanged(val items: List<String>) : AccountEvent()
 }
 
 val AccountReducer = StateProjector<AccountState, AccountEvent> { state, event ->
@@ -35,13 +39,20 @@ val AccountReducer = StateProjector<AccountState, AccountEvent> { state, event -
         state.copy(isLoading = true, error = null),
         commands = listOf(AccountKeys.details.command(state.accountId, supersedeKey = "account.load")),
     )
+    // Safe on every appearance: observing the same input again does nothing.
+    val watch = listOf(AccountKeys.activity.observe(state.accountId))
     when (event) {
         AccountEvent.Appeared ->
-            if (state.balance == null && !state.isLoading) load() else StateTransition(state)
+            if (state.balance == null && !state.isLoading) {
+                load().copy(streams = watch)
+            } else {
+                StateTransition(state, streams = watch)
+            }
         AccountEvent.Refresh -> load()
         is AccountEvent.Loaded -> StateTransition(
             state.copy(isLoading = false, name = event.details.name, balance = event.details.balance),
         )
         AccountEvent.LoadFailed -> StateTransition(state.copy(isLoading = false, error = "Could not load the account"))
+        is AccountEvent.ActivityChanged -> StateTransition(state.copy(activity = event.items))
     }
 }

@@ -52,7 +52,7 @@ final class <#A: io.adar.contracts/ADARScreenState> io.adar.state/ScreenStateSto
 }
 
 final class <#A: kotlin/Any?> io.adar.state/StateTransition { // io.adar.state/StateTransition|null[0]
-    constructor <init>(#A, kotlin.collections/List<io.adar.contracts/ADARAppEffect> = ..., kotlin.collections/List<io.adar.contracts/ADARCommand> = ...) // io.adar.state/StateTransition.<init>|<init>(1:0;kotlin.collections.List<io.adar.contracts.ADARAppEffect>;kotlin.collections.List<io.adar.contracts.ADARCommand>){}[0]
+    constructor <init>(#A, kotlin.collections/List<io.adar.contracts/ADARAppEffect> = ..., kotlin.collections/List<io.adar.contracts/ADARCommand> = ..., kotlin.collections/List<io.adar.contracts/StreamCommand> = ...) // io.adar.state/StateTransition.<init>|<init>(1:0;kotlin.collections.List<io.adar.contracts.ADARAppEffect>;kotlin.collections.List<io.adar.contracts.ADARCommand>;kotlin.collections.List<io.adar.contracts.StreamCommand>){}[0]
 
     final val commands // io.adar.state/StateTransition.commands|{}commands[0]
         final fun <get-commands>(): kotlin.collections/List<io.adar.contracts/ADARCommand> // io.adar.state/StateTransition.commands.<get-commands>|<get-commands>(){}[0]
@@ -60,11 +60,14 @@ final class <#A: kotlin/Any?> io.adar.state/StateTransition { // io.adar.state/S
         final fun <get-effects>(): kotlin.collections/List<io.adar.contracts/ADARAppEffect> // io.adar.state/StateTransition.effects.<get-effects>|<get-effects>(){}[0]
     final val state // io.adar.state/StateTransition.state|{}state[0]
         final fun <get-state>(): #A // io.adar.state/StateTransition.state.<get-state>|<get-state>(){}[0]
+    final val streams // io.adar.state/StateTransition.streams|{}streams[0]
+        final fun <get-streams>(): kotlin.collections/List<io.adar.contracts/StreamCommand> // io.adar.state/StateTransition.streams.<get-streams>|<get-streams>(){}[0]
 
     final fun component1(): #A // io.adar.state/StateTransition.component1|component1(){}[0]
     final fun component2(): kotlin.collections/List<io.adar.contracts/ADARAppEffect> // io.adar.state/StateTransition.component2|component2(){}[0]
     final fun component3(): kotlin.collections/List<io.adar.contracts/ADARCommand> // io.adar.state/StateTransition.component3|component3(){}[0]
-    final fun copy(#A = ..., kotlin.collections/List<io.adar.contracts/ADARAppEffect> = ..., kotlin.collections/List<io.adar.contracts/ADARCommand> = ...): io.adar.state/StateTransition<#A> // io.adar.state/StateTransition.copy|copy(1:0;kotlin.collections.List<io.adar.contracts.ADARAppEffect>;kotlin.collections.List<io.adar.contracts.ADARCommand>){}[0]
+    final fun component4(): kotlin.collections/List<io.adar.contracts/StreamCommand> // io.adar.state/StateTransition.component4|component4(){}[0]
+    final fun copy(#A = ..., kotlin.collections/List<io.adar.contracts/ADARAppEffect> = ..., kotlin.collections/List<io.adar.contracts/ADARCommand> = ..., kotlin.collections/List<io.adar.contracts/StreamCommand> = ...): io.adar.state/StateTransition<#A> // io.adar.state/StateTransition.copy|copy(1:0;kotlin.collections.List<io.adar.contracts.ADARAppEffect>;kotlin.collections.List<io.adar.contracts.ADARCommand>;kotlin.collections.List<io.adar.contracts.StreamCommand>){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.state/StateTransition.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.adar.state/StateTransition.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // io.adar.state/StateTransition.toString|toString(){}[0]

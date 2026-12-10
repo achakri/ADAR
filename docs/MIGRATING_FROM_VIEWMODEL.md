@@ -7,7 +7,8 @@ committing an application to it.
 
 | If your screens… | Then |
 |---|---|
-| Observe a stream (database, socket, location) | **Not supported.** A capability returns one result. You would have to collect the stream yourself and send events, managing its lifetime |
+| Observe a stream of changes (chat messages, events) | Streams keep only the **latest** value, so each emission must carry the whole list or state |
+| Need a stream implemented in Swift | Not supported yet |
 | Debounce input, as in search-as-you-type | No debounce. `supersedeKey` cancels the earlier call but still starts each one |
 | Page through long lists | No paging support |
 | Share a navigation graph with screens you cannot migrate | See *Migrating step by step* |
@@ -20,6 +21,7 @@ committing an application to it.
 | Public functions (`onRetryClick()`) | Events sent with `screen.send` |
 | Logic inside those functions | A reducer: pure, no I/O |
 | Repository calls in `viewModelScope` | A `Capability`, asked for by a command from the reducer |
+| Collecting a repository `Flow` | A `StreamCapability`, observed from the reducer; see *Live data* |
 | `try`/`catch` around the call | `onResult` maps success or failure to an event |
 | `job?.cancel()` before relaunching | `supersedeKey` |
 | `init { load() }` | `onLifecycle`: handle `APPEAR` |
@@ -86,6 +88,30 @@ The I/O is a capability, and the screen definition joins them. The complete vers
   idempotency key.
 - **Events are data.** They need `@SerialName`, and renaming one is a schema change
   ([VERSIONING.md](VERSIONING.md)).
+
+## Live data
+
+```kotlin
+class ActivityStream(private val dao: ActivityDao) : StreamCapability<String, List<String>> {
+    override val descriptor = CapabilityDescriptor(Keys.activity, "Recent activity", SideEffect.READ_ONLY)
+    override fun open(input: String, context: CapabilityContext) =
+        dao.observe(input).map { CapabilityResult.Success(it) }
+}
+
+// reducer: safe on every appearance
+Event.Appeared -> StateTransition(state, streams = listOf(Keys.activity.observe(state.accountId)))
+// screen
+onStream(Keys.activity) { (it as? StreamUpdate.Value)?.let { update -> Event.ActivityChanged(update.value) } }
+// app
+registerStream(ActivityStream(dao))
+```
+
+- A stream pauses while its screen is hidden or the app is in the background, unless observed with
+  `StreamActivity.WHILE_ALIVE`. The host must send screen appearances and app lifecycle.
+- **A source must emit within the descriptor's timeout** (10 s by default) or it fails. A database query
+  does; a quiet socket needs to emit its current state on connecting, or a longer timeout.
+- Do not observe again on every `Failed`: a refusal would repeat forever. Offer a retry action.
+- At most 16 streams run at once (`RuntimeLimits.maxActiveStreams`).
 
 ## Migrating step by step
 

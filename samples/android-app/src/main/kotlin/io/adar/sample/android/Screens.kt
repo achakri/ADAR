@@ -75,5 +75,6 @@ fun AccountRoute(screen: ADARScreen<AccountState, AccountEvent>) {
         if (state.isLoading) CircularProgressIndicator(Modifier.testTag("loading"))
         state.error?.let { Text(it, Modifier.testTag("error"), color = MaterialTheme.colorScheme.error) }
         Button(onClick = { screen.send(AccountEvent.Refresh) }) { Text("Refresh") }
+        state.activity.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
     }
 }

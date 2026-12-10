@@ -5,6 +5,7 @@ package io.adar.testing
 import io.adar.capabilities.Capability
 import io.adar.capabilities.CapabilityContext
 import io.adar.capabilities.CapabilityDescriptor
+import io.adar.capabilities.StreamCapability
 import io.adar.contracts.ADARBuiltInEffect
 import io.adar.contracts.ADARContext
 import io.adar.contracts.ADARError
@@ -19,7 +20,10 @@ import io.adar.contracts.StrategyKind
 import io.adar.observability.EventRecorder
 import io.adar.observability.RecordedEntry
 import io.adar.runtime.ADARConfigBuilder
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
@@ -56,9 +60,11 @@ public class Replay(
     private val decisions = recording.filterIsInstance<RecordedEntry.Decision>()
         .groupBy { it.correlationId }.mapValues { it.value.toMutableList() }
 
+    private val streams = mutableMapOf<Pair<String, String>, Channel<RecordedEntry.StreamValue>>()
+
     public fun install(builder: ADARConfigBuilder) {
         builder.recorder(replayed, maxClassification)
-        builder.replaceForReplay({ stub(it) }, listOf(RecordedStrategy()))
+        builder.replaceForReplay({ stub(it) }, listOf(RecordedStrategy()), { stubStream(it) })
     }
 
     public suspend fun run(scope: ADARTestScope): ReplayReport {
@@ -73,6 +79,8 @@ public class Replay(
                     scope.runtime.dispatch(entry.envelope.copy(route = route))
                 }
                 is RecordedEntry.Navigation -> scope.runtime.navigate(entry.request)
+                // Delivered only now, so values fall between the user's actions as they did.
+                is RecordedEntry.StreamValue -> channel(entry.correlationId, entry.streamId).trySend(entry)
                 is RecordedEntry.Confirmation -> {
                     val screen = lastRoute?.let { scope.runtime.attach(it) }
                     val request = screen?.let {
@@ -88,7 +96,7 @@ public class Replay(
                 }
                 else -> continue
             }
-            // Not awaitIdle: advancing time would expire pending confirmations.
+            // Not awaitIdle: advancing time would expire pending confirmations and streams.
             scope.runCurrent()
         }
         return compare(problems)
@@ -140,6 +148,30 @@ public class Replay(
             }
         }
     }
+
+    private fun channel(correlationId: String, streamId: String) =
+        streams.getOrPut(correlationId to streamId) { Channel(Channel.UNLIMITED) }
+
+    private fun <I, O> stubStream(original: StreamCapability<I, O>): StreamCapability<I, O> =
+        object : StreamCapability<I, O> {
+            override val descriptor: CapabilityDescriptor<I, O> = original.descriptor
+
+            override fun open(input: I, context: CapabilityContext): Flow<CapabilityResult<O>> = flow {
+                for (entry in channel(context.correlationId, descriptor.id)) {
+                    val value = entry.value
+                    val error = entry.error
+                    when {
+                        error != null -> emit(CapabilityResult.Failure(error))
+                        entry.end -> return@flow
+                        value != null -> emit(
+                            CapabilityResult.Success(
+                                ADARProtocol.json.decodeFromJsonElement(descriptor.key.output, value),
+                            ),
+                        )
+                    }
+                }
+            }
+        }
 
     private inner class RecordedStrategy : ExecutionStrategy {
         // Registered as the local agent so routing needs no connectivity or cloud policy.

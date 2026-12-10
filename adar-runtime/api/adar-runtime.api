@@ -42,7 +42,9 @@ public final class io/adar/runtime/ADARConfigBuilder {
 	public final fun registerCapability (Lio/adar/capabilities/Capability;)V
 	public final fun registerCapability (Lio/adar/capabilities/CapabilityProvider;)V
 	public final fun registerScreen (Lio/adar/runtime/ScreenDefinition;)V
-	public final fun replaceForReplay (Lkotlin/jvm/functions/Function1;Ljava/util/List;)V
+	public final fun registerStream (Lio/adar/capabilities/StreamCapability;)V
+	public final fun replaceForReplay (Lkotlin/jvm/functions/Function1;Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun replaceForReplay$default (Lio/adar/runtime/ADARConfigBuilder;Lkotlin/jvm/functions/Function1;Ljava/util/List;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public final fun setApplicationId (Ljava/lang/String;)V
 	public final fun setClock (Lio/adar/contracts/ADARClock;)V
 	public final fun setDiagnosticLevel (Lio/adar/observability/DiagnosticLevel;)V
@@ -142,8 +144,8 @@ public final class io/adar/runtime/RoutingConfig {
 
 public final class io/adar/runtime/RuntimeLimits {
 	public fun <init> ()V
+	public synthetic fun <init> (IIJIJJIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (IIJIJJIILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (IIJIJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()I
 	public final fun component2 ()I
 	public final fun component3-UwyO8pc ()J
@@ -151,12 +153,14 @@ public final class io/adar/runtime/RuntimeLimits {
 	public final fun component5-UwyO8pc ()J
 	public final fun component6-UwyO8pc ()J
 	public final fun component7 ()I
-	public final fun copy-rmD2RXE (IIJIJJI)Lio/adar/runtime/RuntimeLimits;
-	public static synthetic fun copy-rmD2RXE$default (Lio/adar/runtime/RuntimeLimits;IIJIJJIILjava/lang/Object;)Lio/adar/runtime/RuntimeLimits;
+	public final fun component8 ()I
+	public final fun copy-_IAwhJw (IIJIJJII)Lio/adar/runtime/RuntimeLimits;
+	public static synthetic fun copy-_IAwhJw$default (Lio/adar/runtime/RuntimeLimits;IIJIJJIIILjava/lang/Object;)Lio/adar/runtime/RuntimeLimits;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getConfirmationTimeout-UwyO8pc ()J
 	public final fun getDedupWindow ()I
 	public final fun getIdempotencyCacheTtl-UwyO8pc ()J
+	public final fun getMaxActiveStreams ()I
 	public final fun getMaxAgentSteps ()I
 	public final fun getMaxConcurrentOperations ()I
 	public final fun getRetainedOperations ()I
@@ -181,6 +185,7 @@ public final class io/adar/runtime/ScreenBuilder {
 	public final fun migrateState (ILkotlin/jvm/functions/Function2;)V
 	public final fun onLifecycle (Lkotlin/jvm/functions/Function1;)V
 	public final fun onResult (Lio/adar/contracts/CapabilityKey;Lkotlin/jvm/functions/Function1;)V
+	public final fun onStream (Lio/adar/contracts/CapabilityKey;Lkotlin/jvm/functions/Function1;)V
 	public final fun reducer (Lio/adar/state/StateProjector;)V
 	public final fun setAccess (Lio/adar/contracts/AccessRequirement;)V
 	public final fun setAgentDescription (Ljava/lang/String;)V

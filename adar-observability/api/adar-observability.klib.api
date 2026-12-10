@@ -19,6 +19,22 @@ final enum class io.adar.observability/DiagnosticLevel : kotlin/Enum<io.adar.obs
     final fun values(): kotlin/Array<io.adar.observability/DiagnosticLevel> // io.adar.observability/DiagnosticLevel.values|values#static(){}[0]
 }
 
+final enum class io.adar.observability/StreamStopReason : kotlin/Enum<io.adar.observability/StreamStopReason> { // io.adar.observability/StreamStopReason|null[0]
+    enum entry COMPLETED // io.adar.observability/StreamStopReason.COMPLETED|null[0]
+    enum entry DISPOSED // io.adar.observability/StreamStopReason.DISPOSED|null[0]
+    enum entry FAILED // io.adar.observability/StreamStopReason.FAILED|null[0]
+    enum entry LIMIT // io.adar.observability/StreamStopReason.LIMIT|null[0]
+    enum entry REPLACED // io.adar.observability/StreamStopReason.REPLACED|null[0]
+    enum entry SESSION // io.adar.observability/StreamStopReason.SESSION|null[0]
+    enum entry STOPPED // io.adar.observability/StreamStopReason.STOPPED|null[0]
+
+    final val entries // io.adar.observability/StreamStopReason.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.adar.observability/StreamStopReason> // io.adar.observability/StreamStopReason.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.adar.observability/StreamStopReason // io.adar.observability/StreamStopReason.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.adar.observability/StreamStopReason> // io.adar.observability/StreamStopReason.values|values#static(){}[0]
+}
+
 abstract fun interface io.adar.observability/ADARTelemetry { // io.adar.observability/ADARTelemetry|null[0]
     abstract fun record(io.adar.observability/TelemetryEvent) // io.adar.observability/ADARTelemetry.record|record(io.adar.observability.TelemetryEvent){}[0]
 
@@ -271,6 +287,46 @@ sealed interface io.adar.observability/RecordedEntry { // io.adar.observability/
 
         final object Companion { // io.adar.observability/RecordedEntry.Screen.Companion|null[0]
             final fun serializer(): kotlinx.serialization/KSerializer<io.adar.observability/RecordedEntry.Screen> // io.adar.observability/RecordedEntry.Screen.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final class StreamValue : io.adar.observability/RecordedEntry { // io.adar.observability/RecordedEntry.StreamValue|null[0]
+        constructor <init>(kotlin/String, kotlin/String, kotlinx.serialization.json/JsonElement?, io.adar.contracts/ADARError?, kotlin/Boolean) // io.adar.observability/RecordedEntry.StreamValue.<init>|<init>(kotlin.String;kotlin.String;kotlinx.serialization.json.JsonElement?;io.adar.contracts.ADARError?;kotlin.Boolean){}[0]
+
+        final val correlationId // io.adar.observability/RecordedEntry.StreamValue.correlationId|{}correlationId[0]
+            final fun <get-correlationId>(): kotlin/String // io.adar.observability/RecordedEntry.StreamValue.correlationId.<get-correlationId>|<get-correlationId>(){}[0]
+        final val end // io.adar.observability/RecordedEntry.StreamValue.end|{}end[0]
+            final fun <get-end>(): kotlin/Boolean // io.adar.observability/RecordedEntry.StreamValue.end.<get-end>|<get-end>(){}[0]
+        final val error // io.adar.observability/RecordedEntry.StreamValue.error|{}error[0]
+            final fun <get-error>(): io.adar.contracts/ADARError? // io.adar.observability/RecordedEntry.StreamValue.error.<get-error>|<get-error>(){}[0]
+        final val streamId // io.adar.observability/RecordedEntry.StreamValue.streamId|{}streamId[0]
+            final fun <get-streamId>(): kotlin/String // io.adar.observability/RecordedEntry.StreamValue.streamId.<get-streamId>|<get-streamId>(){}[0]
+        final val value // io.adar.observability/RecordedEntry.StreamValue.value|{}value[0]
+            final fun <get-value>(): kotlinx.serialization.json/JsonElement? // io.adar.observability/RecordedEntry.StreamValue.value.<get-value>|<get-value>(){}[0]
+
+        final fun component1(): kotlin/String // io.adar.observability/RecordedEntry.StreamValue.component1|component1(){}[0]
+        final fun component2(): kotlin/String // io.adar.observability/RecordedEntry.StreamValue.component2|component2(){}[0]
+        final fun component3(): kotlinx.serialization.json/JsonElement? // io.adar.observability/RecordedEntry.StreamValue.component3|component3(){}[0]
+        final fun component4(): io.adar.contracts/ADARError? // io.adar.observability/RecordedEntry.StreamValue.component4|component4(){}[0]
+        final fun component5(): kotlin/Boolean // io.adar.observability/RecordedEntry.StreamValue.component5|component5(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String = ..., kotlinx.serialization.json/JsonElement? = ..., io.adar.contracts/ADARError? = ..., kotlin/Boolean = ...): io.adar.observability/RecordedEntry.StreamValue // io.adar.observability/RecordedEntry.StreamValue.copy|copy(kotlin.String;kotlin.String;kotlinx.serialization.json.JsonElement?;io.adar.contracts.ADARError?;kotlin.Boolean){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.observability/RecordedEntry.StreamValue.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.adar.observability/RecordedEntry.StreamValue.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.adar.observability/RecordedEntry.StreamValue.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<io.adar.observability/RecordedEntry.StreamValue> { // io.adar.observability/RecordedEntry.StreamValue.$serializer|null[0]
+            final val descriptor // io.adar.observability/RecordedEntry.StreamValue.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.adar.observability/RecordedEntry.StreamValue.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // io.adar.observability/RecordedEntry.StreamValue.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): io.adar.observability/RecordedEntry.StreamValue // io.adar.observability/RecordedEntry.StreamValue.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, io.adar.observability/RecordedEntry.StreamValue) // io.adar.observability/RecordedEntry.StreamValue.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.adar.observability.RecordedEntry.StreamValue){}[0]
+        }
+
+        final object Companion { // io.adar.observability/RecordedEntry.StreamValue.Companion|null[0]
+            final val $childSerializers // io.adar.observability/RecordedEntry.StreamValue.Companion.$childSerializers|{}$childSerializers[0]
+
+            final fun serializer(): kotlinx.serialization/KSerializer<io.adar.observability/RecordedEntry.StreamValue> // io.adar.observability/RecordedEntry.StreamValue.Companion.serializer|serializer(){}[0]
         }
     }
 
@@ -613,6 +669,57 @@ sealed interface io.adar.observability/TelemetryEvent { // io.adar.observability
         final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.observability/TelemetryEvent.StrategySelected.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // io.adar.observability/TelemetryEvent.StrategySelected.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // io.adar.observability/TelemetryEvent.StrategySelected.toString|toString(){}[0]
+    }
+
+    final class StreamStarted : io.adar.observability/TelemetryEvent { // io.adar.observability/TelemetryEvent.StreamStarted|null[0]
+        constructor <init>(kotlin/Long, kotlin/String?, kotlin/String) // io.adar.observability/TelemetryEvent.StreamStarted.<init>|<init>(kotlin.Long;kotlin.String?;kotlin.String){}[0]
+
+        final val correlationId // io.adar.observability/TelemetryEvent.StreamStarted.correlationId|{}correlationId[0]
+            final fun <get-correlationId>(): kotlin/String? // io.adar.observability/TelemetryEvent.StreamStarted.correlationId.<get-correlationId>|<get-correlationId>(){}[0]
+        final val level // io.adar.observability/TelemetryEvent.StreamStarted.level|{}level[0]
+            final fun <get-level>(): io.adar.observability/DiagnosticLevel // io.adar.observability/TelemetryEvent.StreamStarted.level.<get-level>|<get-level>(){}[0]
+        final val streamId // io.adar.observability/TelemetryEvent.StreamStarted.streamId|{}streamId[0]
+            final fun <get-streamId>(): kotlin/String // io.adar.observability/TelemetryEvent.StreamStarted.streamId.<get-streamId>|<get-streamId>(){}[0]
+        final val timestampMillis // io.adar.observability/TelemetryEvent.StreamStarted.timestampMillis|{}timestampMillis[0]
+            final fun <get-timestampMillis>(): kotlin/Long // io.adar.observability/TelemetryEvent.StreamStarted.timestampMillis.<get-timestampMillis>|<get-timestampMillis>(){}[0]
+
+        final fun component1(): kotlin/Long // io.adar.observability/TelemetryEvent.StreamStarted.component1|component1(){}[0]
+        final fun component2(): kotlin/String? // io.adar.observability/TelemetryEvent.StreamStarted.component2|component2(){}[0]
+        final fun component3(): kotlin/String // io.adar.observability/TelemetryEvent.StreamStarted.component3|component3(){}[0]
+        final fun copy(kotlin/Long = ..., kotlin/String? = ..., kotlin/String = ...): io.adar.observability/TelemetryEvent.StreamStarted // io.adar.observability/TelemetryEvent.StreamStarted.copy|copy(kotlin.Long;kotlin.String?;kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.observability/TelemetryEvent.StreamStarted.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.adar.observability/TelemetryEvent.StreamStarted.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.adar.observability/TelemetryEvent.StreamStarted.toString|toString(){}[0]
+    }
+
+    final class StreamStopped : io.adar.observability/TelemetryEvent { // io.adar.observability/TelemetryEvent.StreamStopped|null[0]
+        constructor <init>(kotlin/Long, kotlin/String?, kotlin/String, io.adar.observability/StreamStopReason, kotlin/Int, kotlin/Int) // io.adar.observability/TelemetryEvent.StreamStopped.<init>|<init>(kotlin.Long;kotlin.String?;kotlin.String;io.adar.observability.StreamStopReason;kotlin.Int;kotlin.Int){}[0]
+
+        final val correlationId // io.adar.observability/TelemetryEvent.StreamStopped.correlationId|{}correlationId[0]
+            final fun <get-correlationId>(): kotlin/String? // io.adar.observability/TelemetryEvent.StreamStopped.correlationId.<get-correlationId>|<get-correlationId>(){}[0]
+        final val delivered // io.adar.observability/TelemetryEvent.StreamStopped.delivered|{}delivered[0]
+            final fun <get-delivered>(): kotlin/Int // io.adar.observability/TelemetryEvent.StreamStopped.delivered.<get-delivered>|<get-delivered>(){}[0]
+        final val level // io.adar.observability/TelemetryEvent.StreamStopped.level|{}level[0]
+            final fun <get-level>(): io.adar.observability/DiagnosticLevel // io.adar.observability/TelemetryEvent.StreamStopped.level.<get-level>|<get-level>(){}[0]
+        final val reason // io.adar.observability/TelemetryEvent.StreamStopped.reason|{}reason[0]
+            final fun <get-reason>(): io.adar.observability/StreamStopReason // io.adar.observability/TelemetryEvent.StreamStopped.reason.<get-reason>|<get-reason>(){}[0]
+        final val skipped // io.adar.observability/TelemetryEvent.StreamStopped.skipped|{}skipped[0]
+            final fun <get-skipped>(): kotlin/Int // io.adar.observability/TelemetryEvent.StreamStopped.skipped.<get-skipped>|<get-skipped>(){}[0]
+        final val streamId // io.adar.observability/TelemetryEvent.StreamStopped.streamId|{}streamId[0]
+            final fun <get-streamId>(): kotlin/String // io.adar.observability/TelemetryEvent.StreamStopped.streamId.<get-streamId>|<get-streamId>(){}[0]
+        final val timestampMillis // io.adar.observability/TelemetryEvent.StreamStopped.timestampMillis|{}timestampMillis[0]
+            final fun <get-timestampMillis>(): kotlin/Long // io.adar.observability/TelemetryEvent.StreamStopped.timestampMillis.<get-timestampMillis>|<get-timestampMillis>(){}[0]
+
+        final fun component1(): kotlin/Long // io.adar.observability/TelemetryEvent.StreamStopped.component1|component1(){}[0]
+        final fun component2(): kotlin/String? // io.adar.observability/TelemetryEvent.StreamStopped.component2|component2(){}[0]
+        final fun component3(): kotlin/String // io.adar.observability/TelemetryEvent.StreamStopped.component3|component3(){}[0]
+        final fun component4(): io.adar.observability/StreamStopReason // io.adar.observability/TelemetryEvent.StreamStopped.component4|component4(){}[0]
+        final fun component5(): kotlin/Int // io.adar.observability/TelemetryEvent.StreamStopped.component5|component5(){}[0]
+        final fun component6(): kotlin/Int // io.adar.observability/TelemetryEvent.StreamStopped.component6|component6(){}[0]
+        final fun copy(kotlin/Long = ..., kotlin/String? = ..., kotlin/String = ..., io.adar.observability/StreamStopReason = ..., kotlin/Int = ..., kotlin/Int = ...): io.adar.observability/TelemetryEvent.StreamStopped // io.adar.observability/TelemetryEvent.StreamStopped.copy|copy(kotlin.Long;kotlin.String?;kotlin.String;io.adar.observability.StreamStopReason;kotlin.Int;kotlin.Int){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.observability/TelemetryEvent.StreamStopped.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.adar.observability/TelemetryEvent.StreamStopped.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.adar.observability/TelemetryEvent.StreamStopped.toString|toString(){}[0]
     }
 }
 

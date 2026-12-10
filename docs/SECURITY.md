@@ -23,6 +23,7 @@ server side.
 | Duplicate or replayed side effects | Idempotency keys, which a model cannot choose | `OperationsTest` |
 | Private data sent to the cloud | Cloud off by default; redaction by classification; unannotated data is `PERSONAL` | `ContextManagerTest`, `RedactionLeakTest` |
 | Data leaking through diagnostics | Telemetry has no payload fields; validation messages are removed | `LeakTest` |
+| Live data outliving the right to read it | Streams are authorized on start and every session change, and end at expiry; models cannot ask for one | `StreamTest` |
 | One user seeing another's data | Screens, cache and saved state are bound to the user | `SessionTest` |
 | Credentials in the app | Cloud goes through your backend; `scripts/check-secrets.sh` | `CloudIntegrationTest` |
 

@@ -11,6 +11,7 @@ import io.adar.agent.intelligence
 import io.adar.agent.ExecutionMode
 import io.adar.contracts.ScreenLifecycle
 import io.adar.contracts.SessionProvider
+import io.adar.contracts.StreamUpdate
 import io.adar.contracts.invoke
 import io.adar.runtime.ADAR
 import io.adar.runtime.ADARApplicationRuntime
@@ -55,6 +56,10 @@ object SampleScreens {
                 is CapabilityResult.Success -> AccountEvent.Loaded(result.value)
                 is CapabilityResult.Failure -> AccountEvent.LoadFailed
             }
+        }
+        onStream(AccountKeys.activity) { update ->
+            // A failed feed leaves the last list on screen; appearing again retries it.
+            (update as? StreamUpdate.Value)?.let { AccountEvent.ActivityChanged(it.value) }
         }
     }
 
@@ -153,6 +158,7 @@ fun ADARConfigBuilder.sampleApp(services: SampleServices) {
     }
     registerCapability(AuthCapabilities(services.auth))
     registerCapability(AccountCapabilities(services.accounts))
+    registerStream(ActivityStream())
     registerCapability(PaymentCapabilities(services.payments))
     registerCapability(ProfileCapabilities(services.profile))
 }

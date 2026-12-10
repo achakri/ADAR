@@ -263,9 +263,57 @@ public final class io/adar/observability/RecordedEntry$Screen$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class io/adar/observability/RecordedEntry$StreamValue : io/adar/observability/RecordedEntry {
+	public static final field Companion Lio/adar/observability/RecordedEntry$StreamValue$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lio/adar/contracts/ADARError;Z)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun component4 ()Lio/adar/contracts/ADARError;
+	public final fun component5 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lio/adar/contracts/ADARError;Z)Lio/adar/observability/RecordedEntry$StreamValue;
+	public static synthetic fun copy$default (Lio/adar/observability/RecordedEntry$StreamValue;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lio/adar/contracts/ADARError;ZILjava/lang/Object;)Lio/adar/observability/RecordedEntry$StreamValue;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCorrelationId ()Ljava/lang/String;
+	public final fun getEnd ()Z
+	public final fun getError ()Lio/adar/contracts/ADARError;
+	public final fun getStreamId ()Ljava/lang/String;
+	public final fun getValue ()Lkotlinx/serialization/json/JsonElement;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/observability/RecordedEntry$StreamValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/observability/RecordedEntry$StreamValue$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/observability/RecordedEntry$StreamValue;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/observability/RecordedEntry$StreamValue;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/observability/RecordedEntry$StreamValue$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class io/adar/observability/RecordingKt {
 	public static final fun parseRecording (Ljava/lang/String;)Ljava/util/List;
 	public static final fun toJsonLines (Ljava/util/List;)Ljava/lang/String;
+}
+
+public final class io/adar/observability/StreamStopReason : java/lang/Enum {
+	public static final field COMPLETED Lio/adar/observability/StreamStopReason;
+	public static final field DISPOSED Lio/adar/observability/StreamStopReason;
+	public static final field FAILED Lio/adar/observability/StreamStopReason;
+	public static final field LIMIT Lio/adar/observability/StreamStopReason;
+	public static final field REPLACED Lio/adar/observability/StreamStopReason;
+	public static final field SESSION Lio/adar/observability/StreamStopReason;
+	public static final field STOPPED Lio/adar/observability/StreamStopReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/observability/StreamStopReason;
+	public static fun values ()[Lio/adar/observability/StreamStopReason;
 }
 
 public abstract interface class io/adar/observability/TelemetryEvent {
@@ -511,6 +559,44 @@ public final class io/adar/observability/TelemetryEvent$StrategySelected : io/ad
 	public fun getCorrelationId ()Ljava/lang/String;
 	public final fun getEventType ()Ljava/lang/String;
 	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
+	public fun getTimestampMillis ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/observability/TelemetryEvent$StreamStarted : io/adar/observability/TelemetryEvent {
+	public fun <init> (JLjava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;)Lio/adar/observability/TelemetryEvent$StreamStarted;
+	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$StreamStarted;JLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$StreamStarted;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCorrelationId ()Ljava/lang/String;
+	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
+	public final fun getStreamId ()Ljava/lang/String;
+	public fun getTimestampMillis ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/observability/TelemetryEvent$StreamStopped : io/adar/observability/TelemetryEvent {
+	public fun <init> (JLjava/lang/String;Ljava/lang/String;Lio/adar/observability/StreamStopReason;II)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lio/adar/observability/StreamStopReason;
+	public final fun component5 ()I
+	public final fun component6 ()I
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;Lio/adar/observability/StreamStopReason;II)Lio/adar/observability/TelemetryEvent$StreamStopped;
+	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$StreamStopped;JLjava/lang/String;Ljava/lang/String;Lio/adar/observability/StreamStopReason;IIILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$StreamStopped;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCorrelationId ()Ljava/lang/String;
+	public final fun getDelivered ()I
+	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
+	public final fun getReason ()Lio/adar/observability/StreamStopReason;
+	public final fun getSkipped ()I
+	public final fun getStreamId ()Ljava/lang/String;
 	public fun getTimestampMillis ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;

@@ -17,6 +17,8 @@ import io.adar.contracts.NavigationRequest
 import io.adar.contracts.SchemaRef
 import io.adar.contracts.ScreenContext
 import io.adar.contracts.StrategyKind
+import io.adar.contracts.StreamUpdate
+import io.adar.security.PolicyEngine
 import io.adar.navigation.NavigationOrigin
 import kotlinx.serialization.KSerializer
 import io.adar.contracts.ADARAppEffect
@@ -64,6 +66,20 @@ internal sealed interface LaneMessage {
     data object StopInteractions : LaneMessage
     class Cancel(val correlationId: String) : LaneMessage
     class Effect(val effect: ADARAppEffect) : LaneMessage
+
+    /** A producer left something in its slot. */
+    class StreamReady(val key: String, val generation: Long) : LaneMessage
+    class StreamRefused(
+        val streamId: String,
+        val correlationId: String,
+        val origin: CommandOrigin,
+        val error: ADARError,
+    ) : LaneMessage
+
+    data object StreamsReauthorize : LaneMessage
+
+    /** The app went to the background or came back. */
+    data object StreamsReconcile : LaneMessage
 
     /** The outcome of side-effecting work owned by the OperationManager. */
     class Outcome(val request: CommandRequest, val result: CapabilityResult<Any?>) : LaneMessage
@@ -118,6 +134,9 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     private val intents: IntentServices,
     private val recorder: Recorder,
     private val navigate: (ADARCommand.Navigate, correlationId: String, originInstanceId: String, NavigationOrigin) -> Unit,
+    streamCatalog: StreamCatalog,
+    policy: PolicyEngine,
+    background: () -> Boolean,
     dedupWindow: Int,
 ) {
     val store = ScreenStateStore(instanceId, definition.screenId, initial, definition.validator)
@@ -139,6 +158,12 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     val isActive: Boolean get() = active.value
 
     val handle: ADARScreen<S, E> = ADARScreen(this)
+
+    private val streams = ScreenStreams(
+        streamCatalog, policy, environment, scope, owner, background,
+        post = { inbox.trySend(it) },
+        sink = { streamId, correlationId, origin, update -> streamed(streamCatalog, streamId, correlationId, origin, update) },
+    )
 
     init {
         scope.launch {
@@ -172,6 +197,14 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         inbox.trySend(LaneMessage.Cancel(correlationId))
     }
 
+    fun appMoved() {
+        inbox.trySend(LaneMessage.StreamsReconcile)
+    }
+
+    fun sessionChanged() {
+        inbox.trySend(LaneMessage.StreamsReauthorize)
+    }
+
     fun stopInteractions() {
         inbox.trySend(LaneMessage.StopInteractions)
     }
@@ -184,6 +217,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     fun dispose() {
         active.value = false
         inbox.close()
+        streams.dispose()
         scope.cancel()
         mainScope.cancel()
         effects.close()
@@ -204,6 +238,10 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             LaneMessage.StopInteractions -> abandonInteraction()
             is LaneMessage.Cancel -> cancelWork(message.correlationId)
             is LaneMessage.Effect -> effects.trySend(message.effect)
+            is LaneMessage.StreamReady -> streams.drain(message.key, message.generation)
+            is LaneMessage.StreamRefused -> streams.refused(message)
+            LaneMessage.StreamsReauthorize -> streams.reauthorize()
+            LaneMessage.StreamsReconcile -> streams.reconcile()
             is LaneMessage.Outcome -> deliver(
                 message.request.command.capabilityId, message.request.correlationId,
                 message.request.interaction, message.result,
@@ -233,8 +271,11 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
                 ADARProtocol.json.decodeFromJsonElement(ScreenLifecycle.serializer(), envelope.payload)
             } ?: return
             accepted(envelope)
-            val event = guarded(envelope.correlationId) { definition.lifecycleMapper?.invoke(phase) } ?: return
-            apply(event, envelope.correlationId, UpdateSource.EVENT)
+            streams.setVisible(phase == ScreenLifecycle.APPEAR)
+            val event = guarded(envelope.correlationId) { definition.lifecycleMapper?.invoke(phase) }
+            if (event != null) apply(event, envelope.correlationId, UpdateSource.EVENT)
+            // After the reducer, so a stream it just stopped is not reopened.
+            streams.reconcile()
             return
         }
         envelope = current(envelope) ?: return reject(
@@ -469,6 +510,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             }
         }
         transition.effects.forEach { effects.trySend(it) }
+        transition.streams.forEach { streams.apply(it, correlationId, origin) }
         transition.commands.forEachIndexed { index, command -> run(command, correlationId, index, origin) }
     }
 
@@ -539,7 +581,25 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         inbox.trySend(LaneMessage.Outcome(request, result))
     }
 
+    private fun streamed(
+        catalog: StreamCatalog,
+        streamId: String,
+        correlationId: String,
+        origin: CommandOrigin,
+        update: StreamUpdate<Any?>,
+    ) {
+        recorder.record { stream(correlationId, streamId, catalog.stream(streamId)?.descriptor?.key?.output, update) }
+        val mapper = definition.streamMappers[streamId]
+        if (mapper == null) {
+            if (update is StreamUpdate.Failed) effects.trySend(ADARBuiltInEffect.ErrorOccurred(update.error))
+            return
+        }
+        val event = guarded(correlationId) { mapper(update) } ?: return
+        apply(event, correlationId, UpdateSource.CAPABILITY_RESULT, origin)
+    }
+
     private fun cancelWork(correlationId: String) {
+        streams.cancel(correlationId)
         operations.cancel(correlationId)
         if (interaction?.trigger?.correlationId == correlationId) abandonInteraction()
         val matching = pending.filterValues { it.correlationId == correlationId }.keys.toList()

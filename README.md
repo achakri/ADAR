@@ -1,6 +1,6 @@
 # ADAR — Agent-Driven Application Runtime
 
-A Kotlin Multiplatform runtime that takes over what ViewModels do: events, state, workflows and navigation. SwiftUI and Compose stay native and state-driven. AI is optional.
+A Kotlin Multiplatform runtime that takes over what ViewModels do: events, state, workflows, live data and navigation. SwiftUI and Compose stay native and state-driven. AI is optional.
 
 **Status: pre-1.0.** The runtime, capabilities, optional agent, recording and versioning work. Apple's on-device model is an opt-in on iOS; Android has no model engine. Android performance is not yet measured.
 
@@ -58,7 +58,7 @@ Android needs `local.properties` with `sdk.dir`.
 - Both apps report connectivity, but no UI test observes it and no airplane-mode test exists.
 - Prompt-injection protection holds structurally (a mock that obeys the attack, and three attempts on Apple's model), but has not been tested broadly.
 - The sample UI tests run with the mock enabled; the no-model keyword fallback is covered by shared tests only.
-- No streaming data, debounce or paging; see the [migration guide](docs/MIGRATING_FROM_VIEWMODEL.md).
+- Streams are read-only, deliver only the latest value and are written in Kotlin. No debounce or paging; see the [migration guide](docs/MIGRATING_FROM_VIEWMODEL.md).
 - Authorization in the app is not a substitute for the server's: the backend must enforce permissions and idempotency keys.
 - Session expiry is checked when something is attempted, not by a timer.
 - `AuditPolicy.METADATA_WITH_REDACTED_INPUT` records metadata only.

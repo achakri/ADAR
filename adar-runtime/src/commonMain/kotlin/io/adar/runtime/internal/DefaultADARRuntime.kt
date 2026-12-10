@@ -137,6 +137,11 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         config.limits.idempotencyCacheTtl,
     )
 
+    private val streams = StreamCatalog(
+        config.streamOverride?.let { config.streams.map(it) } ?: config.streams,
+        config.limits.maxActiveStreams,
+    )
+
     private val coordinator = NavigationCoordinator(
         destinations = definitions.values.map { DestinationSpec(it.destination, it.access, it.agentExposed) },
         guards = listOf(policy.asNavigationGuard()) + config.guards,
@@ -359,7 +364,10 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
             executor.clearCompleted()
             runner.resetBudget()
         }
-        if (!switched && !forbidden) return
+        if (!switched && !forbidden) {
+            instances.value.values.forEach { it.sessionChanged() }
+            return
+        }
         val signedOut = next !is ADARSession.Authenticated
         val target = config.unauthenticatedDestination?.takeIf { signedOut } ?: config.startDestination
         val correlationId = config.ids.next()
@@ -438,6 +446,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
 
     private fun changeLifecycle(lifecycle: AppLifecycle) {
         publish { it.copy(lifecycle = lifecycle) }
+        instances.value.values.forEach { it.appMoved() }
         // Models are not worth running for a screen nobody is looking at.
         if (lifecycle == AppLifecycle.BACKGROUND) instances.value.values.forEach { it.stopInteractions() }
     }
@@ -556,6 +565,9 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
             navigate = { command: ADARCommand.Navigate, correlationId, from, origin ->
                 inbox.trySend(AppMessage.Navigate(command.request, origin, correlationId, from))
             },
+            streamCatalog = streams,
+            policy = policy,
+            background = { state.value.lifecycle == AppLifecycle.BACKGROUND },
             dedupWindow = config.limits.dedupWindow,
         )
     }

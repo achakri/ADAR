@@ -17,6 +17,24 @@ final class <#A: kotlin/Any?, #B: kotlin/Any?> io.adar.testing/FakeCapability : 
     final suspend fun execute(#A, io.adar.capabilities/CapabilityContext): io.adar.contracts/CapabilityResult<#B> // io.adar.testing/FakeCapability.execute|execute(1:0;io.adar.capabilities.CapabilityContext){}[0]
 }
 
+final class <#A: kotlin/Any?, #B: kotlin/Any?> io.adar.testing/FakeStream : io.adar.capabilities/StreamCapability<#A, #B> { // io.adar.testing/FakeStream|null[0]
+    constructor <init>(io.adar.capabilities/CapabilityDescriptor<#A, #B>) // io.adar.testing/FakeStream.<init>|<init>(io.adar.capabilities.CapabilityDescriptor<1:0,1:1>){}[0]
+
+    final val descriptor // io.adar.testing/FakeStream.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): io.adar.capabilities/CapabilityDescriptor<#A, #B> // io.adar.testing/FakeStream.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+    final val isOpen // io.adar.testing/FakeStream.isOpen|{}isOpen[0]
+        final fun <get-isOpen>(): kotlin/Boolean // io.adar.testing/FakeStream.isOpen.<get-isOpen>|<get-isOpen>(){}[0]
+    final val lastInput // io.adar.testing/FakeStream.lastInput|{}lastInput[0]
+        final fun <get-lastInput>(): #A? // io.adar.testing/FakeStream.lastInput.<get-lastInput>|<get-lastInput>(){}[0]
+    final val openCount // io.adar.testing/FakeStream.openCount|{}openCount[0]
+        final fun <get-openCount>(): kotlin/Int // io.adar.testing/FakeStream.openCount.<get-openCount>|<get-openCount>(){}[0]
+
+    final fun complete() // io.adar.testing/FakeStream.complete|complete(){}[0]
+    final fun emit(#B) // io.adar.testing/FakeStream.emit|emit(1:1){}[0]
+    final fun fail(io.adar.contracts/ADARError) // io.adar.testing/FakeStream.fail|fail(io.adar.contracts.ADARError){}[0]
+    final fun open(#A, io.adar.capabilities/CapabilityContext): kotlinx.coroutines.flow/Flow<io.adar.contracts/CapabilityResult<#B>> // io.adar.testing/FakeStream.open|open(1:0;io.adar.capabilities.CapabilityContext){}[0]
+}
+
 final class io.adar.testing/ADARTestScope { // io.adar.testing/ADARTestScope|null[0]
     final val runtime // io.adar.testing/ADARTestScope.runtime|{}runtime[0]
         final fun <get-runtime>(): io.adar.runtime/ADARApplicationRuntime // io.adar.testing/ADARTestScope.runtime.<get-runtime>|<get-runtime>(){}[0]
