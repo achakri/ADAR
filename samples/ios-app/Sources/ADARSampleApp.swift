@@ -49,7 +49,9 @@ extension AppEnvironment {
 struct ADARSampleApp: App {
     var body: some Scene {
         WindowGroup {
-            if UserDefaults.standard.bool(forKey: "benchmark") {
+            if UserDefaults.standard.bool(forKey: "renderBenchmark") {
+                RenderBenchmarkView()
+            } else if UserDefaults.standard.bool(forKey: "benchmark") {
                 BenchmarkView()
             } else {
                 RootView()
