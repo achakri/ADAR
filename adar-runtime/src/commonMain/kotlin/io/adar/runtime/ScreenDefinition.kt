@@ -1,5 +1,7 @@
 package io.adar.runtime
 
+import io.adar.contracts.SchemaMigration
+import kotlinx.serialization.json.JsonElement
 import io.adar.contracts.ADARError
 import io.adar.contracts.EventClass
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -22,6 +24,8 @@ public class ScreenDefinition<P, S : ADARScreenState, E : ADARScreenEvent> inter
     public val eventSerializer: KSerializer<E>,
     public val stateSchemaVersion: Int,
     public val eventSchemaVersion: Int,
+    internal val eventMigration: SchemaMigration?,
+    internal val stateMigration: SchemaMigration?,
     internal val access: AccessRequirement,
     internal val initialState: (P) -> S,
     internal val reducer: StateProjector<S, E>,
@@ -36,6 +40,15 @@ public class ScreenDefinition<P, S : ADARScreenState, E : ADARScreenEvent> inter
     internal val intentFallback: ((E, ADARError) -> E?)?,
     internal val intentCompleted: ((E) -> E?)?,
 ) {
+    init {
+        require(eventMigration == null || eventMigration.oldestSupported < eventSchemaVersion) {
+            "No event version older than $eventSchemaVersion to migrate from"
+        }
+        require(stateMigration == null || stateMigration.oldestSupported < stateSchemaVersion) {
+            "No state version older than $stateSchemaVersion to migrate from"
+        }
+    }
+
     public val screenId: String get() = destination.id
 
     /** Typed handle for a live instance of this screen. */
@@ -60,6 +73,18 @@ public class ScreenDefinition<P, S : ADARScreenState, E : ADARScreenEvent> inter
 public class ScreenBuilder<P, S : ADARScreenState, E : ADARScreenEvent> internal constructor() {
     public var stateSchemaVersion: Int = 1
     public var eventSchemaVersion: Int = 1
+    private var eventMigration: SchemaMigration? = null
+    private var stateMigration: SchemaMigration? = null
+
+    /** Accepts events of older versions. The payload includes its "type", which may be renamed. */
+    public fun migrateEvents(oldestSupported: Int, upgrade: (fromVersion: Int, payload: JsonElement) -> JsonElement) {
+        eventMigration = SchemaMigration(oldestSupported, upgrade)
+    }
+
+    /** Restores state saved by older versions. */
+    public fun migrateState(oldestSupported: Int, upgrade: (fromVersion: Int, payload: JsonElement) -> JsonElement) {
+        stateMigration = SchemaMigration(oldestSupported, upgrade)
+    }
     public var access: AccessRequirement = AccessRequirement.None
 
     /**
@@ -131,7 +156,7 @@ public class ScreenBuilder<P, S : ADARScreenState, E : ADARScreenEvent> internal
         state: KSerializer<S>,
         events: KSerializer<E>,
     ) = ScreenDefinition(
-        destination, state, events, stateSchemaVersion, eventSchemaVersion, access,
+        destination, state, events, stateSchemaVersion, eventSchemaVersion, eventMigration, stateMigration, access,
         checkNotNull(initialState) { "Screen '${destination.id}' needs initialState { }" },
         checkNotNull(reducer) { "Screen '${destination.id}' needs a reducer { }" },
         resultMappers.toMap(), lifecycleMapper, validator, persistState,

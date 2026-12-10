@@ -2,6 +2,7 @@
 
 package io.adar.runtime.internal
 
+import kotlinx.serialization.json.JsonElement
 import io.adar.observability.RecordedEntry
 import io.adar.capabilities.CommandOrigin
 import io.adar.contracts.ADARContext
@@ -210,8 +211,22 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         }
     }
 
+    /**
+     * The envelope in the current schema, or null when it cannot be. Done before anything else looks
+     * at the payload, so redaction, recording and models only ever see the current shape.
+     */
+    private fun current(envelope: ADAREventEnvelope): ADAREventEnvelope? {
+        val version = definition.eventSchemaVersion
+        if (envelope.schemaVersion == version) return envelope
+        fun type(payload: JsonElement?) = ((payload as? JsonObject)?.get("type") as? JsonPrimitive)?.content
+        if (type(envelope.payload) != envelope.eventType) return null
+        val upgraded = definition.eventMigration?.upgraded(envelope.schemaVersion, version, envelope.payload)
+        val renamed = type(upgraded) ?: return null
+        return envelope.copy(eventType = renamed, payload = upgraded!!, schemaVersion = version)
+    }
+
     private fun handle(message: LaneMessage.Event) {
-        val envelope = message.envelope
+        var envelope = message.envelope
         if (!seen.add(envelope.eventId)) return
         if (envelope.eventType == ADAREventTypes.SCREEN_LIFECYCLE) {
             val phase = decode(envelope) {
@@ -222,10 +237,10 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             apply(event, envelope.correlationId, UpdateSource.EVENT)
             return
         }
-        if (envelope.schemaVersion != definition.eventSchemaVersion) {
-            reject(envelope, ADARError.SchemaValidationFailed(definition.screenId, "event schema version mismatch"))
-            return
-        }
+        envelope = current(envelope) ?: return reject(
+            envelope,
+            ADARError.SchemaValidationFailed(definition.screenId, "event schema version mismatch"),
+        )
         @Suppress("UNCHECKED_CAST")
         val event: E = (message.decoded as E?) ?: decode(envelope) {
             val type = ((envelope.payload as? JsonObject)?.get("type") as? JsonPrimitive)?.content

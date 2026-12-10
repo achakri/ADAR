@@ -1,5 +1,8 @@
+@file:OptIn(InternalADARApi::class)
+
 package io.adar.runtime.internal
 
+import io.adar.contracts.InternalADARApi
 import io.adar.capabilities.AgentExposure
 import io.adar.capabilities.Capability
 import io.adar.capabilities.CapabilityContext
@@ -121,9 +124,15 @@ internal class ExecutionManager(
         if (decision is PolicyDecision.Deny) return deny(request, decision.error)
 
         // 4 and 5. Input schema, then domain constraints.
-        if (request.command.inputVersion != descriptor.key.version) return invalid(id, "input version mismatch")
+        val payload = if (request.command.inputVersion == descriptor.key.version) {
+            request.command.input
+        } else {
+            descriptor.inputMigration
+                ?.upgraded(request.command.inputVersion, descriptor.key.version, request.command.input)
+                ?: return invalid(id, "input version mismatch")
+        }
         val input = try {
-            ADARProtocol.json.decodeFromJsonElement(descriptor.key.input, request.command.input)
+            ADARProtocol.json.decodeFromJsonElement(descriptor.key.input, payload)
         } catch (e: IllegalArgumentException) { // includes SerializationException
             return invalid(id, "input does not decode")
         }

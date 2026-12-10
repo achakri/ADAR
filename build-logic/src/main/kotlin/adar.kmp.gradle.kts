@@ -20,7 +20,12 @@ kotlin {
     iosSimulatorArm64()
 
     // SDK modules must declare their public surface on purpose; sample code need not.
-    if (project.name.startsWith("adar-")) explicitApi()
+    if (project.name.startsWith("adar-")) {
+        explicitApi()
+        // Fails the build when the public surface changes without the committed dump changing with it.
+        @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+        abiValidation()
+    }
 
     sourceSets {
         commonTest.dependencies {

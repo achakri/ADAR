@@ -1,0 +1,187 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.adar:adar-inference>
+final enum class io.adar.inference/InferenceTask : kotlin/Enum<io.adar.inference/InferenceTask> { // io.adar.inference/InferenceTask|null[0]
+    enum entry CLASSIFY_INTENT // io.adar.inference/InferenceTask.CLASSIFY_INTENT|null[0]
+    enum entry EXTRACT // io.adar.inference/InferenceTask.EXTRACT|null[0]
+    enum entry PLAN // io.adar.inference/InferenceTask.PLAN|null[0]
+
+    final val entries // io.adar.inference/InferenceTask.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.adar.inference/InferenceTask> // io.adar.inference/InferenceTask.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.adar.inference/InferenceTask // io.adar.inference/InferenceTask.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.adar.inference/InferenceTask> // io.adar.inference/InferenceTask.values|values#static(){}[0]
+}
+
+final enum class io.adar.inference/ProviderKind : kotlin/Enum<io.adar.inference/ProviderKind> { // io.adar.inference/ProviderKind|null[0]
+    enum entry CLOUD // io.adar.inference/ProviderKind.CLOUD|null[0]
+    enum entry LOCAL // io.adar.inference/ProviderKind.LOCAL|null[0]
+    enum entry MOCK // io.adar.inference/ProviderKind.MOCK|null[0]
+
+    final val entries // io.adar.inference/ProviderKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.adar.inference/ProviderKind> // io.adar.inference/ProviderKind.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.adar.inference/ProviderKind // io.adar.inference/ProviderKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.adar.inference/ProviderKind> // io.adar.inference/ProviderKind.values|values#static(){}[0]
+}
+
+abstract fun interface io.adar.inference/NativeCancellable { // io.adar.inference/NativeCancellable|null[0]
+    abstract fun cancel() // io.adar.inference/NativeCancellable.cancel|cancel(){}[0]
+}
+
+abstract interface io.adar.inference/CloudInferenceProvider : io.adar.inference/InferenceProvider // io.adar.inference/CloudInferenceProvider|null[0]
+
+abstract interface io.adar.inference/InferenceProvider { // io.adar.inference/InferenceProvider|null[0]
+    abstract val info // io.adar.inference/InferenceProvider.info|{}info[0]
+        abstract fun <get-info>(): io.adar.inference/ProviderInfo // io.adar.inference/InferenceProvider.info.<get-info>|<get-info>(){}[0]
+
+    abstract suspend fun generate(io.adar.inference/InferenceRequest): io.adar.inference/InferenceResult // io.adar.inference/InferenceProvider.generate|generate(io.adar.inference.InferenceRequest){}[0]
+    abstract suspend fun isAvailable(): kotlin/Boolean // io.adar.inference/InferenceProvider.isAvailable|isAvailable(){}[0]
+}
+
+abstract interface io.adar.inference/LocalInferenceProvider : io.adar.inference/InferenceProvider // io.adar.inference/LocalInferenceProvider|null[0]
+
+abstract interface io.adar.inference/NativeInferenceCallback { // io.adar.inference/NativeInferenceCallback|null[0]
+    abstract fun onError(kotlin/String, kotlin/String) // io.adar.inference/NativeInferenceCallback.onError|onError(kotlin.String;kotlin.String){}[0]
+    abstract fun onSuccess(kotlin/String) // io.adar.inference/NativeInferenceCallback.onSuccess|onSuccess(kotlin.String){}[0]
+}
+
+abstract interface io.adar.inference/NativeInferenceEngine { // io.adar.inference/NativeInferenceEngine|null[0]
+    abstract val info // io.adar.inference/NativeInferenceEngine.info|{}info[0]
+        abstract fun <get-info>(): io.adar.inference/ProviderInfo // io.adar.inference/NativeInferenceEngine.info.<get-info>|<get-info>(){}[0]
+
+    abstract fun generate(kotlin/String, io.adar.inference/NativeInferenceCallback): io.adar.inference/NativeCancellable // io.adar.inference/NativeInferenceEngine.generate|generate(kotlin.String;io.adar.inference.NativeInferenceCallback){}[0]
+    abstract fun isAvailable(): kotlin/Boolean // io.adar.inference/NativeInferenceEngine.isAvailable|isAvailable(){}[0]
+}
+
+sealed interface io.adar.inference/InferenceResult { // io.adar.inference/InferenceResult|null[0]
+    final class Failure : io.adar.inference/InferenceResult { // io.adar.inference/InferenceResult.Failure|null[0]
+        constructor <init>(io.adar.contracts/ADARError, io.adar.inference/ProviderInfo) // io.adar.inference/InferenceResult.Failure.<init>|<init>(io.adar.contracts.ADARError;io.adar.inference.ProviderInfo){}[0]
+
+        final val error // io.adar.inference/InferenceResult.Failure.error|{}error[0]
+            final fun <get-error>(): io.adar.contracts/ADARError // io.adar.inference/InferenceResult.Failure.error.<get-error>|<get-error>(){}[0]
+        final val info // io.adar.inference/InferenceResult.Failure.info|{}info[0]
+            final fun <get-info>(): io.adar.inference/ProviderInfo // io.adar.inference/InferenceResult.Failure.info.<get-info>|<get-info>(){}[0]
+
+        final fun component1(): io.adar.contracts/ADARError // io.adar.inference/InferenceResult.Failure.component1|component1(){}[0]
+        final fun component2(): io.adar.inference/ProviderInfo // io.adar.inference/InferenceResult.Failure.component2|component2(){}[0]
+        final fun copy(io.adar.contracts/ADARError = ..., io.adar.inference/ProviderInfo = ...): io.adar.inference/InferenceResult.Failure // io.adar.inference/InferenceResult.Failure.copy|copy(io.adar.contracts.ADARError;io.adar.inference.ProviderInfo){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.inference/InferenceResult.Failure.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.adar.inference/InferenceResult.Failure.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.adar.inference/InferenceResult.Failure.toString|toString(){}[0]
+    }
+
+    final class Success : io.adar.inference/InferenceResult { // io.adar.inference/InferenceResult.Success|null[0]
+        constructor <init>(kotlinx.serialization.json/JsonElement, io.adar.inference/ProviderInfo, kotlin/Long) // io.adar.inference/InferenceResult.Success.<init>|<init>(kotlinx.serialization.json.JsonElement;io.adar.inference.ProviderInfo;kotlin.Long){}[0]
+
+        final val info // io.adar.inference/InferenceResult.Success.info|{}info[0]
+            final fun <get-info>(): io.adar.inference/ProviderInfo // io.adar.inference/InferenceResult.Success.info.<get-info>|<get-info>(){}[0]
+        final val latencyMillis // io.adar.inference/InferenceResult.Success.latencyMillis|{}latencyMillis[0]
+            final fun <get-latencyMillis>(): kotlin/Long // io.adar.inference/InferenceResult.Success.latencyMillis.<get-latencyMillis>|<get-latencyMillis>(){}[0]
+        final val output // io.adar.inference/InferenceResult.Success.output|{}output[0]
+            final fun <get-output>(): kotlinx.serialization.json/JsonElement // io.adar.inference/InferenceResult.Success.output.<get-output>|<get-output>(){}[0]
+
+        final fun component1(): kotlinx.serialization.json/JsonElement // io.adar.inference/InferenceResult.Success.component1|component1(){}[0]
+        final fun component2(): io.adar.inference/ProviderInfo // io.adar.inference/InferenceResult.Success.component2|component2(){}[0]
+        final fun component3(): kotlin/Long // io.adar.inference/InferenceResult.Success.component3|component3(){}[0]
+        final fun copy(kotlinx.serialization.json/JsonElement = ..., io.adar.inference/ProviderInfo = ..., kotlin/Long = ...): io.adar.inference/InferenceResult.Success // io.adar.inference/InferenceResult.Success.copy|copy(kotlinx.serialization.json.JsonElement;io.adar.inference.ProviderInfo;kotlin.Long){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.inference/InferenceResult.Success.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.adar.inference/InferenceResult.Success.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.adar.inference/InferenceResult.Success.toString|toString(){}[0]
+    }
+}
+
+final class io.adar.inference/FallbackInferenceProvider : io.adar.inference/InferenceProvider { // io.adar.inference/FallbackInferenceProvider|null[0]
+    constructor <init>(kotlin.collections/List<io.adar.inference/InferenceProvider>) // io.adar.inference/FallbackInferenceProvider.<init>|<init>(kotlin.collections.List<io.adar.inference.InferenceProvider>){}[0]
+
+    final val info // io.adar.inference/FallbackInferenceProvider.info|{}info[0]
+        final fun <get-info>(): io.adar.inference/ProviderInfo // io.adar.inference/FallbackInferenceProvider.info.<get-info>|<get-info>(){}[0]
+
+    final suspend fun generate(io.adar.inference/InferenceRequest): io.adar.inference/InferenceResult // io.adar.inference/FallbackInferenceProvider.generate|generate(io.adar.inference.InferenceRequest){}[0]
+    final suspend fun isAvailable(): kotlin/Boolean // io.adar.inference/FallbackInferenceProvider.isAvailable|isAvailable(){}[0]
+}
+
+final class io.adar.inference/InferenceRequest { // io.adar.inference/InferenceRequest|null[0]
+    constructor <init>(kotlin/String, io.adar.inference/InferenceTask, kotlin/String, kotlin/Int, kotlin/String, kotlinx.serialization.json/JsonObject, kotlinx.serialization.json/JsonObject, kotlin/Int = ..., kotlin.time/Duration) // io.adar.inference/InferenceRequest.<init>|<init>(kotlin.String;io.adar.inference.InferenceTask;kotlin.String;kotlin.Int;kotlin.String;kotlinx.serialization.json.JsonObject;kotlinx.serialization.json.JsonObject;kotlin.Int;kotlin.time.Duration){}[0]
+
+    final val input // io.adar.inference/InferenceRequest.input|{}input[0]
+        final fun <get-input>(): kotlinx.serialization.json/JsonObject // io.adar.inference/InferenceRequest.input.<get-input>|<get-input>(){}[0]
+    final val instructions // io.adar.inference/InferenceRequest.instructions|{}instructions[0]
+        final fun <get-instructions>(): kotlin/String // io.adar.inference/InferenceRequest.instructions.<get-instructions>|<get-instructions>(){}[0]
+    final val maxOutputTokens // io.adar.inference/InferenceRequest.maxOutputTokens|{}maxOutputTokens[0]
+        final fun <get-maxOutputTokens>(): kotlin/Int // io.adar.inference/InferenceRequest.maxOutputTokens.<get-maxOutputTokens>|<get-maxOutputTokens>(){}[0]
+    final val outputSchema // io.adar.inference/InferenceRequest.outputSchema|{}outputSchema[0]
+        final fun <get-outputSchema>(): kotlinx.serialization.json/JsonObject // io.adar.inference/InferenceRequest.outputSchema.<get-outputSchema>|<get-outputSchema>(){}[0]
+    final val requestId // io.adar.inference/InferenceRequest.requestId|{}requestId[0]
+        final fun <get-requestId>(): kotlin/String // io.adar.inference/InferenceRequest.requestId.<get-requestId>|<get-requestId>(){}[0]
+    final val task // io.adar.inference/InferenceRequest.task|{}task[0]
+        final fun <get-task>(): io.adar.inference/InferenceTask // io.adar.inference/InferenceRequest.task.<get-task>|<get-task>(){}[0]
+    final val templateId // io.adar.inference/InferenceRequest.templateId|{}templateId[0]
+        final fun <get-templateId>(): kotlin/String // io.adar.inference/InferenceRequest.templateId.<get-templateId>|<get-templateId>(){}[0]
+    final val templateVersion // io.adar.inference/InferenceRequest.templateVersion|{}templateVersion[0]
+        final fun <get-templateVersion>(): kotlin/Int // io.adar.inference/InferenceRequest.templateVersion.<get-templateVersion>|<get-templateVersion>(){}[0]
+    final val timeout // io.adar.inference/InferenceRequest.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // io.adar.inference/InferenceRequest.timeout.<get-timeout>|<get-timeout>(){}[0]
+
+    final fun component1(): kotlin/String // io.adar.inference/InferenceRequest.component1|component1(){}[0]
+    final fun component2(): io.adar.inference/InferenceTask // io.adar.inference/InferenceRequest.component2|component2(){}[0]
+    final fun component3(): kotlin/String // io.adar.inference/InferenceRequest.component3|component3(){}[0]
+    final fun component4(): kotlin/Int // io.adar.inference/InferenceRequest.component4|component4(){}[0]
+    final fun component5(): kotlin/String // io.adar.inference/InferenceRequest.component5|component5(){}[0]
+    final fun component6(): kotlinx.serialization.json/JsonObject // io.adar.inference/InferenceRequest.component6|component6(){}[0]
+    final fun component7(): kotlinx.serialization.json/JsonObject // io.adar.inference/InferenceRequest.component7|component7(){}[0]
+    final fun component8(): kotlin/Int // io.adar.inference/InferenceRequest.component8|component8(){}[0]
+    final fun component9(): kotlin.time/Duration // io.adar.inference/InferenceRequest.component9|component9(){}[0]
+    final fun copy(kotlin/String = ..., io.adar.inference/InferenceTask = ..., kotlin/String = ..., kotlin/Int = ..., kotlin/String = ..., kotlinx.serialization.json/JsonObject = ..., kotlinx.serialization.json/JsonObject = ..., kotlin/Int = ..., kotlin.time/Duration = ...): io.adar.inference/InferenceRequest // io.adar.inference/InferenceRequest.copy|copy(kotlin.String;io.adar.inference.InferenceTask;kotlin.String;kotlin.Int;kotlin.String;kotlinx.serialization.json.JsonObject;kotlinx.serialization.json.JsonObject;kotlin.Int;kotlin.time.Duration){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.inference/InferenceRequest.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.adar.inference/InferenceRequest.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.adar.inference/InferenceRequest.toString|toString(){}[0]
+}
+
+final class io.adar.inference/MockInferenceProvider : io.adar.inference/CloudInferenceProvider, io.adar.inference/LocalInferenceProvider { // io.adar.inference/MockInferenceProvider|null[0]
+    constructor <init>(io.adar.inference/ProviderInfo = ..., kotlin.coroutines/SuspendFunction1<io.adar.inference/InferenceRequest, io.adar.inference/InferenceResult>) // io.adar.inference/MockInferenceProvider.<init>|<init>(io.adar.inference.ProviderInfo;kotlin.coroutines.SuspendFunction1<io.adar.inference.InferenceRequest,io.adar.inference.InferenceResult>){}[0]
+
+    final val info // io.adar.inference/MockInferenceProvider.info|{}info[0]
+        final fun <get-info>(): io.adar.inference/ProviderInfo // io.adar.inference/MockInferenceProvider.info.<get-info>|<get-info>(){}[0]
+    final val requests // io.adar.inference/MockInferenceProvider.requests|{}requests[0]
+        final fun <get-requests>(): kotlin.collections/List<io.adar.inference/InferenceRequest> // io.adar.inference/MockInferenceProvider.requests.<get-requests>|<get-requests>(){}[0]
+
+    final suspend fun generate(io.adar.inference/InferenceRequest): io.adar.inference/InferenceResult // io.adar.inference/MockInferenceProvider.generate|generate(io.adar.inference.InferenceRequest){}[0]
+    final suspend fun isAvailable(): kotlin/Boolean // io.adar.inference/MockInferenceProvider.isAvailable|isAvailable(){}[0]
+}
+
+final class io.adar.inference/NativeLocalInferenceProvider : io.adar.inference/LocalInferenceProvider { // io.adar.inference/NativeLocalInferenceProvider|null[0]
+    constructor <init>(io.adar.inference/NativeInferenceEngine) // io.adar.inference/NativeLocalInferenceProvider.<init>|<init>(io.adar.inference.NativeInferenceEngine){}[0]
+
+    final val info // io.adar.inference/NativeLocalInferenceProvider.info|{}info[0]
+        final fun <get-info>(): io.adar.inference/ProviderInfo // io.adar.inference/NativeLocalInferenceProvider.info.<get-info>|<get-info>(){}[0]
+
+    final suspend fun generate(io.adar.inference/InferenceRequest): io.adar.inference/InferenceResult // io.adar.inference/NativeLocalInferenceProvider.generate|generate(io.adar.inference.InferenceRequest){}[0]
+    final suspend fun isAvailable(): kotlin/Boolean // io.adar.inference/NativeLocalInferenceProvider.isAvailable|isAvailable(){}[0]
+}
+
+final class io.adar.inference/ProviderInfo { // io.adar.inference/ProviderInfo|null[0]
+    constructor <init>(kotlin/String, io.adar.inference/ProviderKind, kotlin/String?) // io.adar.inference/ProviderInfo.<init>|<init>(kotlin.String;io.adar.inference.ProviderKind;kotlin.String?){}[0]
+
+    final val id // io.adar.inference/ProviderInfo.id|{}id[0]
+        final fun <get-id>(): kotlin/String // io.adar.inference/ProviderInfo.id.<get-id>|<get-id>(){}[0]
+    final val kind // io.adar.inference/ProviderInfo.kind|{}kind[0]
+        final fun <get-kind>(): io.adar.inference/ProviderKind // io.adar.inference/ProviderInfo.kind.<get-kind>|<get-kind>(){}[0]
+    final val modelVersion // io.adar.inference/ProviderInfo.modelVersion|{}modelVersion[0]
+        final fun <get-modelVersion>(): kotlin/String? // io.adar.inference/ProviderInfo.modelVersion.<get-modelVersion>|<get-modelVersion>(){}[0]
+
+    final fun component1(): kotlin/String // io.adar.inference/ProviderInfo.component1|component1(){}[0]
+    final fun component2(): io.adar.inference/ProviderKind // io.adar.inference/ProviderInfo.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // io.adar.inference/ProviderInfo.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., io.adar.inference/ProviderKind = ..., kotlin/String? = ...): io.adar.inference/ProviderInfo // io.adar.inference/ProviderInfo.copy|copy(kotlin.String;io.adar.inference.ProviderKind;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.inference/ProviderInfo.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.adar.inference/ProviderInfo.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.adar.inference/ProviderInfo.toString|toString(){}[0]
+}
+
+final fun (kotlinx.serialization.descriptors/SerialDescriptor).io.adar.inference/toJsonSchema(): kotlinx.serialization.json/JsonObject // io.adar.inference/toJsonSchema|toJsonSchema@kotlinx.serialization.descriptors.SerialDescriptor(){}[0]

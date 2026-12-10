@@ -1,0 +1,85 @@
+public abstract interface class io/adar/security/CapabilityAuthorizer {
+	public abstract fun authorize (Lio/adar/capabilities/CapabilityDescriptor;Lio/adar/capabilities/CommandOrigin;Lio/adar/contracts/ADARSession;)Lio/adar/security/PolicyDecision$Deny;
+}
+
+public final class io/adar/security/DeviceTier : java/lang/Enum {
+	public static final field HIGH Lio/adar/security/DeviceTier;
+	public static final field LOW Lio/adar/security/DeviceTier;
+	public static final field STANDARD Lio/adar/security/DeviceTier;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/security/DeviceTier;
+	public static fun values ()[Lio/adar/security/DeviceTier;
+}
+
+public abstract interface class io/adar/security/PolicyDecision {
+}
+
+public final class io/adar/security/PolicyDecision$Allow : io/adar/security/PolicyDecision {
+	public static final field INSTANCE Lio/adar/security/PolicyDecision$Allow;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/security/PolicyDecision$Deny : io/adar/security/PolicyDecision {
+	public fun <init> (Lio/adar/contracts/ADARError$UnauthorizedOperation;)V
+	public final fun component1 ()Lio/adar/contracts/ADARError$UnauthorizedOperation;
+	public final fun copy (Lio/adar/contracts/ADARError$UnauthorizedOperation;)Lio/adar/security/PolicyDecision$Deny;
+	public static synthetic fun copy$default (Lio/adar/security/PolicyDecision$Deny;Lio/adar/contracts/ADARError$UnauthorizedOperation;ILjava/lang/Object;)Lio/adar/security/PolicyDecision$Deny;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lio/adar/contracts/ADARError$UnauthorizedOperation;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/security/PolicyDecision$RequireConfirmation : io/adar/security/PolicyDecision {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/adar/security/PolicyDecision$RequireConfirmation;
+	public static synthetic fun copy$default (Lio/adar/security/PolicyDecision$RequireConfirmation;Ljava/lang/String;ILjava/lang/Object;)Lio/adar/security/PolicyDecision$RequireConfirmation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/security/PolicyEngine {
+	public fun <init> (Ljava/util/List;Lio/adar/contracts/ADARClock;)V
+	public final fun asNavigationGuard ()Lio/adar/navigation/NavigationGuard;
+	public final fun authorize (Lio/adar/capabilities/CapabilityDescriptor;Lio/adar/capabilities/CommandOrigin;Lio/adar/contracts/ADARSession;JJ)Lio/adar/security/PolicyDecision;
+	public final fun checkAccess (Ljava/lang/String;Lio/adar/contracts/AccessRequirement;Lio/adar/contracts/ADARSession;)Lio/adar/contracts/ADARError$UnauthorizedOperation;
+	public final fun route (Lio/adar/security/RoutingInput;)Lio/adar/security/RoutingDecision;
+}
+
+public final class io/adar/security/RoutingDecision {
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lio/adar/security/RoutingDecision;
+	public static synthetic fun copy$default (Lio/adar/security/RoutingDecision;Ljava/util/List;ILjava/lang/Object;)Lio/adar/security/RoutingDecision;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getChain ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/security/RoutingInput {
+	public fun <init> (Lio/adar/contracts/EventClass$Intent;Lio/adar/contracts/Connectivity;Ljava/util/Set;Lio/adar/contracts/CloudPolicy;ZLio/adar/security/DeviceTier;)V
+	public final fun component1 ()Lio/adar/contracts/EventClass$Intent;
+	public final fun component2 ()Lio/adar/contracts/Connectivity;
+	public final fun component3 ()Ljava/util/Set;
+	public final fun component4 ()Lio/adar/contracts/CloudPolicy;
+	public final fun component5 ()Z
+	public final fun component6 ()Lio/adar/security/DeviceTier;
+	public final fun copy (Lio/adar/contracts/EventClass$Intent;Lio/adar/contracts/Connectivity;Ljava/util/Set;Lio/adar/contracts/CloudPolicy;ZLio/adar/security/DeviceTier;)Lio/adar/security/RoutingInput;
+	public static synthetic fun copy$default (Lio/adar/security/RoutingInput;Lio/adar/contracts/EventClass$Intent;Lio/adar/contracts/Connectivity;Ljava/util/Set;Lio/adar/contracts/CloudPolicy;ZLio/adar/security/DeviceTier;ILjava/lang/Object;)Lio/adar/security/RoutingInput;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAvailable ()Ljava/util/Set;
+	public final fun getCloudBudgetExhausted ()Z
+	public final fun getCloudPolicy ()Lio/adar/contracts/CloudPolicy;
+	public final fun getConnectivity ()Lio/adar/contracts/Connectivity;
+	public final fun getDeviceTier ()Lio/adar/security/DeviceTier;
+	public final fun getEventClass ()Lio/adar/contracts/EventClass$Intent;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

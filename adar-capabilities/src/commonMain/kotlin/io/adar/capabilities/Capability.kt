@@ -1,5 +1,6 @@
 package io.adar.capabilities
 
+import io.adar.contracts.SchemaMigration
 import io.adar.contracts.AccessRequirement
 import io.adar.contracts.AuthRequirement
 import io.adar.contracts.CapabilityKey
@@ -42,6 +43,8 @@ public class CapabilityDescriptor<I, O>(
     public val retry: RetryPolicy = RetryPolicy.None,
     public val audit: AuditPolicy = AuditPolicy.METADATA,
     public val agentExposure: AgentExposure = AgentExposure.HIDDEN,
+    /** Accepts input written for an older [CapabilityKey.version]. Model proposals must be current. */
+    public val inputMigration: SchemaMigration? = null,
 ) {
     public val id: String get() = key.id
     public val inputSchema: SerialDescriptor get() = key.input.descriptor
@@ -53,6 +56,9 @@ public class CapabilityDescriptor<I, O>(
         }
         require(retry.maxAttempts == 1 || sideEffect == SideEffect.READ_ONLY) {
             "${key.id}: only read-only capabilities may declare retries"
+        }
+        require(inputMigration == null || inputMigration.oldestSupported < key.version) {
+            "${key.id}: nothing older than version ${key.version} to migrate from"
         }
     }
 }

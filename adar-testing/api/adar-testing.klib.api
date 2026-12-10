@@ -1,0 +1,70 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.adar:adar-testing>
+final class <#A: kotlin/Any?, #B: kotlin/Any?> io.adar.testing/FakeCapability : io.adar.capabilities/Capability<#A, #B> { // io.adar.testing/FakeCapability|null[0]
+    constructor <init>(io.adar.capabilities/CapabilityDescriptor<#A, #B>, kotlin.coroutines/SuspendFunction2<#A, io.adar.capabilities/CapabilityContext, io.adar.contracts/CapabilityResult<#B>>) // io.adar.testing/FakeCapability.<init>|<init>(io.adar.capabilities.CapabilityDescriptor<1:0,1:1>;kotlin.coroutines.SuspendFunction2<1:0,io.adar.capabilities.CapabilityContext,io.adar.contracts.CapabilityResult<1:1>>){}[0]
+
+    final val descriptor // io.adar.testing/FakeCapability.descriptor|{}descriptor[0]
+        final fun <get-descriptor>(): io.adar.capabilities/CapabilityDescriptor<#A, #B> // io.adar.testing/FakeCapability.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+    final val invocations // io.adar.testing/FakeCapability.invocations|{}invocations[0]
+        final fun <get-invocations>(): kotlin.collections/List<kotlin/Pair<#A, io.adar.capabilities/CapabilityContext>> // io.adar.testing/FakeCapability.invocations.<get-invocations>|<get-invocations>(){}[0]
+
+    final suspend fun execute(#A, io.adar.capabilities/CapabilityContext): io.adar.contracts/CapabilityResult<#B> // io.adar.testing/FakeCapability.execute|execute(1:0;io.adar.capabilities.CapabilityContext){}[0]
+}
+
+final class io.adar.testing/ADARTestScope { // io.adar.testing/ADARTestScope|null[0]
+    final val runtime // io.adar.testing/ADARTestScope.runtime|{}runtime[0]
+        final fun <get-runtime>(): io.adar.runtime/ADARApplicationRuntime // io.adar.testing/ADARTestScope.runtime.<get-runtime>|<get-runtime>(){}[0]
+    final val session // io.adar.testing/ADARTestScope.session|{}session[0]
+        final fun <get-session>(): kotlinx.coroutines.flow/MutableStateFlow<io.adar.contracts/ADARSession> // io.adar.testing/ADARTestScope.session.<get-session>|<get-session>(){}[0]
+    final val telemetry // io.adar.testing/ADARTestScope.telemetry|{}telemetry[0]
+        final fun <get-telemetry>(): kotlin.collections/List<io.adar.observability/TelemetryEvent> // io.adar.testing/ADARTestScope.telemetry.<get-telemetry>|<get-telemetry>(){}[0]
+    final val testScope // io.adar.testing/ADARTestScope.testScope|{}testScope[0]
+        final fun <get-testScope>(): kotlinx.coroutines.test/TestScope // io.adar.testing/ADARTestScope.testScope.<get-testScope>|<get-testScope>(){}[0]
+
+    final fun <#A1: kotlin/Any?, #B1: io.adar.contracts/ADARScreenState, #C1: io.adar.contracts/ADARScreenEvent> screen(io.adar.runtime/ScreenDefinition<#A1, #B1, #C1>): io.adar.runtime/ADARScreen<#B1, #C1> // io.adar.testing/ADARTestScope.screen|screen(io.adar.runtime.ScreenDefinition<0:0,0:1,0:2>){0§<kotlin.Any?>;1§<io.adar.contracts.ADARScreenState>;2§<io.adar.contracts.ADARScreenEvent>}[0]
+    final fun awaitIdle() // io.adar.testing/ADARTestScope.awaitIdle|awaitIdle(){}[0]
+    final fun runCurrent() // io.adar.testing/ADARTestScope.runCurrent|runCurrent(){}[0]
+    final fun top(): io.adar.contracts/BackStackEntry // io.adar.testing/ADARTestScope.top|top(){}[0]
+}
+
+final class io.adar.testing/InMemoryRecorder : io.adar.observability/EventRecorder { // io.adar.testing/InMemoryRecorder|null[0]
+    constructor <init>() // io.adar.testing/InMemoryRecorder.<init>|<init>(){}[0]
+
+    final val entries // io.adar.testing/InMemoryRecorder.entries|{}entries[0]
+        final fun <get-entries>(): kotlin.collections/List<io.adar.observability/RecordedEntry> // io.adar.testing/InMemoryRecorder.entries.<get-entries>|<get-entries>(){}[0]
+
+    final fun record(io.adar.observability/RecordedEntry) // io.adar.testing/InMemoryRecorder.record|record(io.adar.observability.RecordedEntry){}[0]
+}
+
+final class io.adar.testing/Replay { // io.adar.testing/Replay|null[0]
+    constructor <init>(kotlin.collections/List<io.adar.observability/RecordedEntry>, io.adar.contracts/DataClassification = ...) // io.adar.testing/Replay.<init>|<init>(kotlin.collections.List<io.adar.observability.RecordedEntry>;io.adar.contracts.DataClassification){}[0]
+
+    final fun install(io.adar.runtime/ADARConfigBuilder) // io.adar.testing/Replay.install|install(io.adar.runtime.ADARConfigBuilder){}[0]
+    final suspend fun run(io.adar.testing/ADARTestScope): io.adar.testing/ReplayReport // io.adar.testing/Replay.run|run(io.adar.testing.ADARTestScope){}[0]
+}
+
+final class io.adar.testing/ReplayReport { // io.adar.testing/ReplayReport|null[0]
+    constructor <init>(kotlin/Int, kotlin.collections/List<kotlin/String>) // io.adar.testing/ReplayReport.<init>|<init>(kotlin.Int;kotlin.collections.List<kotlin.String>){}[0]
+
+    final val commitsCompared // io.adar.testing/ReplayReport.commitsCompared|{}commitsCompared[0]
+        final fun <get-commitsCompared>(): kotlin/Int // io.adar.testing/ReplayReport.commitsCompared.<get-commitsCompared>|<get-commitsCompared>(){}[0]
+    final val mismatches // io.adar.testing/ReplayReport.mismatches|{}mismatches[0]
+        final fun <get-mismatches>(): kotlin.collections/List<kotlin/String> // io.adar.testing/ReplayReport.mismatches.<get-mismatches>|<get-mismatches>(){}[0]
+
+    final fun component1(): kotlin/Int // io.adar.testing/ReplayReport.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<kotlin/String> // io.adar.testing/ReplayReport.component2|component2(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin.collections/List<kotlin/String> = ...): io.adar.testing/ReplayReport // io.adar.testing/ReplayReport.copy|copy(kotlin.Int;kotlin.collections.List<kotlin.String>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.testing/ReplayReport.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.adar.testing/ReplayReport.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.adar.testing/ReplayReport.toString|toString(){}[0]
+}
+
+final fun <#A: kotlin/Any?, #B: kotlin/Any?> (io.adar.state/StateProjector<#A, #B>).io.adar.testing/reduceAll(#A, kotlin/Array<out #B>...): kotlin.collections/List<io.adar.state/StateTransition<#A>> // io.adar.testing/reduceAll|reduceAll@io.adar.state.StateProjector<0:0,0:1>(0:0;kotlin.Array<out|0:1>...){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+final fun io.adar.testing/assertStableSerialNames(kotlinx.serialization/KSerializer<*>, kotlin/String) // io.adar.testing/assertStableSerialNames|assertStableSerialNames(kotlinx.serialization.KSerializer<*>;kotlin.String){}[0]
+final fun io.adar.testing/runADARTest(kotlin/Function1<io.adar.runtime/ADARConfigBuilder, kotlin/Unit>, kotlin.coroutines/SuspendFunction1<io.adar.testing/ADARTestScope, kotlin/Unit>) // io.adar.testing/runADARTest|runADARTest(kotlin.Function1<io.adar.runtime.ADARConfigBuilder,kotlin.Unit>;kotlin.coroutines.SuspendFunction1<io.adar.testing.ADARTestScope,kotlin.Unit>){}[0]

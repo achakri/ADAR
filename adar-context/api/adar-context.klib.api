@@ -1,0 +1,65 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.adar:adar-context>
+final enum class io.adar.context/InferenceTarget : kotlin/Enum<io.adar.context/InferenceTarget> { // io.adar.context/InferenceTarget|null[0]
+    enum entry CLOUD // io.adar.context/InferenceTarget.CLOUD|null[0]
+    enum entry LOCAL // io.adar.context/InferenceTarget.LOCAL|null[0]
+
+    final val entries // io.adar.context/InferenceTarget.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.adar.context/InferenceTarget> // io.adar.context/InferenceTarget.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.adar.context/InferenceTarget // io.adar.context/InferenceTarget.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.adar.context/InferenceTarget> // io.adar.context/InferenceTarget.values|values#static(){}[0]
+}
+
+final class io.adar.context/AgentContext { // io.adar.context/AgentContext|null[0]
+    constructor <init>(kotlinx.serialization.json/JsonObject, kotlin/String, kotlin/Int, kotlin/Boolean) // io.adar.context/AgentContext.<init>|<init>(kotlinx.serialization.json.JsonObject;kotlin.String;kotlin.Int;kotlin.Boolean){}[0]
+
+    final val contextRef // io.adar.context/AgentContext.contextRef|{}contextRef[0]
+        final fun <get-contextRef>(): kotlin/String // io.adar.context/AgentContext.contextRef.<get-contextRef>|<get-contextRef>(){}[0]
+    final val payload // io.adar.context/AgentContext.payload|{}payload[0]
+        final fun <get-payload>(): kotlinx.serialization.json/JsonObject // io.adar.context/AgentContext.payload.<get-payload>|<get-payload>(){}[0]
+    final val redactedFields // io.adar.context/AgentContext.redactedFields|{}redactedFields[0]
+        final fun <get-redactedFields>(): kotlin/Int // io.adar.context/AgentContext.redactedFields.<get-redactedFields>|<get-redactedFields>(){}[0]
+    final val truncated // io.adar.context/AgentContext.truncated|{}truncated[0]
+        final fun <get-truncated>(): kotlin/Boolean // io.adar.context/AgentContext.truncated.<get-truncated>|<get-truncated>(){}[0]
+
+    final fun component1(): kotlinx.serialization.json/JsonObject // io.adar.context/AgentContext.component1|component1(){}[0]
+    final fun component2(): kotlin/String // io.adar.context/AgentContext.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // io.adar.context/AgentContext.component3|component3(){}[0]
+    final fun component4(): kotlin/Boolean // io.adar.context/AgentContext.component4|component4(){}[0]
+    final fun copy(kotlinx.serialization.json/JsonObject = ..., kotlin/String = ..., kotlin/Int = ..., kotlin/Boolean = ...): io.adar.context/AgentContext // io.adar.context/AgentContext.copy|copy(kotlinx.serialization.json.JsonObject;kotlin.String;kotlin.Int;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.context/AgentContext.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.adar.context/AgentContext.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.adar.context/AgentContext.toString|toString(){}[0]
+}
+
+final class io.adar.context/ContextBudget { // io.adar.context/ContextBudget|null[0]
+    constructor <init>(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ...) // io.adar.context/ContextBudget.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+
+    final val maxChars // io.adar.context/ContextBudget.maxChars|{}maxChars[0]
+        final fun <get-maxChars>(): kotlin/Int // io.adar.context/ContextBudget.maxChars.<get-maxChars>|<get-maxChars>(){}[0]
+    final val maxPriorSteps // io.adar.context/ContextBudget.maxPriorSteps|{}maxPriorSteps[0]
+        final fun <get-maxPriorSteps>(): kotlin/Int // io.adar.context/ContextBudget.maxPriorSteps.<get-maxPriorSteps>|<get-maxPriorSteps>(){}[0]
+    final val maxStringLength // io.adar.context/ContextBudget.maxStringLength|{}maxStringLength[0]
+        final fun <get-maxStringLength>(): kotlin/Int // io.adar.context/ContextBudget.maxStringLength.<get-maxStringLength>|<get-maxStringLength>(){}[0]
+
+    final fun component1(): kotlin/Int // io.adar.context/ContextBudget.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // io.adar.context/ContextBudget.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // io.adar.context/ContextBudget.component3|component3(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ...): io.adar.context/ContextBudget // io.adar.context/ContextBudget.copy|copy(kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.context/ContextBudget.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.adar.context/ContextBudget.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.adar.context/ContextBudget.toString|toString(){}[0]
+}
+
+final class io.adar.context/ContextManager { // io.adar.context/ContextManager|null[0]
+    constructor <init>(io.adar.contracts/CloudPolicy, io.adar.context/ContextBudget = ...) // io.adar.context/ContextManager.<init>|<init>(io.adar.contracts.CloudPolicy;io.adar.context.ContextBudget){}[0]
+
+    final fun build(io.adar.contracts/ADARContext, io.adar.context/InferenceTarget): io.adar.context/AgentContext // io.adar.context/ContextManager.build|build(io.adar.contracts.ADARContext;io.adar.context.InferenceTarget){}[0]
+}

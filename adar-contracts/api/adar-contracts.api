@@ -1,0 +1,1584 @@
+public abstract interface class io/adar/contracts/ADARAppEffect {
+}
+
+public final class io/adar/contracts/ADARApplicationState {
+	public fun <init> (JLio/adar/contracts/AppLifecycle;Lio/adar/contracts/ADARSession;Lio/adar/contracts/Connectivity;Lio/adar/contracts/NavigationState;Ljava/util/List;)V
+	public final fun component1 ()J
+	public final fun component2 ()Lio/adar/contracts/AppLifecycle;
+	public final fun component3 ()Lio/adar/contracts/ADARSession;
+	public final fun component4 ()Lio/adar/contracts/Connectivity;
+	public final fun component5 ()Lio/adar/contracts/NavigationState;
+	public final fun component6 ()Ljava/util/List;
+	public final fun copy (JLio/adar/contracts/AppLifecycle;Lio/adar/contracts/ADARSession;Lio/adar/contracts/Connectivity;Lio/adar/contracts/NavigationState;Ljava/util/List;)Lio/adar/contracts/ADARApplicationState;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARApplicationState;JLio/adar/contracts/AppLifecycle;Lio/adar/contracts/ADARSession;Lio/adar/contracts/Connectivity;Lio/adar/contracts/NavigationState;Ljava/util/List;ILjava/lang/Object;)Lio/adar/contracts/ADARApplicationState;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConnectivity ()Lio/adar/contracts/Connectivity;
+	public final fun getLifecycle ()Lio/adar/contracts/AppLifecycle;
+	public final fun getNavigation ()Lio/adar/contracts/NavigationState;
+	public final fun getOperations ()Ljava/util/List;
+	public final fun getRevision ()J
+	public final fun getSession ()Lio/adar/contracts/ADARSession;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/adar/contracts/ADARBuiltInEffect : io/adar/contracts/ADARAppEffect {
+}
+
+public final class io/adar/contracts/ADARBuiltInEffect$ConfirmationRequired : io/adar/contracts/ADARBuiltInEffect {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/adar/contracts/SideEffect;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lio/adar/contracts/SideEffect;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/adar/contracts/SideEffect;Ljava/lang/String;)Lio/adar/contracts/ADARBuiltInEffect$ConfirmationRequired;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARBuiltInEffect$ConfirmationRequired;Ljava/lang/String;Ljava/lang/String;Lio/adar/contracts/SideEffect;Ljava/lang/String;ILjava/lang/Object;)Lio/adar/contracts/ADARBuiltInEffect$ConfirmationRequired;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCapabilityId ()Ljava/lang/String;
+	public final fun getConfirmationId ()Ljava/lang/String;
+	public final fun getSideEffect ()Lio/adar/contracts/SideEffect;
+	public final fun getSummary ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/ADARBuiltInEffect$ErrorOccurred : io/adar/contracts/ADARBuiltInEffect {
+	public fun <init> (Lio/adar/contracts/ADARError;)V
+	public final fun component1 ()Lio/adar/contracts/ADARError;
+	public final fun copy (Lio/adar/contracts/ADARError;)Lio/adar/contracts/ADARBuiltInEffect$ErrorOccurred;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARBuiltInEffect$ErrorOccurred;Lio/adar/contracts/ADARError;ILjava/lang/Object;)Lio/adar/contracts/ADARBuiltInEffect$ErrorOccurred;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lio/adar/contracts/ADARError;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/adar/contracts/ADARClock {
+	public static final field Companion Lio/adar/contracts/ADARClock$Companion;
+	public abstract fun nowMillis ()J
+}
+
+public final class io/adar/contracts/ADARClock$Companion {
+	public final fun getSystem ()Lio/adar/contracts/ADARClock;
+}
+
+public abstract interface class io/adar/contracts/ADARCommand {
+	public static final field Companion Lio/adar/contracts/ADARCommand$Companion;
+}
+
+public final class io/adar/contracts/ADARCommand$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARCommand$EmitScreenEvent : io/adar/contracts/ADARCommand {
+	public static final field Companion Lio/adar/contracts/ADARCommand$EmitScreenEvent$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)Lio/adar/contracts/ADARCommand$EmitScreenEvent;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARCommand$EmitScreenEvent;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lio/adar/contracts/ADARCommand$EmitScreenEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEventType ()Ljava/lang/String;
+	public final fun getInstanceId ()Ljava/lang/String;
+	public final fun getPayload ()Lkotlinx/serialization/json/JsonElement;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARCommand$EmitScreenEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARCommand$EmitScreenEvent$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARCommand$EmitScreenEvent;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARCommand$EmitScreenEvent;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARCommand$EmitScreenEvent$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARCommand$Invoke : io/adar/contracts/ADARCommand {
+	public static final field Companion Lio/adar/contracts/ADARCommand$Invoke$Companion;
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;ILjava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;ILjava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;ILjava/lang/String;Ljava/lang/String;)Lio/adar/contracts/ADARCommand$Invoke;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARCommand$Invoke;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;ILjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/adar/contracts/ADARCommand$Invoke;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCapabilityId ()Ljava/lang/String;
+	public final fun getIdempotencyKey ()Ljava/lang/String;
+	public final fun getInput ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getInputVersion ()I
+	public final fun getSupersedeKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARCommand$Invoke$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARCommand$Invoke$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARCommand$Invoke;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARCommand$Invoke;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARCommand$Invoke$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARCommand$Navigate : io/adar/contracts/ADARCommand {
+	public static final field Companion Lio/adar/contracts/ADARCommand$Navigate$Companion;
+	public fun <init> (Lio/adar/contracts/NavigationRequest;)V
+	public final fun component1 ()Lio/adar/contracts/NavigationRequest;
+	public final fun copy (Lio/adar/contracts/NavigationRequest;)Lio/adar/contracts/ADARCommand$Navigate;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARCommand$Navigate;Lio/adar/contracts/NavigationRequest;ILjava/lang/Object;)Lio/adar/contracts/ADARCommand$Navigate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRequest ()Lio/adar/contracts/NavigationRequest;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARCommand$Navigate$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARCommand$Navigate$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARCommand$Navigate;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARCommand$Navigate;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARCommand$Navigate$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARContext {
+	public fun <init> (Lio/adar/contracts/ApplicationContext;Lio/adar/contracts/NavigationContext;Lio/adar/contracts/ScreenContext;Lio/adar/contracts/InteractionContext;)V
+	public final fun component1 ()Lio/adar/contracts/ApplicationContext;
+	public final fun component2 ()Lio/adar/contracts/NavigationContext;
+	public final fun component3 ()Lio/adar/contracts/ScreenContext;
+	public final fun component4 ()Lio/adar/contracts/InteractionContext;
+	public final fun copy (Lio/adar/contracts/ApplicationContext;Lio/adar/contracts/NavigationContext;Lio/adar/contracts/ScreenContext;Lio/adar/contracts/InteractionContext;)Lio/adar/contracts/ADARContext;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARContext;Lio/adar/contracts/ApplicationContext;Lio/adar/contracts/NavigationContext;Lio/adar/contracts/ScreenContext;Lio/adar/contracts/InteractionContext;ILjava/lang/Object;)Lio/adar/contracts/ADARContext;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getApplication ()Lio/adar/contracts/ApplicationContext;
+	public final fun getInteraction ()Lio/adar/contracts/InteractionContext;
+	public final fun getNavigation ()Lio/adar/contracts/NavigationContext;
+	public final fun getScreen ()Lio/adar/contracts/ScreenContext;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/adar/contracts/ADARError {
+	public static final field Companion Lio/adar/contracts/ADARError$Companion;
+	public abstract fun getRetryable ()Z
+}
+
+public final class io/adar/contracts/ADARError$CapabilityExecutionFailed : io/adar/contracts/ADARError {
+	public static final field Companion Lio/adar/contracts/ADARError$CapabilityExecutionFailed$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Z)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Z)Lio/adar/contracts/ADARError$CapabilityExecutionFailed;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARError$CapabilityExecutionFailed;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lio/adar/contracts/ADARError$CapabilityExecutionFailed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCapabilityId ()Ljava/lang/String;
+	public final fun getCode ()Ljava/lang/String;
+	public fun getRetryable ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARError$CapabilityExecutionFailed$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARError$CapabilityExecutionFailed$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARError$CapabilityExecutionFailed;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARError$CapabilityExecutionFailed;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$CapabilityExecutionFailed$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$ExecutionTimeout : io/adar/contracts/ADARError {
+	public static final field Companion Lio/adar/contracts/ADARError$ExecutionTimeout$Companion;
+	public fun <init> (Ljava/lang/String;JZZ)V
+	public synthetic fun <init> (Ljava/lang/String;JZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun copy (Ljava/lang/String;JZZ)Lio/adar/contracts/ADARError$ExecutionTimeout;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARError$ExecutionTimeout;Ljava/lang/String;JZZILjava/lang/Object;)Lio/adar/contracts/ADARError$ExecutionTimeout;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getOperation ()Ljava/lang/String;
+	public final fun getOutcomeUnknown ()Z
+	public fun getRetryable ()Z
+	public final fun getTimeoutMillis ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARError$ExecutionTimeout$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARError$ExecutionTimeout$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARError$ExecutionTimeout;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARError$ExecutionTimeout;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$ExecutionTimeout$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$InferenceUnavailable : io/adar/contracts/ADARError {
+	public static final field Companion Lio/adar/contracts/ADARError$InferenceUnavailable$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Z)Lio/adar/contracts/ADARError$InferenceUnavailable;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARError$InferenceUnavailable;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lio/adar/contracts/ADARError$InferenceUnavailable;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProviderId ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	public fun getRetryable ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARError$InferenceUnavailable$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARError$InferenceUnavailable$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARError$InferenceUnavailable;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARError$InferenceUnavailable;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$InferenceUnavailable$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$InvalidModelOutput : io/adar/contracts/ADARError {
+	public static final field Companion Lio/adar/contracts/ADARError$InvalidModelOutput$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Z)Lio/adar/contracts/ADARError$InvalidModelOutput;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARError$InvalidModelOutput;Ljava/lang/String;Ljava/util/List;ZILjava/lang/Object;)Lio/adar/contracts/ADARError$InvalidModelOutput;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getProviderId ()Ljava/lang/String;
+	public fun getRetryable ()Z
+	public final fun getViolations ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARError$InvalidModelOutput$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARError$InvalidModelOutput$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARError$InvalidModelOutput;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARError$InvalidModelOutput;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$InvalidModelOutput$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$NetworkUnavailable : io/adar/contracts/ADARError {
+	public static final field Companion Lio/adar/contracts/ADARError$NetworkUnavailable$Companion;
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lio/adar/contracts/ADARError$NetworkUnavailable;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARError$NetworkUnavailable;ZILjava/lang/Object;)Lio/adar/contracts/ADARError$NetworkUnavailable;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getRetryable ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARError$NetworkUnavailable$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARError$NetworkUnavailable$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARError$NetworkUnavailable;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARError$NetworkUnavailable;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$NetworkUnavailable$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$OperationCancelled : io/adar/contracts/ADARError {
+	public static final field Companion Lio/adar/contracts/ADARError$OperationCancelled$Companion;
+	public fun <init> (Ljava/lang/String;Lio/adar/contracts/CancellationScope;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/adar/contracts/CancellationScope;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/adar/contracts/CancellationScope;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/lang/String;Lio/adar/contracts/CancellationScope;Z)Lio/adar/contracts/ADARError$OperationCancelled;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARError$OperationCancelled;Ljava/lang/String;Lio/adar/contracts/CancellationScope;ZILjava/lang/Object;)Lio/adar/contracts/ADARError$OperationCancelled;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCorrelationId ()Ljava/lang/String;
+	public fun getRetryable ()Z
+	public final fun getScope ()Lio/adar/contracts/CancellationScope;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARError$OperationCancelled$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARError$OperationCancelled$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARError$OperationCancelled;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARError$OperationCancelled;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$OperationCancelled$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$SchemaValidationFailed : io/adar/contracts/ADARError {
+	public static final field Companion Lio/adar/contracts/ADARError$SchemaValidationFailed$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Z)Lio/adar/contracts/ADARError$SchemaValidationFailed;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARError$SchemaValidationFailed;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lio/adar/contracts/ADARError$SchemaValidationFailed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDetail ()Ljava/lang/String;
+	public fun getRetryable ()Z
+	public final fun getSchema ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARError$SchemaValidationFailed$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARError$SchemaValidationFailed$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARError$SchemaValidationFailed;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARError$SchemaValidationFailed;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$SchemaValidationFailed$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$StaleStateUpdate : io/adar/contracts/ADARError {
+	public static final field Companion Lio/adar/contracts/ADARError$StaleStateUpdate$Companion;
+	public fun <init> (Ljava/lang/String;JJZ)V
+	public synthetic fun <init> (Ljava/lang/String;JJZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()Z
+	public final fun copy (Ljava/lang/String;JJZ)Lio/adar/contracts/ADARError$StaleStateUpdate;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARError$StaleStateUpdate;Ljava/lang/String;JJZILjava/lang/Object;)Lio/adar/contracts/ADARError$StaleStateUpdate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActualRevision ()J
+	public final fun getExpectedRevision ()J
+	public final fun getInstanceId ()Ljava/lang/String;
+	public fun getRetryable ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARError$StaleStateUpdate$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARError$StaleStateUpdate$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARError$StaleStateUpdate;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARError$StaleStateUpdate;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$StaleStateUpdate$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$UnauthorizedOperation : io/adar/contracts/ADARError {
+	public static final field Companion Lio/adar/contracts/ADARError$UnauthorizedOperation$Companion;
+	public fun <init> (Ljava/lang/String;Lio/adar/contracts/DenialReason;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/adar/contracts/DenialReason;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/adar/contracts/DenialReason;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/lang/String;Lio/adar/contracts/DenialReason;Z)Lio/adar/contracts/ADARError$UnauthorizedOperation;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARError$UnauthorizedOperation;Ljava/lang/String;Lio/adar/contracts/DenialReason;ZILjava/lang/Object;)Lio/adar/contracts/ADARError$UnauthorizedOperation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lio/adar/contracts/DenialReason;
+	public fun getRetryable ()Z
+	public final fun getSubject ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARError$UnauthorizedOperation$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARError$UnauthorizedOperation$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARError$UnauthorizedOperation;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARError$UnauthorizedOperation;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$UnauthorizedOperation$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$UnsupportedEvent : io/adar/contracts/ADARError {
+	public static final field Companion Lio/adar/contracts/ADARError$UnsupportedEvent$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Z)Lio/adar/contracts/ADARError$UnsupportedEvent;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARError$UnsupportedEvent;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Lio/adar/contracts/ADARError$UnsupportedEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEventType ()Ljava/lang/String;
+	public fun getRetryable ()Z
+	public final fun getRoute ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARError$UnsupportedEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARError$UnsupportedEvent$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARError$UnsupportedEvent;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARError$UnsupportedEvent;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARError$UnsupportedEvent$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADAREventEnvelope {
+	public static final field Companion Lio/adar/contracts/ADAREventEnvelope$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;JLio/adar/contracts/EventSource;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;I)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()Lio/adar/contracts/EventSource;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun component8 ()I
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;JLio/adar/contracts/EventSource;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;I)Lio/adar/contracts/ADAREventEnvelope;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADAREventEnvelope;Ljava/lang/String;Ljava/lang/String;JLio/adar/contracts/EventSource;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;IILjava/lang/Object;)Lio/adar/contracts/ADAREventEnvelope;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCorrelationId ()Ljava/lang/String;
+	public final fun getEventId ()Ljava/lang/String;
+	public final fun getEventType ()Ljava/lang/String;
+	public final fun getPayload ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getRoute ()Ljava/lang/String;
+	public final fun getSchemaVersion ()I
+	public final fun getSource ()Lio/adar/contracts/EventSource;
+	public final fun getTimestamp ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADAREventEnvelope$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADAREventEnvelope$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADAREventEnvelope;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADAREventEnvelope;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADAREventEnvelope$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADAREventTypes {
+	public static final field APP_LIFECYCLE Ljava/lang/String;
+	public static final field CONNECTIVITY Ljava/lang/String;
+	public static final field INSTANCE Lio/adar/contracts/ADAREventTypes;
+	public static final field NAVIGATION_REQUEST Ljava/lang/String;
+	public static final field SCREEN_LIFECYCLE Ljava/lang/String;
+}
+
+public final class io/adar/contracts/ADARException : java/lang/Exception {
+	public fun <init> (Lio/adar/contracts/ADARError;)V
+	public final fun getError ()Lio/adar/contracts/ADARError;
+}
+
+public final class io/adar/contracts/ADARExecutionResult {
+	public static final field Companion Lio/adar/contracts/ADARExecutionResult$Companion;
+	public fun <init> (Ljava/lang/String;Lio/adar/contracts/InteractionOutcome;Lio/adar/contracts/StrategyKind;ILjava/util/List;J)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/adar/contracts/InteractionOutcome;
+	public final fun component3 ()Lio/adar/contracts/StrategyKind;
+	public final fun component4 ()I
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()J
+	public final fun copy (Ljava/lang/String;Lio/adar/contracts/InteractionOutcome;Lio/adar/contracts/StrategyKind;ILjava/util/List;J)Lio/adar/contracts/ADARExecutionResult;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARExecutionResult;Ljava/lang/String;Lio/adar/contracts/InteractionOutcome;Lio/adar/contracts/StrategyKind;ILjava/util/List;JILjava/lang/Object;)Lio/adar/contracts/ADARExecutionResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCommandCount ()I
+	public final fun getCorrelationId ()Ljava/lang/String;
+	public final fun getDurationMillis ()J
+	public final fun getErrors ()Ljava/util/List;
+	public final fun getOutcome ()Lio/adar/contracts/InteractionOutcome;
+	public final fun getStrategy ()Lio/adar/contracts/StrategyKind;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARExecutionResult$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARExecutionResult$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARExecutionResult;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARExecutionResult;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARExecutionResult$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface annotation class io/adar/contracts/ADARExtensionApi : java/lang/annotation/Annotation {
+}
+
+public final class io/adar/contracts/ADARProtocol {
+	public static final field ENVELOPE_VERSION I
+	public static final field INSTANCE Lio/adar/contracts/ADARProtocol;
+	public final fun getJson ()Lkotlinx/serialization/json/Json;
+}
+
+public abstract interface class io/adar/contracts/ADARScreenEvent {
+}
+
+public final class io/adar/contracts/ADARScreenSnapshot {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;JLio/adar/contracts/ADARScreenState;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()Lio/adar/contracts/ADARScreenState;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;JLio/adar/contracts/ADARScreenState;Ljava/lang/String;Ljava/lang/String;)Lio/adar/contracts/ADARScreenSnapshot;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARScreenSnapshot;Ljava/lang/String;Ljava/lang/String;JLio/adar/contracts/ADARScreenState;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/adar/contracts/ADARScreenSnapshot;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInstanceId ()Ljava/lang/String;
+	public final fun getLastCorrelationId ()Ljava/lang/String;
+	public final fun getLastUpdateId ()Ljava/lang/String;
+	public final fun getRevision ()J
+	public final fun getScreenId ()Ljava/lang/String;
+	public final fun getState ()Lio/adar/contracts/ADARScreenState;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/adar/contracts/ADARScreenState {
+}
+
+public abstract interface class io/adar/contracts/ADARSession {
+	public static final field Companion Lio/adar/contracts/ADARSession$Companion;
+	public abstract fun getEpoch ()J
+}
+
+public final class io/adar/contracts/ADARSession$Anonymous : io/adar/contracts/ADARSession {
+	public static final field Companion Lio/adar/contracts/ADARSession$Anonymous$Companion;
+	public fun <init> ()V
+	public fun <init> (J)V
+	public synthetic fun <init> (JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun copy (J)Lio/adar/contracts/ADARSession$Anonymous;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARSession$Anonymous;JILjava/lang/Object;)Lio/adar/contracts/ADARSession$Anonymous;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getEpoch ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARSession$Anonymous$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARSession$Anonymous$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARSession$Anonymous;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARSession$Anonymous;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARSession$Anonymous$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARSession$Authenticated : io/adar/contracts/ADARSession {
+	public static final field Companion Lio/adar/contracts/ADARSession$Authenticated$Companion;
+	public fun <init> (JLjava/lang/String;Ljava/util/Set;JLjava/lang/Long;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/util/Set;
+	public final fun component4 ()J
+	public final fun component5 ()Ljava/lang/Long;
+	public final fun copy (JLjava/lang/String;Ljava/util/Set;JLjava/lang/Long;)Lio/adar/contracts/ADARSession$Authenticated;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARSession$Authenticated;JLjava/lang/String;Ljava/util/Set;JLjava/lang/Long;ILjava/lang/Object;)Lio/adar/contracts/ADARSession$Authenticated;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAuthenticatedAtMillis ()J
+	public fun getEpoch ()J
+	public final fun getExpiresAtMillis ()Ljava/lang/Long;
+	public final fun getPermissions ()Ljava/util/Set;
+	public final fun getSubjectRef ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/ADARSession$Authenticated$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/ADARSession$Authenticated$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/ADARSession$Authenticated;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/ADARSession$Authenticated;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARSession$Authenticated$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARSession$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ADARStateUpdate {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLio/adar/contracts/ADARScreenState;Lio/adar/contracts/UpdateSource;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun component6 ()Lio/adar/contracts/ADARScreenState;
+	public final fun component7 ()Lio/adar/contracts/UpdateSource;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLio/adar/contracts/ADARScreenState;Lio/adar/contracts/UpdateSource;)Lio/adar/contracts/ADARStateUpdate;
+	public static synthetic fun copy$default (Lio/adar/contracts/ADARStateUpdate;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JJLio/adar/contracts/ADARScreenState;Lio/adar/contracts/UpdateSource;ILjava/lang/Object;)Lio/adar/contracts/ADARStateUpdate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBaseRevision ()J
+	public final fun getCorrelationId ()Ljava/lang/String;
+	public final fun getInstanceId ()Ljava/lang/String;
+	public final fun getRevision ()J
+	public final fun getSource ()Lio/adar/contracts/UpdateSource;
+	public final fun getState ()Lio/adar/contracts/ADARScreenState;
+	public final fun getUpdateId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/AccessRequirement {
+	public static final field Companion Lio/adar/contracts/AccessRequirement$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/adar/contracts/AuthRequirement;Ljava/util/Set;J)V
+	public synthetic fun <init> (Lio/adar/contracts/AuthRequirement;Ljava/util/Set;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/adar/contracts/AuthRequirement;
+	public final fun component2 ()Ljava/util/Set;
+	public final fun component3 ()J
+	public final fun copy (Lio/adar/contracts/AuthRequirement;Ljava/util/Set;J)Lio/adar/contracts/AccessRequirement;
+	public static synthetic fun copy$default (Lio/adar/contracts/AccessRequirement;Lio/adar/contracts/AuthRequirement;Ljava/util/Set;JILjava/lang/Object;)Lio/adar/contracts/AccessRequirement;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAuthentication ()Lio/adar/contracts/AuthRequirement;
+	public final fun getPermissions ()Ljava/util/Set;
+	public final fun getRecentAuthMaxAgeMillis ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/AccessRequirement$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/AccessRequirement$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/AccessRequirement;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/AccessRequirement;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/AccessRequirement$Companion {
+	public final fun getNone ()Lio/adar/contracts/AccessRequirement;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/AppLifecycle : java/lang/Enum {
+	public static final field BACKGROUND Lio/adar/contracts/AppLifecycle;
+	public static final field Companion Lio/adar/contracts/AppLifecycle$Companion;
+	public static final field FOREGROUND Lio/adar/contracts/AppLifecycle;
+	public static final field SHUTDOWN Lio/adar/contracts/AppLifecycle;
+	public static final field STARTING Lio/adar/contracts/AppLifecycle;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/contracts/AppLifecycle;
+	public static fun values ()[Lio/adar/contracts/AppLifecycle;
+}
+
+public final class io/adar/contracts/AppLifecycle$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ApplicationContext {
+	public fun <init> (Ljava/lang/String;Lio/adar/contracts/AppLifecycle;Lio/adar/contracts/Connectivity;ZLjava/util/Set;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/adar/contracts/AppLifecycle;
+	public final fun component3 ()Lio/adar/contracts/Connectivity;
+	public final fun component4 ()Z
+	public final fun component5 ()Ljava/util/Set;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lio/adar/contracts/AppLifecycle;Lio/adar/contracts/Connectivity;ZLjava/util/Set;Ljava/lang/String;)Lio/adar/contracts/ApplicationContext;
+	public static synthetic fun copy$default (Lio/adar/contracts/ApplicationContext;Ljava/lang/String;Lio/adar/contracts/AppLifecycle;Lio/adar/contracts/Connectivity;ZLjava/util/Set;Ljava/lang/String;ILjava/lang/Object;)Lio/adar/contracts/ApplicationContext;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getApplicationId ()Ljava/lang/String;
+	public final fun getAuthenticated ()Z
+	public final fun getConnectivity ()Lio/adar/contracts/Connectivity;
+	public final fun getLifecycle ()Lio/adar/contracts/AppLifecycle;
+	public final fun getLocaleTag ()Ljava/lang/String;
+	public final fun getPermissions ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/AuthRequirement : java/lang/Enum {
+	public static final field AUTHENTICATED Lio/adar/contracts/AuthRequirement;
+	public static final field Companion Lio/adar/contracts/AuthRequirement$Companion;
+	public static final field NONE Lio/adar/contracts/AuthRequirement;
+	public static final field RECENTLY_AUTHENTICATED Lio/adar/contracts/AuthRequirement;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/contracts/AuthRequirement;
+	public static fun values ()[Lio/adar/contracts/AuthRequirement;
+}
+
+public final class io/adar/contracts/AuthRequirement$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/BackStackEntry {
+	public static final field Companion Lio/adar/contracts/BackStackEntry$Companion;
+	public fun <init> (Ljava/lang/String;Lio/adar/contracts/Destination;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/adar/contracts/Destination;
+	public final fun copy (Ljava/lang/String;Lio/adar/contracts/Destination;)Lio/adar/contracts/BackStackEntry;
+	public static synthetic fun copy$default (Lio/adar/contracts/BackStackEntry;Ljava/lang/String;Lio/adar/contracts/Destination;ILjava/lang/Object;)Lio/adar/contracts/BackStackEntry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDestination ()Lio/adar/contracts/Destination;
+	public final fun getInstanceId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/BackStackEntry$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/BackStackEntry$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/BackStackEntry;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/BackStackEntry;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/BackStackEntry$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/CancellationScope : java/lang/Enum {
+	public static final field BUSINESS Lio/adar/contracts/CancellationScope;
+	public static final field Companion Lio/adar/contracts/CancellationScope$Companion;
+	public static final field UI Lio/adar/contracts/CancellationScope;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/contracts/CancellationScope;
+	public static fun values ()[Lio/adar/contracts/CancellationScope;
+}
+
+public final class io/adar/contracts/CancellationScope$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/CapabilityKey {
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/KSerializer;Lkotlinx/serialization/KSerializer;I)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/serialization/KSerializer;Lkotlinx/serialization/KSerializer;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun command (Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;)Lio/adar/contracts/ADARCommand$Invoke;
+	public static synthetic fun command$default (Lio/adar/contracts/CapabilityKey;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/adar/contracts/ADARCommand$Invoke;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getInput ()Lkotlinx/serialization/KSerializer;
+	public final fun getOutput ()Lkotlinx/serialization/KSerializer;
+	public final fun getVersion ()I
+}
+
+public abstract interface class io/adar/contracts/CapabilityResult {
+	public static final field Companion Lio/adar/contracts/CapabilityResult$Companion;
+}
+
+public final class io/adar/contracts/CapabilityResult$Companion {
+	public final fun serializer (Lkotlinx/serialization/KSerializer;)Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/CapabilityResult$Failure : io/adar/contracts/CapabilityResult {
+	public static final field Companion Lio/adar/contracts/CapabilityResult$Failure$Companion;
+	public fun <init> (Lio/adar/contracts/ADARError;)V
+	public final fun component1 ()Lio/adar/contracts/ADARError;
+	public final fun copy (Lio/adar/contracts/ADARError;)Lio/adar/contracts/CapabilityResult$Failure;
+	public static synthetic fun copy$default (Lio/adar/contracts/CapabilityResult$Failure;Lio/adar/contracts/ADARError;ILjava/lang/Object;)Lio/adar/contracts/CapabilityResult$Failure;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lio/adar/contracts/ADARError;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/CapabilityResult$Failure$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/CapabilityResult$Failure$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/CapabilityResult$Failure;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/CapabilityResult$Failure;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/CapabilityResult$Failure$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/CapabilityResult$Success : io/adar/contracts/CapabilityResult {
+	public static final field Companion Lio/adar/contracts/CapabilityResult$Success$Companion;
+	public fun <init> (Ljava/lang/Object;)V
+	public final fun component1 ()Ljava/lang/Object;
+	public final fun copy (Ljava/lang/Object;)Lio/adar/contracts/CapabilityResult$Success;
+	public static synthetic fun copy$default (Lio/adar/contracts/CapabilityResult$Success;Ljava/lang/Object;ILjava/lang/Object;)Lio/adar/contracts/CapabilityResult$Success;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/CapabilityResult$Success$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public fun <init> (Lkotlinx/serialization/KSerializer;)V
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/CapabilityResult$Success;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/CapabilityResult$Success;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public final fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/CapabilityResult$Success$Companion {
+	public final fun serializer (Lkotlinx/serialization/KSerializer;)Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/ClassificationKt {
+	public static final fun redact (Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Lio/adar/contracts/DataClassification;Lio/adar/contracts/DataClassification;)Lkotlinx/serialization/json/JsonElement;
+	public static synthetic fun redact$default (Lkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Lio/adar/contracts/DataClassification;Lio/adar/contracts/DataClassification;ILjava/lang/Object;)Lkotlinx/serialization/json/JsonElement;
+}
+
+public abstract interface annotation class io/adar/contracts/Classified : java/lang/annotation/Annotation {
+	public abstract fun level ()Lio/adar/contracts/DataClassification;
+}
+
+public final synthetic class io/adar/contracts/Classified$Impl : io/adar/contracts/Classified {
+	public fun <init> (Lio/adar/contracts/DataClassification;)V
+	public final synthetic fun level ()Lio/adar/contracts/DataClassification;
+}
+
+public final class io/adar/contracts/CloudPolicy {
+	public fun <init> ()V
+	public fun <init> (ZLio/adar/contracts/DataClassification;)V
+	public synthetic fun <init> (ZLio/adar/contracts/DataClassification;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Lio/adar/contracts/DataClassification;
+	public final fun copy (ZLio/adar/contracts/DataClassification;)Lio/adar/contracts/CloudPolicy;
+	public static synthetic fun copy$default (Lio/adar/contracts/CloudPolicy;ZLio/adar/contracts/DataClassification;ILjava/lang/Object;)Lio/adar/contracts/CloudPolicy;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnabled ()Z
+	public final fun getMaxClassification ()Lio/adar/contracts/DataClassification;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/Connectivity : java/lang/Enum {
+	public static final field Companion Lio/adar/contracts/Connectivity$Companion;
+	public static final field OFFLINE Lio/adar/contracts/Connectivity;
+	public static final field ONLINE Lio/adar/contracts/Connectivity;
+	public static final field UNKNOWN Lio/adar/contracts/Connectivity;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/contracts/Connectivity;
+	public static fun values ()[Lio/adar/contracts/Connectivity;
+}
+
+public final class io/adar/contracts/Connectivity$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/DataClassification : java/lang/Enum {
+	public static final field Companion Lio/adar/contracts/DataClassification$Companion;
+	public static final field INTERNAL Lio/adar/contracts/DataClassification;
+	public static final field PERSONAL Lio/adar/contracts/DataClassification;
+	public static final field PUBLIC Lio/adar/contracts/DataClassification;
+	public static final field SECRET Lio/adar/contracts/DataClassification;
+	public static final field SENSITIVE Lio/adar/contracts/DataClassification;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/contracts/DataClassification;
+	public static fun values ()[Lio/adar/contracts/DataClassification;
+}
+
+public final class io/adar/contracts/DataClassification$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/DecisionRecord {
+	public static final field Companion Lio/adar/contracts/DecisionRecord$Companion;
+	public fun <init> (Lio/adar/contracts/StrategyKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;J)V
+	public final fun component1 ()Lio/adar/contracts/StrategyKind;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/Integer;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun component8 ()J
+	public final fun copy (Lio/adar/contracts/StrategyKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;J)Lio/adar/contracts/DecisionRecord;
+	public static synthetic fun copy$default (Lio/adar/contracts/DecisionRecord;Lio/adar/contracts/StrategyKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;JILjava/lang/Object;)Lio/adar/contracts/DecisionRecord;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContextRef ()Ljava/lang/String;
+	public final fun getLatencyMillis ()J
+	public final fun getModelVersion ()Ljava/lang/String;
+	public final fun getProviderId ()Ljava/lang/String;
+	public final fun getResponse ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getStrategy ()Lio/adar/contracts/StrategyKind;
+	public final fun getTemplateId ()Ljava/lang/String;
+	public final fun getTemplateVersion ()Ljava/lang/Integer;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/DecisionRecord$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/DecisionRecord$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/DecisionRecord;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/DecisionRecord;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/DecisionRecord$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/DenialReason : java/lang/Enum {
+	public static final field AGENT_NOT_ALLOWED Lio/adar/contracts/DenialReason;
+	public static final field AUTHORIZER_DENIED Lio/adar/contracts/DenialReason;
+	public static final field CONFIRMATION_DECLINED Lio/adar/contracts/DenialReason;
+	public static final field Companion Lio/adar/contracts/DenialReason$Companion;
+	public static final field DESTINATION_NOT_REGISTERED Lio/adar/contracts/DenialReason;
+	public static final field MISSING_PERMISSION Lio/adar/contracts/DenialReason;
+	public static final field NOT_AUTHENTICATED Lio/adar/contracts/DenialReason;
+	public static final field REAUTH_REQUIRED Lio/adar/contracts/DenialReason;
+	public static final field SESSION_INVALID Lio/adar/contracts/DenialReason;
+	public static final field UNKNOWN_CAPABILITY Lio/adar/contracts/DenialReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/contracts/DenialReason;
+	public static fun values ()[Lio/adar/contracts/DenialReason;
+}
+
+public final class io/adar/contracts/DenialReason$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/Destination {
+	public static final field Companion Lio/adar/contracts/Destination$Companion;
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)Lio/adar/contracts/Destination;
+	public static synthetic fun copy$default (Lio/adar/contracts/Destination;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;ILjava/lang/Object;)Lio/adar/contracts/Destination;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getParams ()Lkotlinx/serialization/json/JsonElement;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/Destination$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/Destination$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/Destination;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/Destination;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/Destination$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/DestinationKey {
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/KSerializer;)V
+	public final fun getId ()Ljava/lang/String;
+	public final fun getParams ()Lkotlinx/serialization/KSerializer;
+	public final fun invoke (Ljava/lang/Object;)Lio/adar/contracts/Destination;
+}
+
+public abstract interface class io/adar/contracts/EventClass {
+}
+
+public final class io/adar/contracts/EventClass$Deterministic : io/adar/contracts/EventClass {
+	public static final field INSTANCE Lio/adar/contracts/EventClass$Deterministic;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/EventClass$Intent : io/adar/contracts/EventClass {
+	public fun <init> ()V
+	public fun <init> (Lio/adar/contracts/IntentComplexity;Lio/adar/contracts/DataClassification;)V
+	public synthetic fun <init> (Lio/adar/contracts/IntentComplexity;Lio/adar/contracts/DataClassification;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/adar/contracts/IntentComplexity;
+	public final fun component2 ()Lio/adar/contracts/DataClassification;
+	public final fun copy (Lio/adar/contracts/IntentComplexity;Lio/adar/contracts/DataClassification;)Lio/adar/contracts/EventClass$Intent;
+	public static synthetic fun copy$default (Lio/adar/contracts/EventClass$Intent;Lio/adar/contracts/IntentComplexity;Lio/adar/contracts/DataClassification;ILjava/lang/Object;)Lio/adar/contracts/EventClass$Intent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getComplexity ()Lio/adar/contracts/IntentComplexity;
+	public final fun getPrivacy ()Lio/adar/contracts/DataClassification;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/EventSource : java/lang/Enum {
+	public static final field CAPABILITY_RESULT Lio/adar/contracts/EventSource;
+	public static final field Companion Lio/adar/contracts/EventSource$Companion;
+	public static final field LIFECYCLE Lio/adar/contracts/EventSource;
+	public static final field NAVIGATION Lio/adar/contracts/EventSource;
+	public static final field SYSTEM Lio/adar/contracts/EventSource;
+	public static final field USER_INTERACTION Lio/adar/contracts/EventSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/contracts/EventSource;
+	public static fun values ()[Lio/adar/contracts/EventSource;
+}
+
+public final class io/adar/contracts/EventSource$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class io/adar/contracts/ExecutionResult {
+}
+
+public final class io/adar/contracts/ExecutionResult$Failed : io/adar/contracts/ExecutionResult {
+	public fun <init> (Lio/adar/contracts/ADARError;Lio/adar/contracts/DecisionRecord;)V
+	public final fun component1 ()Lio/adar/contracts/ADARError;
+	public final fun component2 ()Lio/adar/contracts/DecisionRecord;
+	public final fun copy (Lio/adar/contracts/ADARError;Lio/adar/contracts/DecisionRecord;)Lio/adar/contracts/ExecutionResult$Failed;
+	public static synthetic fun copy$default (Lio/adar/contracts/ExecutionResult$Failed;Lio/adar/contracts/ADARError;Lio/adar/contracts/DecisionRecord;ILjava/lang/Object;)Lio/adar/contracts/ExecutionResult$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDecision ()Lio/adar/contracts/DecisionRecord;
+	public final fun getError ()Lio/adar/contracts/ADARError;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/ExecutionResult$Proposal : io/adar/contracts/ExecutionResult {
+	public fun <init> (Ljava/util/List;Lio/adar/contracts/DecisionRecord;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Lio/adar/contracts/DecisionRecord;
+	public final fun copy (Ljava/util/List;Lio/adar/contracts/DecisionRecord;)Lio/adar/contracts/ExecutionResult$Proposal;
+	public static synthetic fun copy$default (Lio/adar/contracts/ExecutionResult$Proposal;Ljava/util/List;Lio/adar/contracts/DecisionRecord;ILjava/lang/Object;)Lio/adar/contracts/ExecutionResult$Proposal;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCommands ()Ljava/util/List;
+	public final fun getDecision ()Lio/adar/contracts/DecisionRecord;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/adar/contracts/ExecutionStrategy {
+	public abstract fun execute (Lio/adar/contracts/ADAREventEnvelope;Lio/adar/contracts/ADARContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getKind ()Lio/adar/contracts/StrategyKind;
+	public fun isAvailable (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/adar/contracts/ExecutionStrategy$DefaultImpls {
+	public static fun isAvailable (Lio/adar/contracts/ExecutionStrategy;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class io/adar/contracts/IdGenerator {
+	public static final field Companion Lio/adar/contracts/IdGenerator$Companion;
+	public abstract fun next ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/IdGenerator$Companion {
+	public final fun getRandom ()Lio/adar/contracts/IdGenerator;
+}
+
+public final class io/adar/contracts/IntentComplexity : java/lang/Enum {
+	public static final field AMBIGUOUS Lio/adar/contracts/IntentComplexity;
+	public static final field COMPLEX Lio/adar/contracts/IntentComplexity;
+	public static final field SIMPLE Lio/adar/contracts/IntentComplexity;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/contracts/IntentComplexity;
+	public static fun values ()[Lio/adar/contracts/IntentComplexity;
+}
+
+public final class io/adar/contracts/InteractionContext {
+	public fun <init> (Ljava/lang/String;Lio/adar/contracts/ADAREventEnvelope;Lkotlinx/serialization/descriptors/SerialDescriptor;ILjava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lio/adar/contracts/ADAREventEnvelope;
+	public final fun component3 ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun component4 ()I
+	public final fun component5 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Lio/adar/contracts/ADAREventEnvelope;Lkotlinx/serialization/descriptors/SerialDescriptor;ILjava/util/List;)Lio/adar/contracts/InteractionContext;
+	public static synthetic fun copy$default (Lio/adar/contracts/InteractionContext;Ljava/lang/String;Lio/adar/contracts/ADAREventEnvelope;Lkotlinx/serialization/descriptors/SerialDescriptor;ILjava/util/List;ILjava/lang/Object;)Lio/adar/contracts/InteractionContext;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCorrelationId ()Ljava/lang/String;
+	public final fun getPriorSteps ()Ljava/util/List;
+	public final fun getStep ()I
+	public final fun getTrigger ()Lio/adar/contracts/ADAREventEnvelope;
+	public final fun getTriggerSchema ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/InteractionOutcome : java/lang/Enum {
+	public static final field CANCELLED Lio/adar/contracts/InteractionOutcome;
+	public static final field COMPLETED Lio/adar/contracts/InteractionOutcome;
+	public static final field Companion Lio/adar/contracts/InteractionOutcome$Companion;
+	public static final field FAILED Lio/adar/contracts/InteractionOutcome;
+	public static final field REJECTED Lio/adar/contracts/InteractionOutcome;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/contracts/InteractionOutcome;
+	public static fun values ()[Lio/adar/contracts/InteractionOutcome;
+}
+
+public final class io/adar/contracts/InteractionOutcome$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/InteractionStep {
+	public fun <init> (Ljava/lang/String;ZLkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Lio/adar/contracts/ADARError;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun component3 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun component4 ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun component5 ()Lio/adar/contracts/ADARError;
+	public final fun copy (Ljava/lang/String;ZLkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Lio/adar/contracts/ADARError;)Lio/adar/contracts/InteractionStep;
+	public static synthetic fun copy$default (Lio/adar/contracts/InteractionStep;Ljava/lang/String;ZLkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Lio/adar/contracts/ADARError;ILjava/lang/Object;)Lio/adar/contracts/InteractionStep;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCapabilityId ()Ljava/lang/String;
+	public final fun getError ()Lio/adar/contracts/ADARError;
+	public final fun getResult ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getResultSchema ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun getSucceeded ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface annotation class io/adar/contracts/InternalADARApi : java/lang/annotation/Annotation {
+}
+
+public final class io/adar/contracts/NavigationContext {
+	public fun <init> (Lio/adar/contracts/Destination;Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Lio/adar/contracts/Destination;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Lio/adar/contracts/Destination;Ljava/util/List;Ljava/util/List;)Lio/adar/contracts/NavigationContext;
+	public static synthetic fun copy$default (Lio/adar/contracts/NavigationContext;Lio/adar/contracts/Destination;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/adar/contracts/NavigationContext;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAgentDestinations ()Ljava/util/List;
+	public final fun getBackStackIds ()Ljava/util/List;
+	public final fun getCurrent ()Lio/adar/contracts/Destination;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/NavigationKt {
+	public static final fun invoke (Lio/adar/contracts/DestinationKey;)Lio/adar/contracts/Destination;
+}
+
+public abstract interface class io/adar/contracts/NavigationRequest {
+	public static final field Companion Lio/adar/contracts/NavigationRequest$Companion;
+}
+
+public final class io/adar/contracts/NavigationRequest$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/NavigationRequest$Pop : io/adar/contracts/NavigationRequest {
+	public static final field INSTANCE Lio/adar/contracts/NavigationRequest$Pop;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/NavigationRequest$PopTo : io/adar/contracts/NavigationRequest {
+	public static final field Companion Lio/adar/contracts/NavigationRequest$PopTo$Companion;
+	public fun <init> (Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun copy (Ljava/lang/String;Z)Lio/adar/contracts/NavigationRequest$PopTo;
+	public static synthetic fun copy$default (Lio/adar/contracts/NavigationRequest$PopTo;Ljava/lang/String;ZILjava/lang/Object;)Lio/adar/contracts/NavigationRequest$PopTo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInclusive ()Z
+	public final fun getInstanceId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/NavigationRequest$PopTo$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/NavigationRequest$PopTo$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/NavigationRequest$PopTo;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/NavigationRequest$PopTo;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/NavigationRequest$PopTo$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/NavigationRequest$Push : io/adar/contracts/NavigationRequest {
+	public static final field Companion Lio/adar/contracts/NavigationRequest$Push$Companion;
+	public fun <init> (Lio/adar/contracts/Destination;)V
+	public final fun component1 ()Lio/adar/contracts/Destination;
+	public final fun copy (Lio/adar/contracts/Destination;)Lio/adar/contracts/NavigationRequest$Push;
+	public static synthetic fun copy$default (Lio/adar/contracts/NavigationRequest$Push;Lio/adar/contracts/Destination;ILjava/lang/Object;)Lio/adar/contracts/NavigationRequest$Push;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDestination ()Lio/adar/contracts/Destination;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/NavigationRequest$Push$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/NavigationRequest$Push$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/NavigationRequest$Push;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/NavigationRequest$Push;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/NavigationRequest$Push$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/NavigationRequest$Replace : io/adar/contracts/NavigationRequest {
+	public static final field Companion Lio/adar/contracts/NavigationRequest$Replace$Companion;
+	public fun <init> (Lio/adar/contracts/Destination;)V
+	public final fun component1 ()Lio/adar/contracts/Destination;
+	public final fun copy (Lio/adar/contracts/Destination;)Lio/adar/contracts/NavigationRequest$Replace;
+	public static synthetic fun copy$default (Lio/adar/contracts/NavigationRequest$Replace;Lio/adar/contracts/Destination;ILjava/lang/Object;)Lio/adar/contracts/NavigationRequest$Replace;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDestination ()Lio/adar/contracts/Destination;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/NavigationRequest$Replace$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/NavigationRequest$Replace$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/NavigationRequest$Replace;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/NavigationRequest$Replace;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/NavigationRequest$Replace$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/NavigationRequest$ResetTo : io/adar/contracts/NavigationRequest {
+	public static final field Companion Lio/adar/contracts/NavigationRequest$ResetTo$Companion;
+	public fun <init> (Lio/adar/contracts/Destination;)V
+	public final fun component1 ()Lio/adar/contracts/Destination;
+	public final fun copy (Lio/adar/contracts/Destination;)Lio/adar/contracts/NavigationRequest$ResetTo;
+	public static synthetic fun copy$default (Lio/adar/contracts/NavigationRequest$ResetTo;Lio/adar/contracts/Destination;ILjava/lang/Object;)Lio/adar/contracts/NavigationRequest$ResetTo;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDestination ()Lio/adar/contracts/Destination;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/NavigationRequest$ResetTo$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/NavigationRequest$ResetTo$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/NavigationRequest$ResetTo;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/NavigationRequest$ResetTo;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/NavigationRequest$ResetTo$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/NavigationState {
+	public static final field Companion Lio/adar/contracts/NavigationState$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lio/adar/contracts/NavigationState;
+	public static synthetic fun copy$default (Lio/adar/contracts/NavigationState;Ljava/util/List;ILjava/lang/Object;)Lio/adar/contracts/NavigationState;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBackStack ()Ljava/util/List;
+	public final fun getTop ()Lio/adar/contracts/BackStackEntry;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/NavigationState$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/NavigationState$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/NavigationState;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/NavigationState;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/NavigationState$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/OperationPhase : java/lang/Enum {
+	public static final field AWAITING_CONFIRMATION Lio/adar/contracts/OperationPhase;
+	public static final field Companion Lio/adar/contracts/OperationPhase$Companion;
+	public static final field FAILED Lio/adar/contracts/OperationPhase;
+	public static final field OUTCOME_UNKNOWN Lio/adar/contracts/OperationPhase;
+	public static final field RUNNING Lio/adar/contracts/OperationPhase;
+	public static final field SUCCEEDED Lio/adar/contracts/OperationPhase;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/contracts/OperationPhase;
+	public static fun values ()[Lio/adar/contracts/OperationPhase;
+}
+
+public final class io/adar/contracts/OperationPhase$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/OperationStatus {
+	public static final field Companion Lio/adar/contracts/OperationStatus$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/adar/contracts/SideEffect;Lio/adar/contracts/OperationPhase;Z)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lio/adar/contracts/SideEffect;
+	public final fun component4 ()Lio/adar/contracts/OperationPhase;
+	public final fun component5 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/adar/contracts/SideEffect;Lio/adar/contracts/OperationPhase;Z)Lio/adar/contracts/OperationStatus;
+	public static synthetic fun copy$default (Lio/adar/contracts/OperationStatus;Ljava/lang/String;Ljava/lang/String;Lio/adar/contracts/SideEffect;Lio/adar/contracts/OperationPhase;ZILjava/lang/Object;)Lio/adar/contracts/OperationStatus;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCapabilityId ()Ljava/lang/String;
+	public final fun getCorrelationId ()Ljava/lang/String;
+	public final fun getDetached ()Z
+	public final fun getPhase ()Lio/adar/contracts/OperationPhase;
+	public final fun getSideEffect ()Lio/adar/contracts/SideEffect;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/adar/contracts/OperationStatus$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/adar/contracts/OperationStatus$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/contracts/OperationStatus;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/contracts/OperationStatus;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/OperationStatus$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/SchemaMigration {
+	public fun <init> (ILkotlin/jvm/functions/Function2;)V
+	public final fun getOldestSupported ()I
+	public final fun upgraded (IILkotlinx/serialization/json/JsonElement;)Lkotlinx/serialization/json/JsonElement;
+}
+
+public final class io/adar/contracts/SchemaRef {
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/descriptors/SerialDescriptor;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/serialization/descriptors/SerialDescriptor;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/descriptors/SerialDescriptor;Ljava/lang/String;)Lio/adar/contracts/SchemaRef;
+	public static synthetic fun copy$default (Lio/adar/contracts/SchemaRef;Ljava/lang/String;Lkotlinx/serialization/descriptors/SerialDescriptor;Ljava/lang/String;ILjava/lang/Object;)Lio/adar/contracts/SchemaRef;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getSchema ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/ScreenContext {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;JLkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()Lkotlinx/serialization/json/JsonElement;
+	public final fun component5 ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun component6 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;JLkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Ljava/util/List;)Lio/adar/contracts/ScreenContext;
+	public static synthetic fun copy$default (Lio/adar/contracts/ScreenContext;Ljava/lang/String;Ljava/lang/String;JLkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Ljava/util/List;ILjava/lang/Object;)Lio/adar/contracts/ScreenContext;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAgentEvents ()Ljava/util/List;
+	public final fun getInstanceId ()Ljava/lang/String;
+	public final fun getRevision ()J
+	public final fun getScreenId ()Ljava/lang/String;
+	public final fun getState ()Lkotlinx/serialization/json/JsonElement;
+	public final fun getStateSchema ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/contracts/ScreenLifecycle : java/lang/Enum {
+	public static final field APPEAR Lio/adar/contracts/ScreenLifecycle;
+	public static final field Companion Lio/adar/contracts/ScreenLifecycle$Companion;
+	public static final field DISAPPEAR Lio/adar/contracts/ScreenLifecycle;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/contracts/ScreenLifecycle;
+	public static fun values ()[Lio/adar/contracts/ScreenLifecycle;
+}
+
+public final class io/adar/contracts/ScreenLifecycle$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract interface class io/adar/contracts/SessionProvider {
+	public static final field Companion Lio/adar/contracts/SessionProvider$Companion;
+	public abstract fun session ()Lkotlinx/coroutines/flow/StateFlow;
+}
+
+public final class io/adar/contracts/SessionProvider$Companion {
+	public final fun getAnonymous ()Lio/adar/contracts/SessionProvider;
+}
+
+public final class io/adar/contracts/Sha256Kt {
+	public static final fun sha256Hex (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class io/adar/contracts/SideEffect : java/lang/Enum {
+	public static final field Companion Lio/adar/contracts/SideEffect$Companion;
+	public static final field FINANCIAL_OR_IRREVERSIBLE Lio/adar/contracts/SideEffect;
+	public static final field READ_ONLY Lio/adar/contracts/SideEffect;
+	public static final field REVERSIBLE Lio/adar/contracts/SideEffect;
+	public static final field SENSITIVE Lio/adar/contracts/SideEffect;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/contracts/SideEffect;
+	public static fun values ()[Lio/adar/contracts/SideEffect;
+}
+
+public final class io/adar/contracts/SideEffect$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/StrategyKind : java/lang/Enum {
+	public static final field CLOUD_AGENT Lio/adar/contracts/StrategyKind;
+	public static final field Companion Lio/adar/contracts/StrategyKind$Companion;
+	public static final field DETERMINISTIC Lio/adar/contracts/StrategyKind;
+	public static final field HYBRID_AGENT Lio/adar/contracts/StrategyKind;
+	public static final field LOCAL_AGENT Lio/adar/contracts/StrategyKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/contracts/StrategyKind;
+	public static fun values ()[Lio/adar/contracts/StrategyKind;
+}
+
+public final class io/adar/contracts/StrategyKind$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/contracts/UpdateSource : java/lang/Enum {
+	public static final field AGENT_PROPOSAL Lio/adar/contracts/UpdateSource;
+	public static final field CAPABILITY_RESULT Lio/adar/contracts/UpdateSource;
+	public static final field Companion Lio/adar/contracts/UpdateSource$Companion;
+	public static final field EVENT Lio/adar/contracts/UpdateSource;
+	public static final field INITIAL Lio/adar/contracts/UpdateSource;
+	public static final field RESTORATION Lio/adar/contracts/UpdateSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/adar/contracts/UpdateSource;
+	public static fun values ()[Lio/adar/contracts/UpdateSource;
+}
+
+public final class io/adar/contracts/UpdateSource$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+

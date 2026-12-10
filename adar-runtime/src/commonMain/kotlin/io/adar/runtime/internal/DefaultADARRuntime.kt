@@ -561,13 +561,16 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
     }
 
     private fun <S : ADARScreenState> restoredState(definition: ScreenDefinition<*, S, *>, saved: SavedScreen?): S? {
-        if (saved == null || !definition.persistState || saved.screenId != definition.screenId ||
-            saved.schemaVersion != definition.stateSchemaVersion
-        ) {
-            return null
+        if (saved == null || !definition.persistState || saved.screenId != definition.screenId) return null
+        val payload = if (saved.schemaVersion == definition.stateSchemaVersion) {
+            saved.state
+        } else {
+            definition.stateMigration
+                ?.upgraded(saved.schemaVersion, definition.stateSchemaVersion, saved.state)
+                ?: return null
         }
         return try {
-            ADARProtocol.json.decodeFromJsonElement(definition.stateSerializer, saved.state)
+            ADARProtocol.json.decodeFromJsonElement(definition.stateSerializer, payload)
         } catch (e: IllegalArgumentException) { // includes SerializationException
             null
         }

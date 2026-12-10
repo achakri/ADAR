@@ -1,0 +1,213 @@
+public final class io/adar/runtime/ADAR {
+	public static final field INSTANCE Lio/adar/runtime/ADAR;
+	public final fun create (Lkotlin/jvm/functions/Function1;)Lio/adar/runtime/ADARApplicationRuntime;
+}
+
+public abstract interface class io/adar/runtime/ADARApplicationRuntime {
+	public abstract fun attach (Ljava/lang/String;)Lio/adar/runtime/ADARScreen;
+	public abstract fun cancel (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun dispatch (Lio/adar/contracts/ADAREventEnvelope;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getApplicationState ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun navigate (Lio/adar/contracts/Destination;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun navigate (Lio/adar/contracts/NavigationRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun observeScreen (Ljava/lang/String;)Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun resolveConfirmation (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun shutdown (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun start ()V
+}
+
+public final class io/adar/runtime/ADARConfigBuilder {
+	public field applicationId Ljava/lang/String;
+	public field startDestination Lio/adar/contracts/Destination;
+	public final fun authorizer (Lio/adar/security/CapabilityAuthorizer;)V
+	public final fun deepLinks (Lio/adar/navigation/DeepLinkResolver;)V
+	public final fun getApplicationId ()Ljava/lang/String;
+	public final fun getClock ()Lio/adar/contracts/ADARClock;
+	public final fun getDiagnosticLevel ()Lio/adar/observability/DiagnosticLevel;
+	public final fun getDispatchers ()Lio/adar/runtime/ADARDispatchers;
+	public final fun getIds ()Lio/adar/contracts/IdGenerator;
+	public final fun getLimits ()Lio/adar/runtime/RuntimeLimits;
+	public final fun getLocaleTag ()Ljava/lang/String;
+	public final fun getRestoredState ()Ljava/lang/String;
+	public final fun getRouting ()Lio/adar/runtime/RoutingConfig;
+	public final fun getSessionProvider ()Lio/adar/contracts/SessionProvider;
+	public final fun getStartDestination ()Lio/adar/contracts/Destination;
+	public final fun getStrictMode ()Z
+	public final fun getTelemetry ()Lio/adar/observability/ADARTelemetry;
+	public final fun getUnauthenticatedDestination ()Lio/adar/contracts/Destination;
+	public final fun intentRule (Lio/adar/runtime/IntentRule;)V
+	public final fun navigationGuard (Lio/adar/navigation/NavigationGuard;)V
+	public final fun recorder (Lio/adar/observability/EventRecorder;Lio/adar/contracts/DataClassification;)V
+	public static synthetic fun recorder$default (Lio/adar/runtime/ADARConfigBuilder;Lio/adar/observability/EventRecorder;Lio/adar/contracts/DataClassification;ILjava/lang/Object;)V
+	public final fun registerCapability (Lio/adar/capabilities/Capability;)V
+	public final fun registerCapability (Lio/adar/capabilities/CapabilityProvider;)V
+	public final fun registerScreen (Lio/adar/runtime/ScreenDefinition;)V
+	public final fun replaceForReplay (Lkotlin/jvm/functions/Function1;Ljava/util/List;)V
+	public final fun setApplicationId (Ljava/lang/String;)V
+	public final fun setClock (Lio/adar/contracts/ADARClock;)V
+	public final fun setDiagnosticLevel (Lio/adar/observability/DiagnosticLevel;)V
+	public final fun setDispatchers (Lio/adar/runtime/ADARDispatchers;)V
+	public final fun setIds (Lio/adar/contracts/IdGenerator;)V
+	public final fun setLimits (Lio/adar/runtime/RuntimeLimits;)V
+	public final fun setLocaleTag (Ljava/lang/String;)V
+	public final fun setRestoredState (Ljava/lang/String;)V
+	public final fun setRouting (Lio/adar/runtime/RoutingConfig;)V
+	public final fun setSessionProvider (Lio/adar/contracts/SessionProvider;)V
+	public final fun setStartDestination (Lio/adar/contracts/Destination;)V
+	public final fun setStrictMode (Z)V
+	public final fun setTelemetry (Lio/adar/observability/ADARTelemetry;)V
+	public final fun setUnauthenticatedDestination (Lio/adar/contracts/Destination;)V
+	public final fun strategies (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class io/adar/runtime/ADARDispatchers {
+	public static final field Companion Lio/adar/runtime/ADARDispatchers$Companion;
+	public fun <init> (Lkotlinx/coroutines/CoroutineDispatcher;Lkotlinx/coroutines/CoroutineDispatcher;)V
+	public final fun component1 ()Lkotlinx/coroutines/CoroutineDispatcher;
+	public final fun component2 ()Lkotlinx/coroutines/CoroutineDispatcher;
+	public final fun copy (Lkotlinx/coroutines/CoroutineDispatcher;Lkotlinx/coroutines/CoroutineDispatcher;)Lio/adar/runtime/ADARDispatchers;
+	public static synthetic fun copy$default (Lio/adar/runtime/ADARDispatchers;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lio/adar/runtime/ADARDispatchers;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDefault ()Lkotlinx/coroutines/CoroutineDispatcher;
+	public final fun getMain ()Lkotlinx/coroutines/CoroutineDispatcher;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/runtime/ADARDispatchers$Companion {
+	public final fun getDefault ()Lio/adar/runtime/ADARDispatchers;
+}
+
+public final class io/adar/runtime/ADARPlatformBridge {
+	public fun <init> (Lio/adar/runtime/ADARApplicationRuntime;)V
+	public final fun appLifecycle (Lio/adar/contracts/AppLifecycle;)V
+	public final fun connectivity (Lio/adar/contracts/Connectivity;)V
+	public final fun navigate (Lio/adar/contracts/NavigationRequest;)V
+	public final fun openDeepLink (Ljava/lang/String;)V
+	public final fun popTo (Ljava/lang/String;)V
+	public final fun resolveConfirmation (Ljava/lang/String;Z)V
+	public final fun saveState ()Ljava/lang/String;
+	public final fun watchApplication (Lkotlin/jvm/functions/Function1;)Lio/adar/runtime/ADARSubscription;
+}
+
+public final class io/adar/runtime/ADARScreen {
+	public final fun cancel (Ljava/lang/String;)V
+	public final fun getCurrentState ()Lio/adar/contracts/ADARScreenState;
+	public final fun getEffects ()Lkotlinx/coroutines/flow/Flow;
+	public final fun getInstanceId ()Ljava/lang/String;
+	public final fun getScreenId ()Ljava/lang/String;
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun isActive ()Z
+	public final fun lifecycle (Lio/adar/contracts/ScreenLifecycle;)V
+	public final fun send (Lio/adar/contracts/ADARScreenEvent;)Ljava/lang/String;
+	public final fun send (Lio/adar/contracts/ADARScreenEvent;Ljava/lang/String;)V
+	public final fun watch (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lio/adar/runtime/ADARSubscription;
+}
+
+public abstract interface class io/adar/runtime/ADARSubscription {
+	public abstract fun close ()V
+}
+
+public final class io/adar/runtime/DeterministicStrategy : io/adar/contracts/ExecutionStrategy {
+	public fun <init> (Ljava/util/List;)V
+	public fun execute (Lio/adar/contracts/ADAREventEnvelope;Lio/adar/contracts/ADARContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getKind ()Lio/adar/contracts/StrategyKind;
+	public fun isAvailable (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class io/adar/runtime/IntentRule {
+	public abstract fun match (Lio/adar/contracts/ADAREventEnvelope;Lio/adar/contracts/ADARContext;)Ljava/util/List;
+}
+
+public final class io/adar/runtime/RoutingConfig {
+	public fun <init> ()V
+	public synthetic fun <init> (Lio/adar/contracts/CloudPolicy;Lio/adar/security/DeviceTier;JJIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lio/adar/contracts/CloudPolicy;Lio/adar/security/DeviceTier;JJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/adar/contracts/CloudPolicy;
+	public final fun component2 ()Lio/adar/security/DeviceTier;
+	public final fun component3-UwyO8pc ()J
+	public final fun component4-UwyO8pc ()J
+	public final fun component5 ()I
+	public final fun copy-ck1zr5g (Lio/adar/contracts/CloudPolicy;Lio/adar/security/DeviceTier;JJI)Lio/adar/runtime/RoutingConfig;
+	public static synthetic fun copy-ck1zr5g$default (Lio/adar/runtime/RoutingConfig;Lio/adar/contracts/CloudPolicy;Lio/adar/security/DeviceTier;JJIILjava/lang/Object;)Lio/adar/runtime/RoutingConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCloudPolicy ()Lio/adar/contracts/CloudPolicy;
+	public final fun getCloudTimeout-UwyO8pc ()J
+	public final fun getDeviceTier ()Lio/adar/security/DeviceTier;
+	public final fun getLocalTimeout-UwyO8pc ()J
+	public final fun getMaxCloudCallsPerSession ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/runtime/RuntimeLimits {
+	public fun <init> ()V
+	public synthetic fun <init> (IIJIJJIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (IIJIJJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3-UwyO8pc ()J
+	public final fun component4 ()I
+	public final fun component5-UwyO8pc ()J
+	public final fun component6-UwyO8pc ()J
+	public final fun component7 ()I
+	public final fun copy-rmD2RXE (IIJIJJI)Lio/adar/runtime/RuntimeLimits;
+	public static synthetic fun copy-rmD2RXE$default (Lio/adar/runtime/RuntimeLimits;IIJIJJIILjava/lang/Object;)Lio/adar/runtime/RuntimeLimits;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getConfirmationTimeout-UwyO8pc ()J
+	public final fun getDedupWindow ()I
+	public final fun getIdempotencyCacheTtl-UwyO8pc ()J
+	public final fun getMaxAgentSteps ()I
+	public final fun getMaxConcurrentOperations ()I
+	public final fun getRetainedOperations ()I
+	public final fun getShutdownGrace-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/adar/runtime/ScreenBuilder {
+	public final fun agentEvents ([Lkotlinx/serialization/KSerializer;)V
+	public final fun classify (Lkotlin/jvm/functions/Function1;)V
+	public final fun getAccess ()Lio/adar/contracts/AccessRequirement;
+	public final fun getAgentDescription ()Ljava/lang/String;
+	public final fun getAgentExposed ()Z
+	public final fun getEventSchemaVersion ()I
+	public final fun getPersistState ()Z
+	public final fun getStateSchemaVersion ()I
+	public final fun initialState (Lkotlin/jvm/functions/Function1;)V
+	public final fun intentCompleted (Lkotlin/jvm/functions/Function1;)V
+	public final fun intentFallback (Lkotlin/jvm/functions/Function2;)V
+	public final fun migrateEvents (ILkotlin/jvm/functions/Function2;)V
+	public final fun migrateState (ILkotlin/jvm/functions/Function2;)V
+	public final fun onLifecycle (Lkotlin/jvm/functions/Function1;)V
+	public final fun onResult (Lio/adar/contracts/CapabilityKey;Lkotlin/jvm/functions/Function1;)V
+	public final fun reducer (Lio/adar/state/StateProjector;)V
+	public final fun setAccess (Lio/adar/contracts/AccessRequirement;)V
+	public final fun setAgentDescription (Ljava/lang/String;)V
+	public final fun setAgentExposed (Z)V
+	public final fun setEventSchemaVersion (I)V
+	public final fun setPersistState (Z)V
+	public final fun setStateSchemaVersion (I)V
+	public final fun validate (Lio/adar/state/StateValidator;)V
+}
+
+public final class io/adar/runtime/ScreenDefinition {
+	public final fun attach (Lio/adar/runtime/ADARApplicationRuntime;Ljava/lang/String;)Lio/adar/runtime/ADARScreen;
+	public final fun attachOrNull (Lio/adar/runtime/ADARApplicationRuntime;Ljava/lang/String;)Lio/adar/runtime/ADARScreen;
+	public final fun getDestination ()Lio/adar/contracts/DestinationKey;
+	public final fun getEventSchemaVersion ()I
+	public final fun getEventSerializer ()Lkotlinx/serialization/KSerializer;
+	public final fun getScreenId ()Ljava/lang/String;
+	public final fun getStateSchemaVersion ()I
+	public final fun getStateSerializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/adar/runtime/ScreenDefinitionKt {
+	public static final fun screenDefinition (Lio/adar/contracts/DestinationKey;Lkotlinx/serialization/KSerializer;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function1;)Lio/adar/runtime/ScreenDefinition;
+}
+
+public final class io/adar/runtime/StrategyEnvironment {
+	public final fun getCatalog ()Lio/adar/capabilities/CapabilityCatalog;
+	public final fun getClock ()Lio/adar/contracts/ADARClock;
+}
+

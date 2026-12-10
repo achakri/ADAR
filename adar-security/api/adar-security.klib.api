@@ -1,0 +1,107 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.adar:adar-security>
+final enum class io.adar.security/DeviceTier : kotlin/Enum<io.adar.security/DeviceTier> { // io.adar.security/DeviceTier|null[0]
+    enum entry HIGH // io.adar.security/DeviceTier.HIGH|null[0]
+    enum entry LOW // io.adar.security/DeviceTier.LOW|null[0]
+    enum entry STANDARD // io.adar.security/DeviceTier.STANDARD|null[0]
+
+    final val entries // io.adar.security/DeviceTier.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.adar.security/DeviceTier> // io.adar.security/DeviceTier.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.adar.security/DeviceTier // io.adar.security/DeviceTier.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.adar.security/DeviceTier> // io.adar.security/DeviceTier.values|values#static(){}[0]
+}
+
+abstract fun interface io.adar.security/CapabilityAuthorizer { // io.adar.security/CapabilityAuthorizer|null[0]
+    abstract fun authorize(io.adar.capabilities/CapabilityDescriptor<*, *>, io.adar.capabilities/CommandOrigin, io.adar.contracts/ADARSession): io.adar.security/PolicyDecision.Deny? // io.adar.security/CapabilityAuthorizer.authorize|authorize(io.adar.capabilities.CapabilityDescriptor<*,*>;io.adar.capabilities.CommandOrigin;io.adar.contracts.ADARSession){}[0]
+}
+
+sealed interface io.adar.security/PolicyDecision { // io.adar.security/PolicyDecision|null[0]
+    final class Deny : io.adar.security/PolicyDecision { // io.adar.security/PolicyDecision.Deny|null[0]
+        constructor <init>(io.adar.contracts/ADARError.UnauthorizedOperation) // io.adar.security/PolicyDecision.Deny.<init>|<init>(io.adar.contracts.ADARError.UnauthorizedOperation){}[0]
+
+        final val error // io.adar.security/PolicyDecision.Deny.error|{}error[0]
+            final fun <get-error>(): io.adar.contracts/ADARError.UnauthorizedOperation // io.adar.security/PolicyDecision.Deny.error.<get-error>|<get-error>(){}[0]
+
+        final fun component1(): io.adar.contracts/ADARError.UnauthorizedOperation // io.adar.security/PolicyDecision.Deny.component1|component1(){}[0]
+        final fun copy(io.adar.contracts/ADARError.UnauthorizedOperation = ...): io.adar.security/PolicyDecision.Deny // io.adar.security/PolicyDecision.Deny.copy|copy(io.adar.contracts.ADARError.UnauthorizedOperation){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.security/PolicyDecision.Deny.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.adar.security/PolicyDecision.Deny.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.adar.security/PolicyDecision.Deny.toString|toString(){}[0]
+    }
+
+    final class RequireConfirmation : io.adar.security/PolicyDecision { // io.adar.security/PolicyDecision.RequireConfirmation|null[0]
+        constructor <init>(kotlin/String) // io.adar.security/PolicyDecision.RequireConfirmation.<init>|<init>(kotlin.String){}[0]
+
+        final val reason // io.adar.security/PolicyDecision.RequireConfirmation.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // io.adar.security/PolicyDecision.RequireConfirmation.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): kotlin/String // io.adar.security/PolicyDecision.RequireConfirmation.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): io.adar.security/PolicyDecision.RequireConfirmation // io.adar.security/PolicyDecision.RequireConfirmation.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.security/PolicyDecision.RequireConfirmation.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.adar.security/PolicyDecision.RequireConfirmation.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.adar.security/PolicyDecision.RequireConfirmation.toString|toString(){}[0]
+    }
+
+    final object Allow : io.adar.security/PolicyDecision { // io.adar.security/PolicyDecision.Allow|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.security/PolicyDecision.Allow.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.adar.security/PolicyDecision.Allow.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.adar.security/PolicyDecision.Allow.toString|toString(){}[0]
+    }
+}
+
+final class io.adar.security/PolicyEngine { // io.adar.security/PolicyEngine|null[0]
+    constructor <init>(kotlin.collections/List<io.adar.security/CapabilityAuthorizer>, io.adar.contracts/ADARClock) // io.adar.security/PolicyEngine.<init>|<init>(kotlin.collections.List<io.adar.security.CapabilityAuthorizer>;io.adar.contracts.ADARClock){}[0]
+
+    final fun asNavigationGuard(): io.adar.navigation/NavigationGuard // io.adar.security/PolicyEngine.asNavigationGuard|asNavigationGuard(){}[0]
+    final fun authorize(io.adar.capabilities/CapabilityDescriptor<*, *>, io.adar.capabilities/CommandOrigin, io.adar.contracts/ADARSession, kotlin/Long, kotlin/Long): io.adar.security/PolicyDecision // io.adar.security/PolicyEngine.authorize|authorize(io.adar.capabilities.CapabilityDescriptor<*,*>;io.adar.capabilities.CommandOrigin;io.adar.contracts.ADARSession;kotlin.Long;kotlin.Long){}[0]
+    final fun checkAccess(kotlin/String, io.adar.contracts/AccessRequirement, io.adar.contracts/ADARSession): io.adar.contracts/ADARError.UnauthorizedOperation? // io.adar.security/PolicyEngine.checkAccess|checkAccess(kotlin.String;io.adar.contracts.AccessRequirement;io.adar.contracts.ADARSession){}[0]
+    final fun route(io.adar.security/RoutingInput): io.adar.security/RoutingDecision // io.adar.security/PolicyEngine.route|route(io.adar.security.RoutingInput){}[0]
+}
+
+final class io.adar.security/RoutingDecision { // io.adar.security/RoutingDecision|null[0]
+    constructor <init>(kotlin.collections/List<io.adar.contracts/StrategyKind>) // io.adar.security/RoutingDecision.<init>|<init>(kotlin.collections.List<io.adar.contracts.StrategyKind>){}[0]
+
+    final val chain // io.adar.security/RoutingDecision.chain|{}chain[0]
+        final fun <get-chain>(): kotlin.collections/List<io.adar.contracts/StrategyKind> // io.adar.security/RoutingDecision.chain.<get-chain>|<get-chain>(){}[0]
+
+    final fun component1(): kotlin.collections/List<io.adar.contracts/StrategyKind> // io.adar.security/RoutingDecision.component1|component1(){}[0]
+    final fun copy(kotlin.collections/List<io.adar.contracts/StrategyKind> = ...): io.adar.security/RoutingDecision // io.adar.security/RoutingDecision.copy|copy(kotlin.collections.List<io.adar.contracts.StrategyKind>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.security/RoutingDecision.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.adar.security/RoutingDecision.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.adar.security/RoutingDecision.toString|toString(){}[0]
+}
+
+final class io.adar.security/RoutingInput { // io.adar.security/RoutingInput|null[0]
+    constructor <init>(io.adar.contracts/EventClass.Intent, io.adar.contracts/Connectivity, kotlin.collections/Set<io.adar.contracts/StrategyKind>, io.adar.contracts/CloudPolicy, kotlin/Boolean, io.adar.security/DeviceTier) // io.adar.security/RoutingInput.<init>|<init>(io.adar.contracts.EventClass.Intent;io.adar.contracts.Connectivity;kotlin.collections.Set<io.adar.contracts.StrategyKind>;io.adar.contracts.CloudPolicy;kotlin.Boolean;io.adar.security.DeviceTier){}[0]
+
+    final val available // io.adar.security/RoutingInput.available|{}available[0]
+        final fun <get-available>(): kotlin.collections/Set<io.adar.contracts/StrategyKind> // io.adar.security/RoutingInput.available.<get-available>|<get-available>(){}[0]
+    final val cloudBudgetExhausted // io.adar.security/RoutingInput.cloudBudgetExhausted|{}cloudBudgetExhausted[0]
+        final fun <get-cloudBudgetExhausted>(): kotlin/Boolean // io.adar.security/RoutingInput.cloudBudgetExhausted.<get-cloudBudgetExhausted>|<get-cloudBudgetExhausted>(){}[0]
+    final val cloudPolicy // io.adar.security/RoutingInput.cloudPolicy|{}cloudPolicy[0]
+        final fun <get-cloudPolicy>(): io.adar.contracts/CloudPolicy // io.adar.security/RoutingInput.cloudPolicy.<get-cloudPolicy>|<get-cloudPolicy>(){}[0]
+    final val connectivity // io.adar.security/RoutingInput.connectivity|{}connectivity[0]
+        final fun <get-connectivity>(): io.adar.contracts/Connectivity // io.adar.security/RoutingInput.connectivity.<get-connectivity>|<get-connectivity>(){}[0]
+    final val deviceTier // io.adar.security/RoutingInput.deviceTier|{}deviceTier[0]
+        final fun <get-deviceTier>(): io.adar.security/DeviceTier // io.adar.security/RoutingInput.deviceTier.<get-deviceTier>|<get-deviceTier>(){}[0]
+    final val eventClass // io.adar.security/RoutingInput.eventClass|{}eventClass[0]
+        final fun <get-eventClass>(): io.adar.contracts/EventClass.Intent // io.adar.security/RoutingInput.eventClass.<get-eventClass>|<get-eventClass>(){}[0]
+
+    final fun component1(): io.adar.contracts/EventClass.Intent // io.adar.security/RoutingInput.component1|component1(){}[0]
+    final fun component2(): io.adar.contracts/Connectivity // io.adar.security/RoutingInput.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/Set<io.adar.contracts/StrategyKind> // io.adar.security/RoutingInput.component3|component3(){}[0]
+    final fun component4(): io.adar.contracts/CloudPolicy // io.adar.security/RoutingInput.component4|component4(){}[0]
+    final fun component5(): kotlin/Boolean // io.adar.security/RoutingInput.component5|component5(){}[0]
+    final fun component6(): io.adar.security/DeviceTier // io.adar.security/RoutingInput.component6|component6(){}[0]
+    final fun copy(io.adar.contracts/EventClass.Intent = ..., io.adar.contracts/Connectivity = ..., kotlin.collections/Set<io.adar.contracts/StrategyKind> = ..., io.adar.contracts/CloudPolicy = ..., kotlin/Boolean = ..., io.adar.security/DeviceTier = ...): io.adar.security/RoutingInput // io.adar.security/RoutingInput.copy|copy(io.adar.contracts.EventClass.Intent;io.adar.contracts.Connectivity;kotlin.collections.Set<io.adar.contracts.StrategyKind>;io.adar.contracts.CloudPolicy;kotlin.Boolean;io.adar.security.DeviceTier){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.security/RoutingInput.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.adar.security/RoutingInput.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.adar.security/RoutingInput.toString|toString(){}[0]
+}
