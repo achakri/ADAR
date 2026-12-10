@@ -80,7 +80,8 @@ The I/O is a capability, and the screen definition joins them. The complete vers
 
 ## Behaviour that differs
 
-- **`APPEAR` repeats.** Guard loads, or you reload on every return.
+- **`APPEAR` repeats**, on returning to a screen and on returning from the background, on both platforms.
+  Guard loads, or you reload on every return.
 - **Capabilities require a signed-in user** unless the descriptor says `AccessRequirement.None`.
 - **Writes outlive their screen.** Anything that is not `READ_ONLY` keeps running after the screen
   closes and appears in `applicationState.operations`. Check there, not the screen, for its outcome.

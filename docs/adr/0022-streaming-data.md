@@ -223,6 +223,8 @@ Steps 1 to 7 are implemented. Differences and gaps:
 - The cost of validating large values has not been benchmarked.
 - Step 8, streams implemented in Swift, is not done.
 
+Since then the SwiftUI adapter also reports DISAPPEAR and APPEAR around the background, as Android does.
+
 ## Known risks
 
 - Conflation silently skips values. A delta feed used by mistake loses data. Mitigation: documentation,

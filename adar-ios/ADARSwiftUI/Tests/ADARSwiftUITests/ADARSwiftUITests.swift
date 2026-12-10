@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 @testable import ADARSwiftUI
 
 private final class Value {
@@ -86,5 +87,13 @@ final class ADARSwiftUITests: XCTestCase {
         navigator.userChangedPath([b])
         XCTAssertEqual(navigator.path, [a])
         XCTAssertTrue(popped.isEmpty)
+    }
+
+    func testBackgroundAndReturnAreReportedOnce() {
+        // The order SwiftUI goes through when the user leaves the app and comes back.
+        XCTAssertNil(adarPhase(from: .active, to: .inactive))
+        XCTAssertEqual(adarPhase(from: .inactive, to: .background), .disappear)
+        XCTAssertEqual(adarPhase(from: .background, to: .inactive), .appear)
+        XCTAssertNil(adarPhase(from: .inactive, to: .active))
     }
 }

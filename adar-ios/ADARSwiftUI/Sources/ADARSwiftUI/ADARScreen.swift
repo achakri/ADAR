@@ -60,11 +60,40 @@ public final class ADARScreen<State: AnyObject, Event: AnyObject>: ObservableObj
     }
 }
 
+/// What a shown screen reports when the app's scene changes. SwiftUI sends no `onDisappear` when the
+/// app is backgrounded, but Android stops the screen, so both report the same here.
+func adarPhase(from old: ScenePhase, to new: ScenePhase) -> ADARScreenPhase? {
+    if new == .background { return .disappear }
+    // Returning passes through `.inactive`, so this fires once. A mere `.inactive` blip reports nothing.
+    if old == .background { return .appear }
+    return nil
+}
+
+private struct LifecycleReporter<State: AnyObject, Event: AnyObject>: ViewModifier {
+    let screen: ADARScreen<State, Event>
+    @Environment(\.scenePhase) private var scenePhase
+    @SwiftUI.State private var isShown = false
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                isShown = true
+                screen.lifecycle(.appear)
+            }
+            .onDisappear {
+                isShown = false
+                screen.lifecycle(.disappear)
+            }
+            .onChange(of: scenePhase) { old, new in
+                if isShown, let phase = adarPhase(from: old, to: new) { screen.lifecycle(phase) }
+            }
+    }
+}
+
 public extension View {
-    /// Reports appearance to the runtime.
+    /// Reports appearance to the runtime, including leaving and returning to the foreground.
     func adarLifecycle<State, Event>(_ screen: ADARScreen<State, Event>) -> some View {
-        onAppear { screen.lifecycle(.appear) }
-            .onDisappear { screen.lifecycle(.disappear) }
+        modifier(LifecycleReporter(screen: screen))
     }
 }
 
