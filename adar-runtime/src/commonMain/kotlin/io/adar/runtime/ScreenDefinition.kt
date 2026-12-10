@@ -1,5 +1,8 @@
 package io.adar.runtime
 
+import io.adar.contracts.ADARError
+import io.adar.contracts.EventClass
+import kotlinx.serialization.descriptors.SerialDescriptor
 import io.adar.contracts.ADARException
 import io.adar.contracts.ADARScreenEvent
 import io.adar.contracts.ADARScreenState
@@ -26,6 +29,11 @@ public class ScreenDefinition<P, S : ADARScreenState, E : ADARScreenEvent> inter
     internal val lifecycleMapper: ((ScreenLifecycle) -> E?)?,
     internal val validator: StateValidator<S>?,
     internal val persistState: Boolean,
+    internal val agentExposed: Boolean,
+    internal val classifier: ((E) -> EventClass)?,
+    internal val agentEvents: Map<String, SerialDescriptor>,
+    internal val intentFallback: ((E, ADARError) -> E?)?,
+    internal val intentCompleted: ((E) -> E?)?,
 ) {
     public val screenId: String get() = destination.id
 
@@ -64,6 +72,33 @@ public class ScreenBuilder<P, S : ADARScreenState, E : ADARScreenEvent> internal
     private val resultMappers = mutableMapOf<String, (CapabilityResult<Any?>) -> E?>()
     private var lifecycleMapper: ((ScreenLifecycle) -> E?)? = null
     private var validator: StateValidator<S>? = null
+    private var classifier: ((E) -> EventClass)? = null
+    private val agentEvents = mutableMapOf<String, SerialDescriptor>()
+    private var intentFallback: ((E, ADARError) -> E?)? = null
+    private var intentCompleted: ((E) -> E?)? = null
+
+    /** Whether a proposal may navigate here. */
+    public var agentExposed: Boolean = false
+
+    /** Marks which events are intents. Everything is deterministic unless this says otherwise. */
+    public fun classify(classifier: (E) -> EventClass) {
+        this.classifier = classifier
+    }
+
+    /** The events a proposal may send to this screen. */
+    public fun agentEvents(vararg events: KSerializer<out E>) {
+        events.forEach { agentEvents[it.descriptor.serialName] = it.descriptor }
+    }
+
+    /** The screen's answer when an intent could not be handled. */
+    public fun intentFallback(map: (event: E, error: ADARError) -> E?) {
+        intentFallback = map
+    }
+
+    /** Called once an intent's work has finished, for example to stop a progress indicator. */
+    public fun intentCompleted(map: (event: E) -> E?) {
+        intentCompleted = map
+    }
 
     public fun initialState(factory: (params: P) -> S) {
         initialState = factory
@@ -96,6 +131,7 @@ public class ScreenBuilder<P, S : ADARScreenState, E : ADARScreenEvent> internal
         checkNotNull(initialState) { "Screen '${destination.id}' needs initialState { }" },
         checkNotNull(reducer) { "Screen '${destination.id}' needs a reducer { }" },
         resultMappers.toMap(), lifecycleMapper, validator, persistState,
+        agentExposed, classifier, agentEvents.toMap(), intentFallback, intentCompleted,
     )
 }
 

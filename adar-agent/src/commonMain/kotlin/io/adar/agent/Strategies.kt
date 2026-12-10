@@ -1,0 +1,136 @@
+package io.adar.agent
+
+import io.adar.context.ContextBudget
+import io.adar.context.ContextManager
+import io.adar.context.InferenceTarget
+import io.adar.contracts.ADARContext
+import io.adar.contracts.ADAREventEnvelope
+import io.adar.contracts.ADARExtensionApi
+import io.adar.contracts.CloudPolicy
+import io.adar.contracts.ExecutionResult
+import io.adar.contracts.ExecutionStrategy
+import io.adar.contracts.StrategyKind
+import io.adar.inference.CloudInferenceProvider
+import io.adar.inference.LocalInferenceProvider
+import io.adar.runtime.ADARConfigBuilder
+import io.adar.runtime.RoutingConfig
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlin.time.Duration
+
+public class LocalAgentStrategy(
+    private val agent: ApplicationAgent,
+    private val provider: LocalInferenceProvider,
+    private val timeout: Duration,
+) : ExecutionStrategy {
+    private val slot = Semaphore(1)
+
+    override val kind: StrategyKind get() = StrategyKind.LOCAL_AGENT
+
+    override suspend fun isAvailable(): Boolean = provider.isAvailable()
+
+    override suspend fun execute(event: ADAREventEnvelope, context: ADARContext): ExecutionResult =
+        scored(event, context).result
+
+    internal suspend fun scored(event: ADAREventEnvelope, context: ADARContext): Scored = slot.withPermit {
+        agent.scored(event, context, provider, InferenceTarget.LOCAL, timeout, kind)
+    }
+}
+
+public class CloudAgentStrategy(
+    private val agent: ApplicationAgent,
+    private val provider: CloudInferenceProvider,
+    private val timeout: Duration,
+) : ExecutionStrategy {
+    private val slots = Semaphore(2)
+
+    override val kind: StrategyKind get() = StrategyKind.CLOUD_AGENT
+
+    override suspend fun isAvailable(): Boolean = provider.isAvailable()
+
+    override suspend fun execute(event: ADAREventEnvelope, context: ADARContext): ExecutionResult = slots.withPermit {
+        agent.scored(event, context, provider, InferenceTarget.CLOUD, timeout, kind).result
+    }
+}
+
+/** Local first; the cloud only when local fails or is unsure. Never both at once. */
+public class HybridAgentStrategy(
+    private val local: LocalAgentStrategy,
+    private val cloud: CloudAgentStrategy,
+    private val escalationThreshold: Double = 0.7,
+) : ExecutionStrategy {
+    override val kind: StrategyKind get() = StrategyKind.HYBRID_AGENT
+
+    override suspend fun isAvailable(): Boolean = local.isAvailable() && cloud.isAvailable()
+
+    override suspend fun execute(event: ADAREventEnvelope, context: ADARContext): ExecutionResult {
+        val first = local.scored(event, context)
+        val confidence = first.confidence
+        if (confidence != null && confidence >= escalationThreshold) return first.result
+        val escalated = cloud.execute(event, context)
+        // An unsure local answer is still better than no answer.
+        return if (escalated is ExecutionResult.Failed && first.result is ExecutionResult.Proposal) {
+            first.result
+        } else {
+            escalated
+        }
+    }
+}
+
+public enum class ExecutionMode { DETERMINISTIC, LOCAL, CLOUD, HYBRID }
+
+/** v1 has no autonomous loops: the agent only reacts. */
+public enum class Behavior { REACTIVE }
+
+public class IntelligenceBuilder internal constructor() {
+    public var executionMode: ExecutionMode = ExecutionMode.DETERMINISTIC
+    public var behavior: Behavior = Behavior.REACTIVE
+    public var localProvider: LocalInferenceProvider? = null
+    public var cloudProvider: CloudInferenceProvider? = null
+    public var cloudPolicy: CloudPolicy = CloudPolicy()
+    public var contextBudget: ContextBudget = ContextBudget()
+    public var escalationThreshold: Double = 0.7
+    public var templates: PromptTemplates = PromptTemplates.Default
+}
+
+@OptIn(ADARExtensionApi::class)
+public fun ADARConfigBuilder.intelligence(configure: IntelligenceBuilder.() -> Unit) {
+    val settings = IntelligenceBuilder().apply(configure)
+    val mode = settings.executionMode
+    if (mode == ExecutionMode.DETERMINISTIC) return
+    val needsLocal = mode == ExecutionMode.LOCAL || mode == ExecutionMode.HYBRID
+    val needsCloud = mode == ExecutionMode.CLOUD || mode == ExecutionMode.HYBRID
+    val local = settings.localProvider
+    val cloud = settings.cloudProvider
+    check(!needsLocal || local != null) { "$mode requires a localProvider" }
+    check(!needsCloud || cloud != null) { "$mode requires a cloudProvider" }
+
+    routing = RoutingConfig(
+        cloudPolicy = settings.cloudPolicy,
+        deviceTier = routing.deviceTier,
+        localTimeout = routing.localTimeout,
+        cloudTimeout = routing.cloudTimeout,
+        maxCloudCallsPerSession = routing.maxCloudCallsPerSession,
+    )
+    val limits = routing
+    strategies { environment ->
+        val agent = ApplicationAgent(
+            environment.catalog,
+            ContextManager(settings.cloudPolicy, settings.contextBudget),
+            settings.templates,
+            ProposalValidator(environment.catalog),
+            environment.clock,
+        )
+        val localStrategy = local?.takeIf { needsLocal }?.let { LocalAgentStrategy(agent, it, limits.localTimeout) }
+        val cloudStrategy = cloud?.takeIf { needsCloud }?.let { CloudAgentStrategy(agent, it, limits.cloudTimeout) }
+        listOfNotNull(
+            localStrategy,
+            cloudStrategy,
+            if (localStrategy != null && cloudStrategy != null) {
+                HybridAgentStrategy(localStrategy, cloudStrategy, settings.escalationThreshold)
+            } else {
+                null
+            },
+        )
+    }
+}

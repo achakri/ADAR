@@ -1,5 +1,6 @@
 package io.adar.runtime.internal
 
+import io.adar.capabilities.AgentExposure
 import io.adar.capabilities.Capability
 import io.adar.capabilities.CapabilityContext
 import io.adar.capabilities.CapabilityDescriptor
@@ -45,6 +46,9 @@ internal class CommandRequest(
     val index: Int,
     /** Session epoch when the command was produced. */
     val epoch: Long,
+    val origin: CommandOrigin = CommandOrigin.REDUCER,
+    /** The intent this command belongs to, if any. */
+    val interaction: Long? = null,
 )
 
 /** How a running command reports back to whoever tracks it. */
@@ -78,6 +82,21 @@ internal class ExecutionManager(
     private val calls = HashMap<IdempotencyKey, IdempotentCall>()
 
     fun sideEffectOf(capabilityId: String): SideEffect? = registry.descriptor(capabilityId)?.sideEffect
+
+    fun descriptorOf(capabilityId: String): CapabilityDescriptor<*, *>? = registry.descriptor(capabilityId)
+
+    /** Whether a proposal may name this command: the capability is offered and the input decodes. */
+    fun isProposable(command: ADARCommand.Invoke): Boolean {
+        val descriptor = registry.descriptor(command.capabilityId) ?: return false
+        if (descriptor.agentExposure != AgentExposure.PROPOSABLE) return false
+        if (command.inputVersion != descriptor.key.version) return false
+        return try {
+            ADARProtocol.json.decodeFromJsonElement(descriptor.key.input, command.input)
+            true
+        } catch (e: IllegalArgumentException) { // includes SerializationException
+            false
+        }
+    }
 
     fun resolveConfirmation(confirmationId: String, approved: Boolean) {
         confirmations.value[confirmationId]?.complete(approved)
@@ -122,8 +141,12 @@ internal class ExecutionManager(
         }
 
         // 6. Idempotency.
+        // A model never chooses keys. Its proposals get one from the runtime, and financial ones are
+        // still confirmed by the user every time.
         val key = request.command.idempotencyKey
-            ?: if (descriptor.sideEffect == SideEffect.FINANCIAL_OR_IRREVERSIBLE) {
+            ?: if (request.origin == CommandOrigin.AGENT) {
+                "agent:${request.correlationId}:$id:${request.index}"
+            } else if (descriptor.sideEffect == SideEffect.FINANCIAL_OR_IRREVERSIBLE) {
                 return invalid(id, "an explicit idempotency key is required")
             } else {
                 "${request.correlationId}:$id:${request.index}"
@@ -136,13 +159,13 @@ internal class ExecutionManager(
     }
 
     private fun CommandRequest.copyKey(key: String) =
-        CommandRequest(command.copy(idempotencyKey = key), correlationId, index, epoch)
+        CommandRequest(command.copy(idempotencyKey = key), correlationId, index, epoch, origin, interaction)
 
     private fun subject(): String? = (environment.session() as? ADARSession.Authenticated)?.subjectRef
 
     private fun authorize(descriptor: CapabilityDescriptor<*, *>, request: CommandRequest): PolicyDecision {
         val session = environment.session()
-        return policy.authorize(descriptor, CommandOrigin.REDUCER, session, session.epoch, request.epoch)
+        return policy.authorize(descriptor, request.origin, session, session.epoch, request.epoch)
     }
 
     /** Null when the user approved and the session still allows it. */
@@ -256,11 +279,11 @@ internal class ExecutionManager(
         val id = descriptor.id
         val sideEffect = descriptor.sideEffect
         val context = CapabilityContext(
-            request.correlationId, request.command.idempotencyKey, CommandOrigin.REDUCER, request.epoch, number,
+            request.correlationId, request.command.idempotencyKey, request.origin, request.epoch, number,
         )
         // 8. Audit before.
         environment.record {
-            TelemetryEvent.AuthorizationDecided(it, request.correlationId, id, CommandOrigin.REDUCER.name, true, null)
+            TelemetryEvent.AuthorizationDecided(it, request.correlationId, id, request.origin.name, true, null)
         }
         val started = environment.clock.nowMillis()
         val result = try {
@@ -306,7 +329,7 @@ internal class ExecutionManager(
     private fun deny(request: CommandRequest, error: ADARError.UnauthorizedOperation): CapabilityResult.Failure {
         environment.record {
             TelemetryEvent.AuthorizationDecided(
-                it, request.correlationId, error.subject, CommandOrigin.REDUCER.name, false, error.reason,
+                it, request.correlationId, error.subject, request.origin.name, false, error.reason,
             )
         }
         return CapabilityResult.Failure(error)

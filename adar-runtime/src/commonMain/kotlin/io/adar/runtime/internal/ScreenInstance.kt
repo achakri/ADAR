@@ -2,6 +2,21 @@
 
 package io.adar.runtime.internal
 
+import io.adar.capabilities.CommandOrigin
+import io.adar.contracts.ADARContext
+import io.adar.contracts.ApplicationContext
+import io.adar.contracts.Destination
+import io.adar.contracts.EventClass
+import io.adar.contracts.ExecutionResult
+import io.adar.contracts.InteractionContext
+import io.adar.contracts.InteractionStep
+import io.adar.contracts.NavigationContext
+import io.adar.contracts.NavigationRequest
+import io.adar.contracts.SchemaRef
+import io.adar.contracts.ScreenContext
+import io.adar.contracts.StrategyKind
+import io.adar.navigation.NavigationOrigin
+import kotlinx.serialization.KSerializer
 import io.adar.contracts.ADARAppEffect
 import io.adar.contracts.ADARBuiltInEffect
 import io.adar.contracts.ADARCommand
@@ -41,18 +56,46 @@ import kotlin.time.TimeSource
 internal sealed interface LaneMessage {
     class Event(val envelope: ADAREventEnvelope, val decoded: Any?) : LaneMessage
     class Result(val token: Long, val result: CapabilityResult<Any?>) : LaneMessage
+    class Proposed(val interaction: Long, val outcome: StrategyOutcome) : LaneMessage
+
+    /** The app went to the background: stop thinking. */
+    data object StopInteractions : LaneMessage
     class Cancel(val correlationId: String) : LaneMessage
     class Effect(val effect: ADARAppEffect) : LaneMessage
 
     /** The outcome of side-effecting work owned by the OperationManager. */
-    class Outcome(val capabilityId: String, val correlationId: String, val result: CapabilityResult<Any?>) : LaneMessage
+    class Outcome(val request: CommandRequest, val result: CapabilityResult<Any?>) : LaneMessage
 }
 
 private class Pending(
     val correlationId: String,
     val capabilityId: String,
     val supersedeKey: String?,
+    val interaction: Long?,
     var job: Job? = null,
+)
+
+/** One intent being worked on. Owned by the lane. */
+private class Interaction<E>(
+    val id: Long,
+    val event: E,
+    val trigger: ADAREventEnvelope,
+    val intent: EventClass.Intent,
+) {
+    var kind: StrategyKind = StrategyKind.DETERMINISTIC
+    var step = 0
+    val history = mutableListOf<InteractionStep>()
+    val awaiting = mutableListOf<String>()
+    var job: Job? = null
+}
+
+/** What the lane needs from the runtime to handle intents. */
+internal class IntentServices(
+    val runner: InteractionRunner,
+    val maxSteps: Int,
+    val surroundings: () -> Pair<ApplicationContext, NavigationContext>,
+    /** Null when a proposal may navigate to the destination. */
+    val checkDestination: (Destination) -> ADARError?,
 )
 
 /**
@@ -70,7 +113,8 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     private val operations: OperationManager,
     /** Who this screen was created for; its commands never run for a different user. */
     private val owner: String?,
-    private val navigate: (ADARCommand.Navigate, correlationId: String, originInstanceId: String) -> Unit,
+    private val intents: IntentServices,
+    private val navigate: (ADARCommand.Navigate, correlationId: String, originInstanceId: String, NavigationOrigin) -> Unit,
     dedupWindow: Int,
 ) {
     val store = ScreenStateStore(instanceId, definition.screenId, initial, definition.validator)
@@ -80,6 +124,8 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     private val seen = LruSet(dedupWindow)
     private val pending = LinkedHashMap<Long, Pending>()
     private var nextToken = 0L
+    private var interaction: Interaction<E>? = null
+    private var nextInteraction = 0L
 
     private val active = MutableStateFlow(true)
     val isActive: Boolean get() = active.value
@@ -118,6 +164,10 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         inbox.trySend(LaneMessage.Cancel(correlationId))
     }
 
+    fun stopInteractions() {
+        inbox.trySend(LaneMessage.StopInteractions)
+    }
+
     fun postEffect(effect: ADARAppEffect) {
         inbox.trySend(LaneMessage.Effect(effect))
     }
@@ -140,11 +190,16 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             is LaneMessage.Result -> {
                 // A missing token means the work was superseded or cancelled: drop the result.
                 val work = pending.remove(message.token) ?: return
-                deliver(work.capabilityId, work.correlationId, message.result)
+                deliver(work.capabilityId, work.correlationId, work.interaction, message.result)
             }
+            is LaneMessage.Proposed -> proposed(message)
+            LaneMessage.StopInteractions -> abandonInteraction()
             is LaneMessage.Cancel -> cancelWork(message.correlationId)
             is LaneMessage.Effect -> effects.trySend(message.effect)
-            is LaneMessage.Outcome -> deliver(message.capabilityId, message.correlationId, message.result)
+            is LaneMessage.Outcome -> deliver(
+                message.request.command.capabilityId, message.request.correlationId,
+                message.request.interaction, message.result,
+            )
         }
     }
 
@@ -172,6 +227,158 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         } ?: return
         accepted(envelope)
         apply(event, envelope.correlationId, UpdateSource.EVENT)
+        // Only events from outside can be intents, so results and proposals can never loop.
+        val classifier = definition.classifier ?: return
+        val intent = guarded(envelope.correlationId) { classifier(event) } as? EventClass.Intent ?: return
+        interaction?.job?.cancel()
+        val next = Interaction(nextInteraction++, event, envelope, intent)
+        interaction = next
+        think(next)
+    }
+
+    // ---- intents ----
+
+    private fun think(current: Interaction<E>) {
+        val context = guarded(current.trigger.correlationId) { context(current) } ?: return
+        val trigger = current.trigger
+        current.job = scope.launch {
+            val outcome = if (current.step == 0) {
+                intents.runner.run(trigger, context, current.intent)
+            } else {
+                intents.runner.attempt(current.kind, trigger, context)
+            }
+            inbox.trySend(LaneMessage.Proposed(current.id, outcome))
+        }
+    }
+
+    private fun context(current: Interaction<E>): ADARContext {
+        val (application, navigation) = intents.surroundings()
+        val snapshot = store.snapshot.value
+        return ADARContext(
+            application,
+            navigation,
+            ScreenContext(
+                instanceId, definition.screenId, snapshot.revision,
+                ADARProtocol.json.encodeToJsonElement(definition.stateSerializer, snapshot.state),
+                definition.stateSerializer.descriptor,
+                definition.agentEvents.map { SchemaRef(it.key, it.value) },
+            ),
+            InteractionContext(
+                current.trigger.correlationId, current.trigger, definition.eventSerializer.descriptor,
+                current.step, current.history.toList(),
+            ),
+        )
+    }
+
+    private fun proposed(message: LaneMessage.Proposed) {
+        val current = interaction?.takeIf { it.id == message.interaction } ?: return
+        current.kind = message.outcome.kind
+        val correlationId = current.trigger.correlationId
+        // Rules are application code; anything else is untrusted and checked again here.
+        val trusted = current.kind == StrategyKind.DETERMINISTIC
+        val commands = when (val result = message.outcome.result) {
+            is ExecutionResult.Failed -> return fail(current, result.error)
+            is ExecutionResult.Proposal -> result.commands
+        }
+        if (!trusted && !acceptable(commands)) {
+            val error = ADARError.InvalidModelOutput(null, listOf("proposal refused by the runtime"))
+            environment.record { TelemetryEvent.ExecutionFailed(it, correlationId, error) }
+            return fail(current, error)
+        }
+        val origin = if (trusted) CommandOrigin.REDUCER else CommandOrigin.AGENT
+        commands.forEachIndexed { position, command ->
+            val index = current.step * 10 + position
+            when (command) {
+                is ADARCommand.Invoke -> {
+                    current.awaiting += command.capabilityId
+                    // A proposal does not get to pick idempotency or supersede keys.
+                    val clean = if (trusted) command else command.copy(idempotencyKey = null, supersedeKey = null)
+                    invoke(clean, correlationId, index, origin, current.id)
+                }
+                is ADARCommand.Navigate -> navigate(
+                    command, correlationId, instanceId,
+                    if (trusted) NavigationOrigin.REDUCER else NavigationOrigin.AGENT,
+                )
+                is ADARCommand.EmitScreenEvent -> {
+                    val event = decodeEmitted(command)
+                    if (event != null) apply(event, correlationId, UpdateSource.AGENT_PROPOSAL)
+                }
+            }
+        }
+        if (current.awaiting.isEmpty()) complete(current)
+    }
+
+    /** All or nothing. */
+    private fun acceptable(commands: List<ADARCommand>): Boolean = commands.size <= 3 && commands.all { command ->
+        when (command) {
+            is ADARCommand.Invoke -> executor.isProposable(command)
+            is ADARCommand.Navigate -> {
+                val request = command.request
+                request is NavigationRequest.Push && intents.checkDestination(request.destination) == null
+            }
+            is ADARCommand.EmitScreenEvent -> command.instanceId == instanceId &&
+                command.eventType in definition.agentEvents && decodeEmitted(command) != null
+        }
+    }
+
+    private fun decodeEmitted(command: ADARCommand.EmitScreenEvent): E? = try {
+        val payload = command.payload as? JsonObject
+        val withType = payload?.let { JsonObject(mapOf("type" to JsonPrimitive(command.eventType)) + it) }
+        withType?.takeIf { (it["type"] as? JsonPrimitive)?.content == command.eventType }
+            ?.let { ADARProtocol.json.decodeFromJsonElement(definition.eventSerializer, it) }
+    } catch (e: IllegalArgumentException) { // includes SerializationException
+        null
+    }
+
+    /** After the first step, work has already happened, so the interaction simply ends. */
+    private fun fail(current: Interaction<E>, error: ADARError) {
+        if (current.step > 0) return complete(current)
+        interaction = null
+        val event = guarded(current.trigger.correlationId) { definition.intentFallback?.invoke(current.event, error) }
+        if (event != null) apply(event, current.trigger.correlationId, UpdateSource.EVENT)
+    }
+
+    private fun complete(current: Interaction<E>) {
+        interaction = null
+        val event = guarded(current.trigger.correlationId) { definition.intentCompleted?.invoke(current.event) }
+        if (event != null) apply(event, current.trigger.correlationId, UpdateSource.EVENT)
+    }
+
+    private fun abandonInteraction() {
+        val current = interaction ?: return
+        current.job?.cancel()
+        interaction = null
+        val correlationId = current.trigger.correlationId
+        environment.record { TelemetryEvent.Cancelled(it, correlationId, CancellationScope.UI) }
+        val error = ADARError.OperationCancelled(correlationId, CancellationScope.UI)
+        val event = guarded(correlationId) { definition.intentFallback?.invoke(current.event, error) }
+        if (event != null) apply(event, correlationId, UpdateSource.EVENT)
+    }
+
+    private fun continueAfter(id: Long, capabilityId: String, result: CapabilityResult<Any?>) {
+        val current = interaction?.takeIf { it.id == id } ?: return
+        if (!current.awaiting.remove(capabilityId)) return
+        current.history += step(capabilityId, result)
+        if (current.awaiting.isNotEmpty()) return
+        if (current.kind != StrategyKind.DETERMINISTIC && current.step + 1 < intents.maxSteps) {
+            current.step++
+            think(current)
+        } else {
+            complete(current)
+        }
+    }
+
+    private fun step(capabilityId: String, result: CapabilityResult<Any?>): InteractionStep {
+        @Suppress("UNCHECKED_CAST")
+        val serializer = executor.descriptorOf(capabilityId)?.key?.output as KSerializer<Any?>?
+        return when (result) {
+            is CapabilityResult.Success -> InteractionStep(
+                capabilityId, true,
+                serializer?.let { ADARProtocol.json.encodeToJsonElement(it, result.value) },
+                serializer?.descriptor, null,
+            )
+            is CapabilityResult.Failure -> InteractionStep(capabilityId, false, null, null, result.error)
+        }
     }
 
     private inline fun <T> decode(envelope: ADAREventEnvelope, block: () -> T): T? = try {
@@ -226,8 +433,8 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
 
     private fun run(command: ADARCommand, correlationId: String, index: Int) {
         when (command) {
-            is ADARCommand.Invoke -> invoke(command, correlationId, index)
-            is ADARCommand.Navigate -> navigate(command, correlationId, instanceId)
+            is ADARCommand.Invoke -> invoke(command, correlationId, index, CommandOrigin.REDUCER, null)
+            is ADARCommand.Navigate -> navigate(command, correlationId, instanceId, NavigationOrigin.REDUCER)
             is ADARCommand.EmitScreenEvent -> {
                 val error = ADARError.UnsupportedEvent(command.eventType, command.instanceId)
                 environment.record { TelemetryEvent.ExecutionFailed(it, correlationId, error) }
@@ -235,14 +442,20 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         }
     }
 
-    private fun invoke(command: ADARCommand.Invoke, correlationId: String, index: Int) {
+    private fun invoke(
+        command: ADARCommand.Invoke,
+        correlationId: String,
+        index: Int,
+        origin: CommandOrigin,
+        interactionId: Long?,
+    ) {
         val session = environment.session()
+        val request = CommandRequest(command, correlationId, index, session.epoch, origin, interactionId)
         if (owner != null && owner != (session as? ADARSession.Authenticated)?.subjectRef) {
             val error = ADARError.UnauthorizedOperation(command.capabilityId, DenialReason.SESSION_INVALID)
-            inbox.trySend(LaneMessage.Outcome(command.capabilityId, correlationId, CapabilityResult.Failure(error)))
+            inbox.trySend(LaneMessage.Outcome(request, CapabilityResult.Failure(error)))
             return
         }
-        val request = CommandRequest(command, correlationId, index, session.epoch)
         val sideEffect = executor.sideEffectOf(command.capabilityId)
         if (sideEffect != null && sideEffect != SideEffect.READ_ONLY) {
             operations.submit(request, sideEffect, instanceId)
@@ -259,7 +472,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             }
         }
         val token = nextToken++
-        val work = Pending(correlationId, command.capabilityId, command.supersedeKey)
+        val work = Pending(correlationId, command.capabilityId, command.supersedeKey, interactionId)
         pending[token] = work
         // LAZY so the job is recorded before it can possibly finish.
         val job = scope.launch(start = CoroutineStart.LAZY) {
@@ -278,12 +491,13 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         override fun tryStartExecuting(): Boolean = true
     }
 
-    fun deliverOutcome(capabilityId: String, correlationId: String, result: CapabilityResult<Any?>) {
-        inbox.trySend(LaneMessage.Outcome(capabilityId, correlationId, result))
+    fun deliverOutcome(request: CommandRequest, result: CapabilityResult<Any?>) {
+        inbox.trySend(LaneMessage.Outcome(request, result))
     }
 
     private fun cancelWork(correlationId: String) {
         operations.cancel(correlationId)
+        if (interaction?.trigger?.correlationId == correlationId) abandonInteraction()
         val matching = pending.filterValues { it.correlationId == correlationId }.keys.toList()
         if (matching.isEmpty()) return
         environment.record { TelemetryEvent.Cancelled(it, correlationId, CancellationScope.UI) }
@@ -291,13 +505,23 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             val work = pending.remove(token) ?: return@forEach
             work.job?.cancel()
             deliver(
-                work.capabilityId, work.correlationId,
+                work.capabilityId, work.correlationId, work.interaction,
                 CapabilityResult.Failure(ADARError.OperationCancelled(correlationId, CancellationScope.UI)),
             )
         }
     }
 
-    private fun deliver(capabilityId: String, correlationId: String, result: CapabilityResult<Any?>) {
+    private fun deliver(
+        capabilityId: String,
+        correlationId: String,
+        interactionId: Long?,
+        result: CapabilityResult<Any?>,
+    ) {
+        mapResult(capabilityId, correlationId, result)
+        if (interactionId != null) continueAfter(interactionId, capabilityId, result)
+    }
+
+    private fun mapResult(capabilityId: String, correlationId: String, result: CapabilityResult<Any?>) {
         val mapper = definition.resultMappers[capabilityId]
         if (mapper == null) {
             if (result is CapabilityResult.Failure) effects.trySend(ADARBuiltInEffect.ErrorOccurred(result.error))

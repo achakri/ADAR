@@ -10,6 +10,11 @@ import io.adar.contracts.ADARSession
 import io.adar.contracts.AccessRequirement
 import io.adar.contracts.AuthRequirement
 import io.adar.contracts.DenialReason
+import io.adar.contracts.StrategyKind
+import io.adar.contracts.IntentComplexity
+import io.adar.contracts.EventClass
+import io.adar.contracts.Connectivity
+import io.adar.contracts.CloudPolicy
 import io.adar.navigation.NavigationGuard
 import io.adar.navigation.NavigationOrigin
 
@@ -28,7 +33,22 @@ public fun interface CapabilityAuthorizer {
     ): PolicyDecision.Deny?
 }
 
-/** Deterministic authorization for capabilities and destinations. */
+public enum class DeviceTier { LOW, STANDARD, HIGH }
+
+public data class RoutingInput(
+    val eventClass: EventClass.Intent,
+    val connectivity: Connectivity,
+    /** Strategies that are registered and currently available. */
+    val available: Set<StrategyKind>,
+    val cloudPolicy: CloudPolicy,
+    val cloudBudgetExhausted: Boolean,
+    val deviceTier: DeviceTier,
+)
+
+/** Strategies to try in order; always ends with the deterministic one. */
+public data class RoutingDecision(val chain: List<StrategyKind>)
+
+/** Deterministic authorization for capabilities and destinations, and strategy routing. */
 public class PolicyEngine(
     private val authorizers: List<CapabilityAuthorizer>,
     private val clock: ADARClock,
@@ -74,6 +94,35 @@ public class PolicyEngine(
         }
         if (!session.permissions.containsAll(access.permissions)) return deny(DenialReason.MISSING_PERMISSION)
         return null
+    }
+
+    /** No model takes part in choosing which model runs. */
+    public fun route(input: RoutingInput): RoutingDecision {
+        val local = StrategyKind.LOCAL_AGENT in input.available && input.deviceTier != DeviceTier.LOW
+        val cloud = StrategyKind.CLOUD_AGENT in input.available && input.cloudPolicy.enabled &&
+            input.connectivity == Connectivity.ONLINE &&
+            input.eventClass.privacy <= input.cloudPolicy.maxClassification && !input.cloudBudgetExhausted
+        val chain = buildList {
+            when (input.eventClass.complexity) {
+                IntentComplexity.SIMPLE -> {
+                    if (local) add(StrategyKind.LOCAL_AGENT)
+                    if (cloud && !local) add(StrategyKind.CLOUD_AGENT)
+                }
+                IntentComplexity.AMBIGUOUS ->
+                    if (local && cloud && StrategyKind.HYBRID_AGENT in input.available) {
+                        add(StrategyKind.HYBRID_AGENT)
+                    } else {
+                        if (local) add(StrategyKind.LOCAL_AGENT)
+                        if (cloud) add(StrategyKind.CLOUD_AGENT)
+                    }
+                IntentComplexity.COMPLEX -> {
+                    if (cloud) add(StrategyKind.CLOUD_AGENT)
+                    if (local) add(StrategyKind.LOCAL_AGENT)
+                }
+            }
+            add(StrategyKind.DETERMINISTIC)
+        }
+        return RoutingDecision(chain)
     }
 
     public fun asNavigationGuard(): NavigationGuard = NavigationGuard { spec, origin, session ->

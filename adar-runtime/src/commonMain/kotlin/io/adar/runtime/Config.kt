@@ -1,5 +1,9 @@
+@file:OptIn(ADARExtensionApi::class)
+
 package io.adar.runtime
 
+import io.adar.contracts.ADARExtensionApi
+import io.adar.contracts.ExecutionStrategy
 import io.adar.capabilities.Capability
 import io.adar.capabilities.CapabilityProvider
 import io.adar.contracts.ADARClock
@@ -33,6 +37,8 @@ public data class RuntimeLimits(
     val retainedOperations: Int = 20,
     val idempotencyCacheTtl: Duration = 5.minutes,
     val shutdownGrace: Duration = 2.seconds,
+    /** Proposals per intent: the first plus follow-ups after capability results. */
+    val maxAgentSteps: Int = 4,
 )
 
 public class ADARConfigBuilder internal constructor() {
@@ -44,6 +50,11 @@ public class ADARConfigBuilder internal constructor() {
 
     /** A string previously returned by `ADARPlatformBridge.saveState()`. */
     public var restoredState: String? = null
+
+    public var localeTag: String = "en"
+
+    @ADARExtensionApi
+    public var routing: RoutingConfig = RoutingConfig()
     public var sessionProvider: SessionProvider = SessionProvider.Anonymous
     public var dispatchers: ADARDispatchers = ADARDispatchers.Default
     public var clock: ADARClock = ADARClock.System
@@ -60,6 +71,19 @@ public class ADARConfigBuilder internal constructor() {
     internal val authorizers = mutableListOf<CapabilityAuthorizer>()
     internal val guards = mutableListOf<NavigationGuard>()
     internal var deepLinkResolver: DeepLinkResolver? = null
+
+    internal val intentRules = mutableListOf<IntentRule>()
+    internal val strategyFactories = mutableListOf<(StrategyEnvironment) -> List<ExecutionStrategy>>()
+
+    public fun intentRule(rule: IntentRule) {
+        intentRules += rule
+    }
+
+    /** Extension point for intelligence add-ons such as adar-agent's `intelligence { }`. */
+    @ADARExtensionApi
+    public fun strategies(factory: (StrategyEnvironment) -> List<ExecutionStrategy>) {
+        strategyFactories += factory
+    }
 
     public fun authorizer(authorizer: CapabilityAuthorizer) {
         authorizers += authorizer

@@ -40,7 +40,7 @@ internal data class TrackedOperation(val id: Long, val originInstanceId: String,
 /** Where an operation's screen can be reached, if it still exists. */
 internal interface OperationOrigin {
     fun isAlive(instanceId: String): Boolean
-    fun deliver(instanceId: String, capabilityId: String, correlationId: String, result: CapabilityResult<Any?>)
+    fun deliver(instanceId: String, request: CommandRequest, result: CapabilityResult<Any?>)
     fun effect(instanceId: String, effect: ADARAppEffect)
 }
 
@@ -144,10 +144,7 @@ internal class OperationManager(
     }
 
     private fun deliver(operation: Operation, result: CapabilityResult<Any?>) {
-        origin.deliver(
-            operation.originInstanceId, operation.request.command.capabilityId,
-            operation.request.correlationId, result,
-        )
+        origin.deliver(operation.originInstanceId, operation.request, result)
     }
 
     private fun status(operation: Operation, phase: OperationPhase) = TrackedOperation(

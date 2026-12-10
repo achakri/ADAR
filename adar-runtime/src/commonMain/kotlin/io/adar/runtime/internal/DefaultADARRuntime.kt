@@ -1,7 +1,15 @@
-@file:OptIn(InternalADARApi::class)
+@file:OptIn(InternalADARApi::class, ADARExtensionApi::class)
 
 package io.adar.runtime.internal
 
+import io.adar.contracts.ADARExtensionApi
+import io.adar.contracts.ApplicationContext
+import io.adar.contracts.ExecutionStrategy
+import io.adar.contracts.NavigationContext
+import io.adar.contracts.SchemaRef
+import io.adar.contracts.StrategyKind
+import io.adar.runtime.DeterministicStrategy
+import io.adar.runtime.StrategyEnvironment
 import io.adar.capabilities.CapabilityRegistry
 import io.adar.contracts.ADARApplicationState
 import io.adar.contracts.ADARBuiltInEffect
@@ -106,8 +114,19 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
 
     private val policy = PolicyEngine(config.authorizers, config.clock)
 
+    private val registry = CapabilityRegistry(config.capabilities)
+
+    private val strategies: Map<StrategyKind, ExecutionStrategy> = run {
+        val environment = StrategyEnvironment(registry, config.clock)
+        val built = config.strategyFactories.flatMap { it(environment) }
+        // The deterministic strategy is trusted, so nothing else may claim to be it.
+        check(built.none { it.kind == StrategyKind.DETERMINISTIC }) { "Strategies cannot replace the deterministic one" }
+        check(built.map { it.kind }.toSet().size == built.size) { "Only one strategy per kind" }
+        built.associateBy { it.kind }
+    }
+
     private val executor = ExecutionManager(
-        CapabilityRegistry(config.capabilities),
+        registry,
         policy,
         environment,
         config.limits.maxConcurrentOperations,
@@ -116,7 +135,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
     )
 
     private val coordinator = NavigationCoordinator(
-        destinations = definitions.values.map { DestinationSpec(it.destination, it.access) },
+        destinations = definitions.values.map { DestinationSpec(it.destination, it.access, it.agentExposed) },
         guards = listOf(policy.asNavigationGuard()) + config.guards,
         ids = config.ids,
     )
@@ -128,13 +147,8 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         origin = object : OperationOrigin {
             override fun isAlive(instanceId: String) = instanceId in instances.value
 
-            override fun deliver(
-                instanceId: String,
-                capabilityId: String,
-                correlationId: String,
-                result: CapabilityResult<Any?>,
-            ) {
-                instances.value[instanceId]?.deliverOutcome(capabilityId, correlationId, result)
+            override fun deliver(instanceId: String, request: CommandRequest, result: CapabilityResult<Any?>) {
+                instances.value[instanceId]?.deliverOutcome(request, result)
             }
 
             override fun effect(instanceId: String, effect: ADARAppEffect) {
@@ -143,6 +157,22 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         },
         retained = config.limits.retainedOperations,
         publish = { statuses -> publish { it.copy(operations = statuses) } },
+    )
+
+    private val runner = InteractionRunner(
+        strategies,
+        DeterministicStrategy(config.intentRules),
+        policy,
+        config.routing,
+        environment,
+        connectivity = { state.value.connectivity },
+    )
+
+    private val intents = IntentServices(
+        runner,
+        config.limits.maxAgentSteps,
+        surroundings = { surroundings() },
+        checkDestination = { coordinator.validate(it, NavigationOrigin.AGENT, sessionFlow.value) },
     )
 
     /** Last session the app lane acted on. */
@@ -314,6 +344,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         if (switched) {
             operations.clearFinished()
             executor.clearCompleted()
+            runner.resetBudget()
         }
         if (!switched && !forbidden) return
         val signedOut = next !is ADARSession.Authenticated
@@ -378,6 +409,26 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         }
     }
 
+    private fun surroundings(): Pair<ApplicationContext, NavigationContext> {
+        val current = state.value
+        val session = sessionFlow.value as? ADARSession.Authenticated
+        return ApplicationContext(
+            config.applicationId, current.lifecycle, current.connectivity,
+            authenticated = session != null, session?.permissions.orEmpty(), config.localeTag,
+        ) to NavigationContext(
+            current.navigation.top?.destination,
+            current.navigation.backStack.map { it.destination.id },
+            definitions.values.filter { it.agentExposed }
+                .map { SchemaRef(it.screenId, it.destination.params.descriptor) },
+        )
+    }
+
+    private fun changeLifecycle(lifecycle: AppLifecycle) {
+        publish { it.copy(lifecycle = lifecycle) }
+        // Models are not worth running for a screen nobody is looking at.
+        if (lifecycle == AppLifecycle.BACKGROUND) instances.value.values.forEach { it.stopInteractions() }
+    }
+
     // ---- app lane ----
 
     private suspend fun process(message: AppMessage) {
@@ -385,7 +436,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
             is AppMessage.Envelope -> handle(message.envelope)
             is AppMessage.Navigate ->
                 navigateNow(message.request, message.origin, message.correlationId, message.originInstanceId)
-            is AppMessage.Lifecycle -> publish { it.copy(lifecycle = message.state) }
+            is AppMessage.Lifecycle -> changeLifecycle(message.state)
             is AppMessage.Network -> publish { it.copy(connectivity = message.state) }
             is AppMessage.Cancel -> {
                 // Detached operations have no screen to cancel them.
@@ -404,7 +455,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
             when (envelope.eventType) {
                 ADAREventTypes.APP_LIFECYCLE -> {
                     val lifecycle = json.decodeFromJsonElement(AppLifecycle.serializer(), envelope.payload)
-                    publish { it.copy(lifecycle = lifecycle) }
+                    changeLifecycle(lifecycle)
                 }
                 ADAREventTypes.CONNECTIVITY -> {
                     val connectivity = json.decodeFromJsonElement(Connectivity.serializer(), envelope.payload)
@@ -484,8 +535,9 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
             executor = executor,
             operations = operations,
             owner = sessionFlow.value.subject(),
-            navigate = { command: ADARCommand.Navigate, correlationId, origin ->
-                inbox.trySend(AppMessage.Navigate(command.request, NavigationOrigin.REDUCER, correlationId, origin))
+            intents = intents,
+            navigate = { command: ADARCommand.Navigate, correlationId, from, origin ->
+                inbox.trySend(AppMessage.Navigate(command.request, origin, correlationId, from))
             },
             dedupWindow = config.limits.dedupWindow,
         )
