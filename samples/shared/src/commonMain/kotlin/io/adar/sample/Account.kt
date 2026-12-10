@@ -1,0 +1,47 @@
+package io.adar.sample
+
+import io.adar.contracts.ADARScreenEvent
+import io.adar.contracts.ADARScreenState
+import io.adar.contracts.DestinationKey
+import io.adar.state.StateProjector
+import io.adar.state.StateTransition
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class AccountParams(val accountId: String)
+
+val AccountDestination = DestinationKey("account", AccountParams.serializer())
+
+@Serializable
+data class AccountState(
+    val accountId: String,
+    val isLoading: Boolean = false,
+    val name: String? = null,
+    val balance: Money? = null,
+    val error: String? = null,
+) : ADARScreenState
+
+@Serializable
+sealed class AccountEvent : ADARScreenEvent {
+    @Serializable @SerialName("account.appeared") data object Appeared : AccountEvent()
+    @Serializable @SerialName("account.refresh") data object Refresh : AccountEvent()
+    @Serializable @SerialName("account.loaded") data class Loaded(val details: AccountDetails) : AccountEvent()
+    @Serializable @SerialName("account.loadFailed") data object LoadFailed : AccountEvent()
+}
+
+val AccountReducer = StateProjector<AccountState, AccountEvent> { state, event ->
+    fun load() = StateTransition(
+        state.copy(isLoading = true, error = null),
+        commands = listOf(AccountKeys.details.command(state.accountId, supersedeKey = "account.load")),
+    )
+    when (event) {
+        AccountEvent.Appeared ->
+            if (state.balance == null && !state.isLoading) load() else StateTransition(state)
+        AccountEvent.Refresh -> load()
+        is AccountEvent.Loaded -> StateTransition(
+            state.copy(isLoading = false, name = event.details.name, balance = event.details.balance),
+        )
+        AccountEvent.LoadFailed -> StateTransition(state.copy(isLoading = false, error = "Could not load the account"))
+    }
+}

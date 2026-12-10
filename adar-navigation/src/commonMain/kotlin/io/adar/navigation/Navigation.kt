@@ -1,0 +1,100 @@
+package io.adar.navigation
+
+import io.adar.contracts.ADARError
+import io.adar.contracts.ADARProtocol
+import io.adar.contracts.ADARSession
+import io.adar.contracts.AccessRequirement
+import io.adar.contracts.BackStackEntry
+import io.adar.contracts.DenialReason
+import io.adar.contracts.Destination
+import io.adar.contracts.DestinationKey
+import io.adar.contracts.IdGenerator
+import io.adar.contracts.NavigationRequest
+import io.adar.contracts.NavigationState
+
+public data class DestinationSpec(
+    val key: DestinationKey<*>,
+    val access: AccessRequirement = AccessRequirement.None,
+    val agentExposed: Boolean = false,
+)
+
+public enum class NavigationOrigin { USER, REDUCER, AGENT, DEEP_LINK, SYSTEM }
+
+public fun interface NavigationGuard {
+    /** Returns null to allow. */
+    public fun check(spec: DestinationSpec, origin: NavigationOrigin, session: ADARSession): ADARError.UnauthorizedOperation?
+}
+
+public fun interface DeepLinkResolver {
+    public fun resolve(uri: String): Destination?
+}
+
+public sealed interface NavigationOutcome {
+    public data class Accepted(
+        val state: NavigationState,
+        val added: List<BackStackEntry>,
+        val removed: List<BackStackEntry>,
+    ) : NavigationOutcome
+
+    public data class Rejected(val error: ADARError) : NavigationOutcome
+}
+
+/** Pure back-stack reducer: validates destinations and parameters, then applies the guards. */
+public class NavigationCoordinator(
+    destinations: List<DestinationSpec>,
+    private val guards: List<NavigationGuard>,
+    private val ids: IdGenerator,
+) {
+    private val specs: Map<String, DestinationSpec> = destinations.associateBy { it.key.id }
+
+    public fun reduce(
+        state: NavigationState,
+        request: NavigationRequest,
+        origin: NavigationOrigin,
+        session: ADARSession,
+    ): NavigationOutcome {
+        val stack = state.backStack
+        return when (request) {
+            is NavigationRequest.Push -> add(request.destination, stack, emptyList(), origin, session)
+            is NavigationRequest.Replace -> add(request.destination, stack.dropLast(1), stack.takeLast(1), origin, session)
+            is NavigationRequest.ResetTo -> add(request.destination, emptyList(), stack, origin, session)
+            NavigationRequest.Pop ->
+                if (stack.size <= 1) unsupported("pop") else remove(stack, stack.size - 1)
+            is NavigationRequest.PopTo -> {
+                val index = stack.indexOfFirst { it.instanceId == request.instanceId }
+                val keep = if (request.inclusive) index else index + 1
+                if (index < 0 || keep == 0) unsupported("popTo") else remove(stack, keep)
+            }
+        }
+    }
+
+    private fun add(
+        destination: Destination,
+        kept: List<BackStackEntry>,
+        removed: List<BackStackEntry>,
+        origin: NavigationOrigin,
+        session: ADARSession,
+    ): NavigationOutcome {
+        val spec = specs[destination.id] ?: return NavigationOutcome.Rejected(
+            ADARError.UnauthorizedOperation(destination.id, DenialReason.DESTINATION_NOT_REGISTERED),
+        )
+        try {
+            ADARProtocol.json.decodeFromJsonElement(spec.key.params, destination.params)
+        } catch (e: IllegalArgumentException) { // includes SerializationException
+            return NavigationOutcome.Rejected(
+                ADARError.SchemaValidationFailed(destination.id, "destination parameters do not decode"),
+            )
+        }
+        guards.forEach { guard ->
+            guard.check(spec, origin, session)?.let { return NavigationOutcome.Rejected(it) }
+        }
+        val entry = BackStackEntry(ids.next(), destination)
+        return NavigationOutcome.Accepted(NavigationState(kept + entry), listOf(entry), removed)
+    }
+
+    private fun remove(stack: List<BackStackEntry>, keep: Int): NavigationOutcome =
+        NavigationOutcome.Accepted(NavigationState(stack.take(keep)), emptyList(), stack.drop(keep))
+
+    private fun unsupported(request: String): NavigationOutcome =
+        NavigationOutcome.Rejected(ADARError.UnsupportedEvent("adar.navigation.$request", null))
+}

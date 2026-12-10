@@ -1,0 +1,8 @@
+build/
+.gradle/
+.kotlin/
+.build/
+local.properties
+*.xcodeproj
+xcuserdata/
+.DS_Store

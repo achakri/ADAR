@@ -1,0 +1,121 @@
+package io.adar.testing
+
+import io.adar.capabilities.Capability
+import io.adar.capabilities.CapabilityContext
+import io.adar.capabilities.CapabilityDescriptor
+import io.adar.contracts.ADARClock
+import io.adar.contracts.ADARScreenEvent
+import io.adar.contracts.ADARScreenState
+import io.adar.contracts.ADARSession
+import io.adar.contracts.BackStackEntry
+import io.adar.contracts.CapabilityResult
+import io.adar.contracts.IdGenerator
+import io.adar.contracts.SessionProvider
+import io.adar.observability.ADARTelemetry
+import io.adar.observability.DiagnosticLevel
+import io.adar.observability.TelemetryEvent
+import io.adar.runtime.ADAR
+import io.adar.runtime.ADARApplicationRuntime
+import io.adar.runtime.ADARConfigBuilder
+import io.adar.runtime.ADARDispatchers
+import io.adar.runtime.ADARScreen
+import io.adar.runtime.ScreenDefinition
+import io.adar.state.StateProjector
+import io.adar.state.StateTransition
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.descriptors.elementDescriptors
+
+/** A started runtime on virtual time with deterministic ids and clock, in strict mode. */
+@OptIn(ExperimentalCoroutinesApi::class)
+public fun runADARTest(configure: ADARConfigBuilder.() -> Unit, test: suspend ADARTestScope.() -> Unit) {
+    runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val session = MutableStateFlow<ADARSession>(ADARSession.Anonymous())
+        val telemetry = mutableListOf<TelemetryEvent>()
+        var nextId = 0
+        val runtime = ADAR.create {
+            applicationId = "io.adar.test"
+            dispatchers = ADARDispatchers(dispatcher, dispatcher)
+            clock = ADARClock { testScheduler.currentTime }
+            ids = IdGenerator { "id-${++nextId}" }
+            sessionProvider = SessionProvider { session }
+            diagnosticLevel = DiagnosticLevel.VERBOSE
+            strictMode = true
+            configure()
+            val extra = this.telemetry
+            this.telemetry = ADARTelemetry { telemetry += it; extra.record(it) }
+        }
+        runtime.start()
+        try {
+            ADARTestScope(runtime, telemetry, session, this).test()
+            testScheduler.advanceUntilIdle()
+        } finally {
+            runtime.shutdown()
+        }
+    }
+}
+
+public class ADARTestScope internal constructor(
+    public val runtime: ADARApplicationRuntime,
+    public val telemetry: List<TelemetryEvent>,
+    public val session: MutableStateFlow<ADARSession>,
+    public val testScope: TestScope,
+) {
+    @OptIn(ExperimentalCoroutinesApi::class)
+    public fun awaitIdle() {
+        testScope.testScheduler.advanceUntilIdle()
+    }
+
+    /** Runs what is due now without advancing virtual time. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    public fun runCurrent() {
+        testScope.testScheduler.runCurrent()
+    }
+
+    public fun top(): BackStackEntry = checkNotNull(runtime.applicationState.value.navigation.top) { "Empty back stack" }
+
+    public fun <P, S : ADARScreenState, E : ADARScreenEvent> screen(
+        definition: ScreenDefinition<P, S, E>,
+    ): ADARScreen<S, E> = definition.attach(runtime, top().instanceId)
+}
+
+public class FakeCapability<I, O>(
+    override val descriptor: CapabilityDescriptor<I, O>,
+    private val handler: suspend (I, CapabilityContext) -> CapabilityResult<O>,
+) : Capability<I, O> {
+    private val recorded = mutableListOf<Pair<I, CapabilityContext>>()
+    public val invocations: List<Pair<I, CapabilityContext>> get() = recorded
+
+    override suspend fun execute(input: I, context: CapabilityContext): CapabilityResult<O> {
+        recorded += input to context
+        return handler(input, context)
+    }
+}
+
+/** Reduces the sequence twice from [initial] and fails if the transitions differ. */
+public fun <S, E> StateProjector<S, E>.reduceAll(initial: S, vararg events: E): List<StateTransition<S>> {
+    fun run(): List<StateTransition<S>> {
+        var state = initial
+        return events.map { event -> reduce(state, event).also { state = it.state } }
+    }
+    val first = run()
+    check(first == run()) { "Reducer is not deterministic" }
+    return first
+}
+
+/** Fails unless every concrete subclass has a serial name starting with "[prefix].". */
+@OptIn(ExperimentalSerializationApi::class)
+public fun assertStableSerialNames(serializer: KSerializer<*>, prefix: String) {
+    val descriptor = serializer.descriptor
+    check(descriptor.elementsCount == 2) { "${descriptor.serialName} is not a sealed class" }
+    val unstable = descriptor.getElementDescriptor(1).elementDescriptors
+        .map { it.serialName }
+        .filterNot { it.startsWith("$prefix.") }
+    check(unstable.isEmpty()) { "Missing @SerialName(\"$prefix.…\"): $unstable" }
+}

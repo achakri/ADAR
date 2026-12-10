@@ -1,0 +1,299 @@
+@file:OptIn(InternalADARApi::class)
+
+package io.adar.runtime.internal
+
+import io.adar.contracts.ADARAppEffect
+import io.adar.contracts.ADARBuiltInEffect
+import io.adar.contracts.ADARCommand
+import io.adar.contracts.ADARError
+import io.adar.contracts.ADAREventEnvelope
+import io.adar.contracts.ADAREventTypes
+import io.adar.contracts.ADARProtocol
+import io.adar.contracts.ADARScreenEvent
+import io.adar.contracts.ADARScreenState
+import io.adar.contracts.ADARStateUpdate
+import io.adar.contracts.CancellationScope
+import io.adar.contracts.CapabilityResult
+import io.adar.contracts.EventSource
+import io.adar.contracts.InternalADARApi
+import io.adar.contracts.ScreenLifecycle
+import io.adar.contracts.UpdateSource
+import io.adar.observability.TelemetryEvent
+import io.adar.runtime.ADARScreen
+import io.adar.runtime.ScreenDefinition
+import io.adar.state.CommitResult
+import io.adar.state.ScreenStateStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlin.time.TimeSource
+
+internal sealed interface LaneMessage {
+    class Event(val envelope: ADAREventEnvelope, val decoded: Any?) : LaneMessage
+    class Result(val token: Long, val result: CapabilityResult<Any?>) : LaneMessage
+    class Cancel(val correlationId: String) : LaneMessage
+    class Effect(val effect: ADARAppEffect) : LaneMessage
+}
+
+private class Pending(
+    val correlationId: String,
+    val capabilityId: String,
+    val supersedeKey: String?,
+    var job: Job? = null,
+)
+
+/**
+ * One back-stack entry's screen: a FIFO lane that is the single writer of its state.
+ * Everything that touches [pending] or the store happens on that lane.
+ */
+internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
+    val instanceId: String,
+    val definition: ScreenDefinition<P, S, E>,
+    initial: S,
+    private val scope: CoroutineScope,
+    val mainScope: CoroutineScope,
+    private val environment: Environment,
+    private val executor: ExecutionManager,
+    private val navigate: (ADARCommand.Navigate, correlationId: String, originInstanceId: String) -> Unit,
+    dedupWindow: Int,
+) {
+    val store = ScreenStateStore(instanceId, definition.screenId, initial, definition.validator)
+    val state = MutableStateFlow(initial)
+    val effects = Channel<ADARAppEffect>(capacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val inbox = Channel<LaneMessage>(Channel.UNLIMITED)
+    private val seen = LruSet(dedupWindow)
+    private val pending = LinkedHashMap<Long, Pending>()
+    private var nextToken = 0L
+
+    private val active = MutableStateFlow(true)
+    val isActive: Boolean get() = active.value
+
+    val handle: ADARScreen<S, E> = ADARScreen(this)
+
+    init {
+        scope.launch {
+            for (message in inbox) process(message)
+        }
+    }
+
+    // ---- entry points (any thread) ----
+
+    fun send(event: E, correlationId: String?): String {
+        val correlation = correlationId ?: environment.ids.next()
+        val payload = ADARProtocol.json.encodeToJsonElement(definition.eventSerializer, event)
+        val type = ((payload as? JsonObject)?.get("type") as? JsonPrimitive)?.content
+        checkNotNull(type) { "Events of '${definition.screenId}' must be a @Serializable sealed class" }
+        post(envelope(correlation, EventSource.USER_INTERACTION, type, payload, definition.eventSchemaVersion), event)
+        return correlation
+    }
+
+    fun lifecycle(phase: ScreenLifecycle) {
+        val payload = ADARProtocol.json.encodeToJsonElement(ScreenLifecycle.serializer(), phase)
+        post(envelope(environment.ids.next(), EventSource.LIFECYCLE, ADAREventTypes.SCREEN_LIFECYCLE, payload, 1), null)
+    }
+
+    fun post(envelope: ADAREventEnvelope, decoded: Any?) {
+        if (inbox.trySend(LaneMessage.Event(envelope, decoded)).isFailure) {
+            reject(envelope, ADARError.UnsupportedEvent(envelope.eventType, instanceId))
+        }
+    }
+
+    fun cancel(correlationId: String) {
+        inbox.trySend(LaneMessage.Cancel(correlationId))
+    }
+
+    fun postEffect(effect: ADARAppEffect) {
+        inbox.trySend(LaneMessage.Effect(effect))
+    }
+
+    /** Cancels this screen's read-only work. Called by the app lane. */
+    fun dispose() {
+        active.value = false
+        inbox.close()
+        scope.cancel()
+        mainScope.cancel()
+        effects.close()
+    }
+
+    // ---- lane ----
+
+    private fun process(message: LaneMessage) {
+        if (!isActive) return
+        when (message) {
+            is LaneMessage.Event -> handle(message)
+            is LaneMessage.Result -> {
+                // A missing token means the work was superseded or cancelled: drop the result.
+                val work = pending.remove(message.token) ?: return
+                deliver(work.capabilityId, work.correlationId, message.result)
+            }
+            is LaneMessage.Cancel -> cancelWork(message.correlationId)
+            is LaneMessage.Effect -> effects.trySend(message.effect)
+        }
+    }
+
+    private fun handle(message: LaneMessage.Event) {
+        val envelope = message.envelope
+        if (!seen.add(envelope.eventId)) return
+        if (envelope.eventType == ADAREventTypes.SCREEN_LIFECYCLE) {
+            val phase = decode(envelope) {
+                ADARProtocol.json.decodeFromJsonElement(ScreenLifecycle.serializer(), envelope.payload)
+            } ?: return
+            accepted(envelope)
+            val event = guarded(envelope.correlationId) { definition.lifecycleMapper?.invoke(phase) } ?: return
+            apply(event, envelope.correlationId, UpdateSource.EVENT)
+            return
+        }
+        if (envelope.schemaVersion != definition.eventSchemaVersion) {
+            reject(envelope, ADARError.SchemaValidationFailed(definition.screenId, "event schema version mismatch"))
+            return
+        }
+        @Suppress("UNCHECKED_CAST")
+        val event: E = (message.decoded as E?) ?: decode(envelope) {
+            val type = ((envelope.payload as? JsonObject)?.get("type") as? JsonPrimitive)?.content
+            require(type == envelope.eventType) { "eventType does not match payload" }
+            ADARProtocol.json.decodeFromJsonElement(definition.eventSerializer, envelope.payload)
+        } ?: return
+        accepted(envelope)
+        apply(event, envelope.correlationId, UpdateSource.EVENT)
+    }
+
+    private inline fun <T> decode(envelope: ADAREventEnvelope, block: () -> T): T? = try {
+        block()
+    } catch (e: IllegalArgumentException) { // includes SerializationException
+        val error = ADARError.SchemaValidationFailed(definition.screenId, "event does not decode")
+        reject(envelope, error)
+        environment.programmingError("Undecodable event '${envelope.eventType}'", e)
+        null
+    }
+
+    /** Runs application code; a throw is recorded and must not kill the lane. */
+    private inline fun <T> guarded(correlationId: String, block: () -> T): T? = try {
+        block()
+    } catch (e: Exception) {
+        val error = ADARError.SchemaValidationFailed(definition.screenId, "screen code threw ${e::class.simpleName}")
+        environment.record { TelemetryEvent.ExecutionFailed(it, correlationId, error) }
+        environment.programmingError("Screen '${definition.screenId}' threw", e)
+        null
+    }
+
+    private fun apply(event: E, correlationId: String, source: UpdateSource) {
+        val started = TimeSource.Monotonic.markNow()
+        val current = store.snapshot.value
+        val transition = guarded(correlationId) { definition.reducer.reduce(current.state, event) } ?: return
+        if (transition.state != current.state) {
+            val update = ADARStateUpdate(
+                environment.ids.next(), correlationId, instanceId,
+                current.revision + 1, current.revision, transition.state, source,
+            )
+            val result = guarded(correlationId) { store.commit(update) } ?: return
+            when (result) {
+                is CommitResult.Rejected -> {
+                    environment.record { TelemetryEvent.ExecutionFailed(it, correlationId, result.error) }
+                    environment.programmingError("Reducer of '${definition.screenId}' produced a rejected state")
+                    return
+                }
+                is CommitResult.Committed -> {
+                    state.value = result.snapshot.state
+                    environment.record {
+                        TelemetryEvent.StateCommitted(
+                            it, correlationId, instanceId, definition.screenId, result.snapshot.revision,
+                            source, started.elapsedNow().inWholeNanoseconds,
+                        )
+                    }
+                }
+            }
+        }
+        transition.effects.forEach { effects.trySend(it) }
+        transition.commands.forEach { run(it, correlationId) }
+    }
+
+    private fun run(command: ADARCommand, correlationId: String) {
+        when (command) {
+            is ADARCommand.Invoke -> invoke(command, correlationId)
+            is ADARCommand.Navigate -> navigate(command, correlationId, instanceId)
+            is ADARCommand.EmitScreenEvent -> {
+                val error = ADARError.UnsupportedEvent(command.eventType, command.instanceId)
+                environment.record { TelemetryEvent.ExecutionFailed(it, correlationId, error) }
+            }
+        }
+    }
+
+    private fun invoke(command: ADARCommand.Invoke, correlationId: String) {
+        command.supersedeKey?.let { key ->
+            val stale = pending.filterValues { it.supersedeKey == key }.keys.toList()
+            stale.forEach { token ->
+                pending.remove(token)?.job?.cancel()
+                val revision = store.snapshot.value.revision
+                environment.record {
+                    TelemetryEvent.ExecutionFailed(it, correlationId, ADARError.StaleStateUpdate(instanceId, revision, revision))
+                }
+            }
+        }
+        val token = nextToken++
+        val work = Pending(correlationId, command.capabilityId, command.supersedeKey)
+        pending[token] = work
+        // LAZY so the job is recorded before it can possibly finish.
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            inbox.trySend(LaneMessage.Result(token, executor.execute(command, correlationId)))
+        }
+        work.job = job
+        job.start()
+    }
+
+    private fun cancelWork(correlationId: String) {
+        val matching = pending.filterValues { it.correlationId == correlationId }.keys.toList()
+        if (matching.isEmpty()) return
+        environment.record { TelemetryEvent.Cancelled(it, correlationId, CancellationScope.UI) }
+        matching.forEach { token ->
+            val work = pending.remove(token) ?: return@forEach
+            work.job?.cancel()
+            deliver(
+                work.capabilityId, work.correlationId,
+                CapabilityResult.Failure(ADARError.OperationCancelled(correlationId, CancellationScope.UI)),
+            )
+        }
+    }
+
+    private fun deliver(capabilityId: String, correlationId: String, result: CapabilityResult<Any?>) {
+        val mapper = definition.resultMappers[capabilityId]
+        if (mapper == null) {
+            if (result is CapabilityResult.Failure) effects.trySend(ADARBuiltInEffect.ErrorOccurred(result.error))
+            return
+        }
+        val event = guarded(correlationId) { mapper(result) } ?: return
+        apply(event, correlationId, UpdateSource.CAPABILITY_RESULT)
+    }
+
+    // ---- telemetry ----
+
+    private fun envelope(
+        correlationId: String,
+        source: EventSource,
+        type: String,
+        payload: kotlinx.serialization.json.JsonElement,
+        version: Int,
+    ) = ADAREventEnvelope(
+        environment.ids.next(), correlationId, environment.clock.nowMillis(), source, instanceId, type, payload, version,
+    )
+
+    private fun accepted(envelope: ADAREventEnvelope) {
+        environment.record {
+            TelemetryEvent.EventAccepted(
+                it, envelope.correlationId, envelope.eventId, envelope.eventType, envelope.source, envelope.route,
+            )
+        }
+    }
+
+    private fun reject(envelope: ADAREventEnvelope, error: ADARError) {
+        environment.record {
+            TelemetryEvent.EventRejected(it, envelope.correlationId, envelope.eventId, envelope.eventType, error)
+        }
+    }
+}
