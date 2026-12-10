@@ -49,6 +49,17 @@ targets:
       - target: ADARSample
       - package: ADARNativeInference
 schemes:
+  ADARScroll:
+    build:
+      targets:
+        ADARSample: all
+    test:
+      config: Release
+      targets: [ADARSampleUITests]
+      environmentVariables:
+        - variable: ADAR_SCROLL
+          value: "1"
+          isEnabled: true
   ADARDeviceEval:
     build:
       targets:

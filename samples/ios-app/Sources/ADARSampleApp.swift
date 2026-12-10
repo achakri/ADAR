@@ -49,7 +49,9 @@ extension AppEnvironment {
 struct ADARSampleApp: App {
     var body: some Scene {
         WindowGroup {
-            if UserDefaults.standard.bool(forKey: "renderBenchmark") {
+            if let mode = UserDefaults.standard.string(forKey: "scrollBenchmark") {
+                ScrollBenchmarkView(mode: mode)
+            } else if UserDefaults.standard.bool(forKey: "renderBenchmark") {
                 RenderBenchmarkView()
             } else if UserDefaults.standard.bool(forKey: "benchmark") {
                 BenchmarkView()
