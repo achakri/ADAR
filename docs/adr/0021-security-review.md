@@ -1,6 +1,6 @@
 # ADR-0021: Fixes from the security review
 
-Status: Proposed; implemented, awaiting owner approval.
+Status: Accepted by the owner on 2026-12-10; implemented.
 
 | Behaviour | Reason | Alternative considered |
 |---|---|---|
@@ -11,6 +11,6 @@ Status: Proposed; implemented, awaiting owner approval.
 | Refused capability input is recorded in telemetry | It left no audit trail | None |
 | Recorded commands carry no idempotency or supersede keys | Free text that replay does not use | Redact them |
 
-**Open for the owner:** whether results of model-chosen capability calls should also keep agent origin.
-It would close the gap in `docs/SECURITY.md`, and would stop legitimate result handling such as opening
-a screen that models may not open.
+**Decided by the owner:** results of model-chosen capability calls keep application authority. Closing
+this would stop legitimate result handling, such as opening a screen that models may not open. It stays
+listed as a known gap in `docs/SECURITY.md`.
