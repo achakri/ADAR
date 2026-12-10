@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
 
+/** Keeps a recording in memory. */
 public class InMemoryRecorder : EventRecorder {
     private val recorded = MutableStateFlow(emptyList<RecordedEntry>())
     public val entries: List<RecordedEntry> get() = recorded.value
@@ -34,6 +35,7 @@ public class InMemoryRecorder : EventRecorder {
     }
 }
 
+/** What a replay compared and where it differed. */
 public data class ReplayReport(val commitsCompared: Int, val mismatches: List<String>)
 
 /**

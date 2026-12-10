@@ -18,6 +18,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlin.time.Duration
 
+/** Proposes using an on-device model, one request at a time. */
 public class LocalAgentStrategy(
     private val agent: ApplicationAgent,
     private val provider: LocalInferenceProvider,
@@ -37,6 +38,7 @@ public class LocalAgentStrategy(
     }
 }
 
+/** Proposes using your backend's model, at most two requests at a time. */
 public class CloudAgentStrategy(
     private val agent: ApplicationAgent,
     private val provider: CloudInferenceProvider,
@@ -77,11 +79,13 @@ public class HybridAgentStrategy(
     }
 }
 
+/** Which models `intelligence { }` sets up. [DETERMINISTIC] sets up none. */
 public enum class ExecutionMode { DETERMINISTIC, LOCAL, CLOUD, HYBRID }
 
 /** v1 has no autonomous loops: the agent only reacts. */
 public enum class Behavior { REACTIVE }
 
+/** Settings of `intelligence { }`. */
 public class IntelligenceBuilder internal constructor() {
     public var executionMode: ExecutionMode = ExecutionMode.DETERMINISTIC
     public var behavior: Behavior = Behavior.REACTIVE

@@ -70,6 +70,7 @@ public class ScreenDefinition<P, S : ADARScreenState, E : ADARScreenEvent> inter
     }
 }
 
+/** Declares one screen: its state, reducer, results and, optionally, intents. */
 public class ScreenBuilder<P, S : ADARScreenState, E : ADARScreenEvent> internal constructor() {
     public var stateSchemaVersion: Int = 1
     public var eventSchemaVersion: Int = 1

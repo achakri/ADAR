@@ -11,11 +11,19 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
+/** When the user is asked before a capability runs. */
 public enum class ConfirmationRequirement { NEVER, WHEN_AGENT_INITIATED, ALWAYS }
+
+/** Whether a model may propose a capability. The default is [HIDDEN]. */
 public enum class AgentExposure { HIDDEN, PROPOSABLE }
+
+/** What is recorded about each invocation. */
 public enum class AuditPolicy { NONE, METADATA, METADATA_WITH_REDACTED_INPUT }
+
+/** Who asked: application code ([REDUCER]) or a model proposal ([AGENT]). */
 public enum class CommandOrigin { REDUCER, AGENT }
 
+/** Automatic retries, allowed for read-only capabilities only. */
 public data class RetryPolicy(
     val maxAttempts: Int = 1,
     val initialDelay: Duration = 200.milliseconds,
@@ -63,6 +71,7 @@ public class CapabilityDescriptor<I, O>(
     }
 }
 
+/** Facts about one invocation, including the idempotency key to pass to your server. */
 public data class CapabilityContext(
     val correlationId: String,
     val idempotencyKey: String?,
@@ -85,6 +94,7 @@ public interface Capability<I, O> {
     public suspend fun execute(input: I, context: CapabilityContext): CapabilityResult<O>
 }
 
+/** A group of related capabilities, registered together. */
 public interface CapabilityProvider {
     public val capabilities: List<Capability<*, *>>
 }
@@ -95,6 +105,7 @@ public interface CapabilityCatalog {
     public fun descriptor(id: String): CapabilityDescriptor<*, *>?
 }
 
+/** The capabilities an application registered. Ids are unique. */
 public class CapabilityRegistry(capabilities: Collection<Capability<*, *>>) : CapabilityCatalog {
     private val byId: Map<String, Capability<*, *>> = buildMap {
         capabilities.forEach {

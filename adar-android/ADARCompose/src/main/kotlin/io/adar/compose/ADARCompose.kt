@@ -49,6 +49,7 @@ private class Registration<P, S : ADARScreenState, E : ADARScreenEvent>(
     }
 }
 
+/** Maps each screen definition to the composable that renders it. */
 public class ADARDestinations internal constructor() {
     private val registrations = mutableMapOf<String, Registration<*, *, *>>()
 

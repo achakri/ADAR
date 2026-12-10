@@ -64,6 +64,7 @@ public fun runADARTest(configure: ADARConfigBuilder.() -> Unit, test: suspend AD
     }
 }
 
+/** What a runtime test can see and drive. */
 public class ADARTestScope internal constructor(
     public val runtime: ADARApplicationRuntime,
     public val telemetry: List<TelemetryEvent>,
@@ -88,6 +89,7 @@ public class ADARTestScope internal constructor(
     ): ADARScreen<S, E> = definition.attach(runtime, top().instanceId)
 }
 
+/** A scripted capability that remembers how it was called. */
 public class FakeCapability<I, O>(
     override val descriptor: CapabilityDescriptor<I, O>,
     private val handler: suspend (I, CapabilityContext) -> CapabilityResult<O>,

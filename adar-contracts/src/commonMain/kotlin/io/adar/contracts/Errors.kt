@@ -3,15 +3,18 @@ package io.adar.contracts
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+/** [UI] stops waiting for a result; [BUSINESS] stops the operation itself. */
 @Serializable
 public enum class CancellationScope { UI, BUSINESS }
 
+/** Why something was refused. */
 @Serializable
 public enum class DenialReason {
     UNKNOWN_CAPABILITY, NOT_AUTHENTICATED, REAUTH_REQUIRED, MISSING_PERMISSION, SESSION_INVALID,
     AGENT_NOT_ALLOWED, AUTHORIZER_DENIED, CONFIRMATION_DECLINED, DESTINATION_NOT_REGISTERED,
 }
 
+/** Every failure the runtime reports, as data. [retryable] says whether trying again can help. */
 @Serializable
 public sealed interface ADARError {
     public val retryable: Boolean
@@ -54,14 +57,18 @@ public sealed interface ADARError {
 public fun ADARError.withoutDetail(): ADARError =
     if (this is ADARError.SchemaValidationFailed) copy(detail = "") else this
 
+/** Carries an [ADARError] where an exception is required. */
 public class ADARException(public val error: ADARError) : Exception(error.toString())
 
+/** The ways an intent can be handled. */
 @Serializable
 public enum class StrategyKind { DETERMINISTIC, LOCAL_AGENT, CLOUD_AGENT, HYBRID_AGENT }
 
+/** How an interaction ended. */
 @Serializable
 public enum class InteractionOutcome { COMPLETED, FAILED, CANCELLED, REJECTED }
 
+/** Summary of one interaction. */
 @Serializable
 public data class ADARExecutionResult(
     val correlationId: String,

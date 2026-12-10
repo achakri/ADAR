@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlin.experimental.ExperimentalObjCName
 import kotlin.native.ObjCName
 
+/** An active observation; close it to stop. */
 public fun interface ADARSubscription {
     public fun close()
 }

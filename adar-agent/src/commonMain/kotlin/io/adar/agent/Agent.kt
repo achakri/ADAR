@@ -37,6 +37,7 @@ import kotlin.time.Duration
 @Serializable
 public data class AgentProposal(val confidence: Double, val actions: List<ProposedAction>)
 
+/** One thing a model may ask for. It is a request: nothing happens unless the runtime accepts it. */
 @Serializable
 public sealed interface ProposedAction {
     @Serializable @SerialName("invoke")
@@ -49,6 +50,7 @@ public sealed interface ProposedAction {
     public data class EmitEvent(val eventType: String, val payload: JsonObject) : ProposedAction
 }
 
+/** Whether a whole proposal passed validation. */
 public sealed interface ValidationOutcome {
     public data class Valid(val commands: List<ADARCommand>, val confidence: Double) : ValidationOutcome
     public data class Invalid(val error: ADARError.InvalidModelOutput) : ValidationOutcome
@@ -111,8 +113,10 @@ public class ProposalValidator(private val catalog: CapabilityCatalog, private v
     }
 }
 
+/** Fixed, trusted instructions for one kind of model task. Never built from user input. */
 public data class PromptTemplate(val id: String, val version: Int, val task: InferenceTask, val instructions: String)
 
+/** The instructions the agent sends. Replace [Default] to word them for your model. */
 public class PromptTemplates(public val plan: PromptTemplate) {
     public companion object {
         public val Default: PromptTemplates = PromptTemplates(

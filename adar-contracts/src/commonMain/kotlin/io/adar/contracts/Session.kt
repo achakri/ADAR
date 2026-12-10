@@ -27,6 +27,7 @@ public sealed interface ADARSession {
     ) : ADARSession
 }
 
+/** Your authentication layer, as the runtime sees it. */
 public fun interface SessionProvider {
     public fun session(): StateFlow<ADARSession>
 
@@ -36,6 +37,7 @@ public fun interface SessionProvider {
     }
 }
 
+/** Whether a signed-in user is needed. */
 @Serializable
 public enum class AuthRequirement { NONE, AUTHENTICATED, RECENTLY_AUTHENTICATED }
 
@@ -51,5 +53,6 @@ public data class AccessRequirement(
     }
 }
 
+/** What running a capability can change. It decides cancellation, retries and confirmation. */
 @Serializable
 public enum class SideEffect { READ_ONLY, REVERSIBLE, SENSITIVE, FINANCIAL_OR_IRREVERSIBLE }

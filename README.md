@@ -1,18 +1,36 @@
 # ADAR — Agent-Driven Application Runtime
 
-A Kotlin Multiplatform runtime that takes over what ViewModels do: events, state, workflows and navigation. SwiftUI and Compose stay native and state-driven. AI is optional and arrives in later phases.
+A Kotlin Multiplatform runtime that takes over what ViewModels do: events, state, workflows and navigation. SwiftUI and Compose stay native and state-driven. AI is optional.
 
-**Status: Phase 4 in progress.** Intents are routed to an optional agent whose proposals are validated and authorized, with cloud routing by connectivity, privacy and budget. Apple's on-device model is integrated on iOS as an opt-in; Android has none yet.
+**Status: pre-1.0.** The runtime, capabilities, optional agent, recording and versioning work. Apple's on-device model is an opt-in on iOS; Android has no model engine. Device performance is not yet measured.
 
 | Document | Contents |
 |---|---|
 | [docs/ONBOARDING.md](docs/ONBOARDING.md) | Build a screen on both platforms |
+| [docs/MIGRATING_FROM_VIEWMODEL.md](docs/MIGRATING_FROM_VIEWMODEL.md) | Moving off ViewModels, and what is not supported |
 | [docs/VERSIONING.md](docs/VERSIONING.md) | Data migration and API checks |
 | [docs/SECURITY.md](docs/SECURITY.md) | Threat model and known gaps |
 | [docs/SPEC.md](docs/SPEC.md) | Requirements |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Design, including later phases |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phases, tasks, risks |
 | [docs/adr/](docs/adr/README.md) | Decisions and deviations |
+
+## Modules
+
+| Module | For |
+|---|---|
+| [adar-contracts](adar-contracts/README.md) | Shared types, errors, classification |
+| [adar-state](adar-state/README.md) | Reducers and state commits |
+| [adar-navigation](adar-navigation/README.md) | The back stack |
+| [adar-capabilities](adar-capabilities/README.md) | Application operations |
+| [adar-security](adar-security/README.md) | Authorization and routing |
+| [adar-runtime](adar-runtime/README.md) | The runtime itself |
+| [adar-observability](adar-observability/README.md) | Telemetry and recording |
+| [adar-testing](adar-testing/README.md) | Test harness and replay |
+| [adar-context](adar-context/README.md), [adar-inference](adar-inference/README.md), [adar-agent](adar-agent/README.md) | The optional agent |
+| `adar-android/ADARCompose`, `adar-ios/ADARSwiftUI`, [ADARNativeInference](adar-ios/ADARNativeInference/README.md) | Platform adapters |
+
+The reference for each type is its doc comment; `<module>/api/` lists the public surface.
 
 ## Build and test
 
@@ -40,6 +58,7 @@ Android needs `local.properties` with `sdk.dir`.
 - Both apps report connectivity, but no UI test observes it and no airplane-mode test exists.
 - Prompt-injection protection holds structurally (a mock that obeys the attack, and three attempts on Apple's model), but has not been tested broadly.
 - The sample UI tests run with the mock enabled; the no-model keyword fallback is covered by shared tests only.
+- No streaming data, debounce or paging; see the [migration guide](docs/MIGRATING_FROM_VIEWMODEL.md).
 - Authorization in the app is not a substitute for the server's: the backend must enforce permissions and idempotency keys.
 - Session expiry is checked when something is attempted, not by a timer.
 - `AuditPolicy.METADATA_WITH_REDACTED_INPUT` records metadata only.

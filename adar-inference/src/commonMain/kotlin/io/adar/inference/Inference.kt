@@ -5,12 +5,16 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlin.time.Duration
 
+/** Where a provider's model runs. */
 public enum class ProviderKind { LOCAL, CLOUD, MOCK }
 
+/** Identity of an inference provider, used in diagnostics. */
 public data class ProviderInfo(val id: String, val kind: ProviderKind, val modelVersion: String?)
 
+/** What a model is asked to do. */
 public enum class InferenceTask { CLASSIFY_INTENT, EXTRACT, PLAN }
 
+/** One model call: trusted instructions, sanitized input and the required output shape. */
 public data class InferenceRequest(
     val requestId: String,
     val task: InferenceTask,
@@ -25,11 +29,13 @@ public data class InferenceRequest(
     val timeout: Duration,
 )
 
+/** A model's raw answer, still untrusted, or a failure. */
 public sealed interface InferenceResult {
     public data class Success(val output: JsonElement, val info: ProviderInfo, val latencyMillis: Long) : InferenceResult
     public data class Failure(val error: ADARError, val info: ProviderInfo) : InferenceResult
 }
 
+/** Access to a model. Implementations return failures rather than throwing. */
 public interface InferenceProvider {
     public val info: ProviderInfo
 
@@ -38,6 +44,7 @@ public interface InferenceProvider {
     public suspend fun generate(request: InferenceRequest): InferenceResult
 }
 
+/** A model on the device. */
 public interface LocalInferenceProvider : InferenceProvider
 
 /** Must call the application's own backend; vendor keys never ship in the app. */

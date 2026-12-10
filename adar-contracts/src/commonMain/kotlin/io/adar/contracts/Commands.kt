@@ -22,6 +22,7 @@ public class CapabilityKey<I, O>(
         )
 }
 
+/** What a capability returns: a value, or an [ADARError]. */
 @Serializable
 public sealed interface CapabilityResult<out O> {
     @Serializable @SerialName("success")

@@ -16,6 +16,7 @@ public fun interface StateProjector<S, E> {
     public fun reduce(current: S, event: E): StateTransition<S>
 }
 
+/** A reducer's answer: the next state, one-off effects and commands to run. */
 public data class StateTransition<S>(
     val state: S,
     val effects: List<ADARAppEffect> = emptyList(),
@@ -27,6 +28,7 @@ public fun interface StateValidator<S> {
     public fun validate(state: S): List<String>
 }
 
+/** Whether a state update was applied. */
 public sealed interface CommitResult<out S : ADARScreenState> {
     public data class Committed<S : ADARScreenState>(val snapshot: ADARScreenSnapshot<S>) : CommitResult<S>
     public data class Rejected(val error: ADARError) : CommitResult<Nothing>

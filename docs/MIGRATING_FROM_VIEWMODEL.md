@@ -1,0 +1,103 @@
+# Moving from ViewModels to ADAR
+
+Read [ONBOARDING.md](ONBOARDING.md) first. ADAR is pre-1.0: try it on one self-contained flow before
+committing an application to it.
+
+## Check these before starting
+
+| If your screens… | Then |
+|---|---|
+| Observe a stream (database, socket, location) | **Not supported.** A capability returns one result. You would have to collect the stream yourself and send events, managing its lifetime |
+| Debounce input, as in search-as-you-type | No debounce. `supersedeKey` cancels the earlier call but still starts each one |
+| Page through long lists | No paging support |
+| Share a navigation graph with screens you cannot migrate | See *Migrating step by step* |
+
+## Where each thing goes
+
+| With a ViewModel | With ADAR |
+|---|---|
+| `UiState` in a `StateFlow` | `ADARScreenState`, read from `screen.state` |
+| Public functions (`onRetryClick()`) | Events sent with `screen.send` |
+| Logic inside those functions | A reducer: pure, no I/O |
+| Repository calls in `viewModelScope` | A `Capability`, asked for by a command from the reducer |
+| `try`/`catch` around the call | `onResult` maps success or failure to an event |
+| `job?.cancel()` before relaunching | `supersedeKey` |
+| `init { load() }` | `onLifecycle`: handle `APPEAR` |
+| Channel of one-off events | `effects` of a `StateTransition` |
+| `SavedStateHandle` | `persistState = true`, `saveState()` and `restoredState` |
+| Constructor injection | Dependencies go into capabilities, given to `ADAR.create` |
+| `NavController.navigate` | `ADARCommand.Navigate`; the runtime owns the back stack |
+| `viewModelScope` surviving rotation | The runtime outlives activities; a screen lives as long as its back-stack entry |
+
+## Example
+
+Before:
+
+```kotlin
+class HomeViewModel(private val accounts: AccountRepository) : ViewModel() {
+    private val _state = MutableStateFlow(HomeState())
+    val state = _state.asStateFlow()
+    private var job: Job? = null
+
+    init { load() }
+
+    fun retry() = load()
+
+    private fun load() {
+        job?.cancel()
+        job = viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+            runCatching { accounts.list() }
+                .onSuccess { list -> _state.update { it.copy(isLoading = false, accounts = list) } }
+                .onFailure { _state.update { it.copy(isLoading = false, error = "Could not load accounts") } }
+        }
+    }
+}
+```
+
+After, the decisions are a pure function:
+
+```kotlin
+val HomeReducer = StateProjector<HomeState, HomeEvent> { state, event ->
+    fun load() = StateTransition(
+        state.copy(isLoading = true, error = null),
+        commands = listOf(AccountKeys.list.command(Unit, supersedeKey = "home.load")),
+    )
+    when (event) {
+        // APPEAR arrives every time the screen is shown, unlike init.
+        HomeEvent.Appeared -> if (state.accounts.isEmpty() && !state.isLoading) load() else StateTransition(state)
+        HomeEvent.Retry -> load()
+        is HomeEvent.Loaded -> StateTransition(state.copy(isLoading = false, accounts = event.accounts))
+        HomeEvent.LoadFailed -> StateTransition(state.copy(isLoading = false, error = "Could not load accounts"))
+    }
+}
+```
+
+The I/O is a capability, and the screen definition joins them. The complete version is in
+`samples/shared` (`Home.kt`, `Accounts.kt`, `SampleRuntime.kt`).
+
+## Behaviour that differs
+
+- **`APPEAR` repeats.** Guard loads, or you reload on every return.
+- **Capabilities require a signed-in user** unless the descriptor says `AccessRequirement.None`.
+- **Writes outlive their screen.** Anything that is not `READ_ONLY` keeps running after the screen
+  closes and appears in `applicationState.operations`. Check there, not the screen, for its outcome.
+- **A lost response is not a failure.** Side effects report an unknown outcome; retry with the same
+  idempotency key.
+- **Events are data.** They need `@SerialName`, and renaming one is a schema change
+  ([VERSIONING.md](VERSIONING.md)).
+
+## Migrating step by step
+
+`ADARNavHost` renders only registered ADAR screens, and an ADAR screen cannot be placed inside another
+navigation library. So migrate a whole flow, for example in its own activity, rather than one screen in
+the middle of an existing graph.
+
+A screen you have not migrated can be registered with an empty state and a composable that keeps its
+ViewModel, but **`ADARNavHost` does not give each entry its own `ViewModelStore`**: `viewModel()` there
+is scoped to the activity and is not cleared when the screen closes. This has not been tried.
+
+## Testing
+
+Reducers are tested as plain functions with `reduceAll`. Whole flows run headless with `runADARTest`,
+using virtual time and `FakeCapability`; no emulator or `Dispatchers.setMain` is needed.

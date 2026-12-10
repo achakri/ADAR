@@ -13,17 +13,21 @@ public class DestinationKey<P>(public val id: String, public val params: KSerial
 
 public operator fun DestinationKey<Unit>.invoke(): Destination = invoke(Unit)
 
+/** A screen to show, with its encoded parameters. Build one from a [DestinationKey]. */
 @Serializable
 public data class Destination(val id: String, val params: JsonElement)
 
+/** One screen instance on the back stack. */
 @Serializable
 public data class BackStackEntry(val instanceId: String, val destination: Destination)
 
+/** The back stack, owned by the runtime. */
 @Serializable
 public data class NavigationState(val backStack: List<BackStackEntry>) {
     val top: BackStackEntry? get() = backStack.lastOrNull()
 }
 
+/** A change to the back stack. */
 @Serializable
 public sealed interface NavigationRequest {
     @Serializable @SerialName("push")

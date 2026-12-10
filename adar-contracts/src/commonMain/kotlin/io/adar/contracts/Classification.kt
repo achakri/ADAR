@@ -15,9 +15,11 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
+/** How sensitive a value is, from least to most. [SECRET] never leaves the application's own code. */
 @Serializable
 public enum class DataClassification { PUBLIC, INTERNAL, PERSONAL, SENSITIVE, SECRET }
 
+/** Marks how sensitive a property or type is. Unmarked data counts as personal. */
 @OptIn(ExperimentalSerializationApi::class)
 @SerialInfo
 @Target(AnnotationTarget.PROPERTY, AnnotationTarget.CLASS)

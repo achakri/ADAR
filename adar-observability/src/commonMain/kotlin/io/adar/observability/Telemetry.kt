@@ -9,6 +9,7 @@ import io.adar.contracts.SideEffect
 import io.adar.contracts.StrategyKind
 import io.adar.contracts.UpdateSource
 
+/** How much telemetry the application receives. */
 public enum class DiagnosticLevel { OFF, ERRORS, STANDARD, VERBOSE }
 
 /** Called from several threads at once, so implementations must be thread-safe. */

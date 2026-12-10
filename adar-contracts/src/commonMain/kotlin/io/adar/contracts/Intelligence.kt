@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.json.JsonElement
 
+/** The screen's judgement of an intent, used by routing. */
 public enum class IntentComplexity { SIMPLE, AMBIGUOUS, COMPLEX }
 
 /** Decided by the screen, deterministically: does this event need interpretation? */
@@ -31,6 +32,7 @@ public data class ADARContext(
     val interaction: InteractionContext,
 )
 
+/** Application facts a strategy may use. */
 public data class ApplicationContext(
     val applicationId: String,
     val lifecycle: AppLifecycle,
@@ -40,12 +42,14 @@ public data class ApplicationContext(
     val localeTag: String,
 )
 
+/** Where the user is, and which screens a proposal may open. */
 public data class NavigationContext(
     val current: Destination?,
     val backStackIds: List<String>,
     val agentDestinations: List<SchemaRef>,
 )
 
+/** The screen that received the intent. */
 public data class ScreenContext(
     val instanceId: String,
     val screenId: String,
@@ -56,6 +60,7 @@ public data class ScreenContext(
     val agentEvents: List<SchemaRef>,
 )
 
+/** The intent being handled and what has happened so far. */
 public data class InteractionContext(
     val correlationId: String,
     val trigger: ADAREventEnvelope,
@@ -65,6 +70,7 @@ public data class InteractionContext(
     val priorSteps: List<InteractionStep>,
 )
 
+/** The outcome of one capability within an interaction. */
 public data class InteractionStep(
     val capabilityId: String,
     val succeeded: Boolean,
@@ -86,6 +92,7 @@ public interface ExecutionStrategy {
     public suspend fun execute(event: ADAREventEnvelope, context: ADARContext): ExecutionResult
 }
 
+/** A strategy's answer: commands it proposes, or a failure. */
 public sealed interface ExecutionResult {
     public data class Proposal(val commands: List<ADARCommand>, val decision: DecisionRecord?) : ExecutionResult
     public data class Failed(val error: ADARError, val decision: DecisionRecord?) : ExecutionResult

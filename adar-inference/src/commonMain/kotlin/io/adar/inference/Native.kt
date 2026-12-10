@@ -19,16 +19,19 @@ public interface NativeInferenceEngine {
     public fun generate(requestJson: String, callback: NativeInferenceCallback): NativeCancellable
 }
 
+/** How a native engine reports its answer. Call one method, once. */
 public interface NativeInferenceCallback {
     public fun onSuccess(outputJson: String)
 
     public fun onError(code: String, message: String)
 }
 
+/** Stops a native generation. */
 public fun interface NativeCancellable {
     public fun cancel()
 }
 
+/** Adapts a [NativeInferenceEngine] to a coroutine-based provider. */
 public class NativeLocalInferenceProvider(private val engine: NativeInferenceEngine) : LocalInferenceProvider {
     override val info: ProviderInfo get() = engine.info
 

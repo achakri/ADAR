@@ -18,6 +18,7 @@ import io.adar.contracts.CloudPolicy
 import io.adar.navigation.NavigationGuard
 import io.adar.navigation.NavigationOrigin
 
+/** Allow, ask the user first, or deny. */
 public sealed interface PolicyDecision {
     public data object Allow : PolicyDecision
     public data class RequireConfirmation(val reason: String) : PolicyDecision
@@ -33,8 +34,10 @@ public fun interface CapabilityAuthorizer {
     ): PolicyDecision.Deny?
 }
 
+/** The host's judgement of the device; low-tier devices skip on-device models. */
 public enum class DeviceTier { LOW, STANDARD, HIGH }
 
+/** Everything routing considers. */
 public data class RoutingInput(
     val eventClass: EventClass.Intent,
     val connectivity: Connectivity,

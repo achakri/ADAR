@@ -4,6 +4,7 @@ import kotlin.time.Clock
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+/** Source of unique ids; replace it for deterministic tests. */
 public fun interface IdGenerator {
     public fun next(): String
 
@@ -13,6 +14,7 @@ public fun interface IdGenerator {
     }
 }
 
+/** Source of time; replace it for deterministic tests. */
 public fun interface ADARClock {
     public fun nowMillis(): Long
 

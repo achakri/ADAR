@@ -16,14 +16,17 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
+/** Where context is going; it decides what may be included. */
 public enum class InferenceTarget { LOCAL, CLOUD }
 
+/** Size limits of what a model is given. */
 public data class ContextBudget(
     val maxChars: Int = 6_000,
     val maxPriorSteps: Int = 3,
     val maxStringLength: Int = 500,
 )
 
+/** The sanitized context for one model request. */
 public data class AgentContext(
     val payload: JsonObject,
     /** SHA-256 of [payload]. */

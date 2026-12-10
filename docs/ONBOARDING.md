@@ -113,6 +113,7 @@ For Compose UI tests use `androidx.compose.ui.test.junit4.v2`. The older rule re
 the thread that published a state, and ADAR publishes from background threads, which crashes
 intermittently.
 
+Headless flows need no emulator:
 
 ```kotlin
 @Test fun loads() = runADARTest({ sampleApp(SampleServices(FakeAuth(signedIn = true))) }) {

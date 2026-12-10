@@ -24,12 +24,14 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
+/** Where the runtime delivers callbacks and does its work. */
 public data class ADARDispatchers(val main: CoroutineDispatcher, val default: CoroutineDispatcher) {
     public companion object {
         public val Default: ADARDispatchers get() = ADARDispatchers(Dispatchers.Main, Dispatchers.Default)
     }
 }
 
+/** Bounds on concurrency, waiting and remembered work. */
 public data class RuntimeLimits(
     val maxConcurrentOperations: Int = 8,
     /** Number of recent event ids each lane remembers for duplicate detection. */
@@ -43,6 +45,7 @@ public data class RuntimeLimits(
     val maxAgentSteps: Int = 4,
 )
 
+/** The configuration block of `ADAR.create { }`. */
 public class ADARConfigBuilder internal constructor() {
     public lateinit var applicationId: String
     public lateinit var startDestination: Destination

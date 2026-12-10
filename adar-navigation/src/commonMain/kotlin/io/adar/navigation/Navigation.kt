@@ -12,23 +12,28 @@ import io.adar.contracts.IdGenerator
 import io.adar.contracts.NavigationRequest
 import io.adar.contracts.NavigationState
 
+/** A registered screen: its parameters and who may open it. */
 public data class DestinationSpec(
     val key: DestinationKey<*>,
     val access: AccessRequirement = AccessRequirement.None,
     val agentExposed: Boolean = false,
 )
 
+/** Who asked to navigate. [AGENT] may only open screens marked for it. */
 public enum class NavigationOrigin { USER, REDUCER, AGENT, DEEP_LINK, SYSTEM }
 
+/** An application rule that can refuse a navigation. */
 public fun interface NavigationGuard {
     /** Returns null to allow. */
     public fun check(spec: DestinationSpec, origin: NavigationOrigin, session: ADARSession): ADARError.UnauthorizedOperation?
 }
 
+/** Turns a link into a destination. Treat the link as untrusted input. */
 public fun interface DeepLinkResolver {
     public fun resolve(uri: String): Destination?
 }
 
+/** The new back stack, or why the request was refused. */
 public sealed interface NavigationOutcome {
     public data class Accepted(
         val state: NavigationState,

@@ -36,6 +36,7 @@ public interface ADARApplicationRuntime {
     public suspend fun shutdown()
 }
 
+/** Creates the runtime. */
 public object ADAR {
     public fun create(configure: ADARConfigBuilder.() -> Unit): ADARApplicationRuntime {
         val config = ADARConfigBuilder().apply(configure)

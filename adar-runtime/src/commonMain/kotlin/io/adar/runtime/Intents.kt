@@ -14,6 +14,7 @@ import io.adar.security.DeviceTier
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
+/** What routing knows: cloud policy, device tier, timeouts and the cloud budget. */
 public data class RoutingConfig(
     val cloudPolicy: CloudPolicy = CloudPolicy(),
     val deviceTier: DeviceTier = DeviceTier.STANDARD,
