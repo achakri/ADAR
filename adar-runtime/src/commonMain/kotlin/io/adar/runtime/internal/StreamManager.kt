@@ -8,6 +8,7 @@ import io.adar.capabilities.StreamCapability
 import io.adar.contracts.ADARError
 import io.adar.contracts.ADARProtocol
 import io.adar.contracts.ADARSession
+import io.adar.contracts.AuthRequirement
 import io.adar.contracts.CancellationScope
 import io.adar.contracts.CapabilityResult
 import io.adar.contracts.DenialReason
@@ -109,7 +110,18 @@ internal class ScreenStreams(
 
     fun apply(command: StreamCommand, correlationId: String, origin: CommandOrigin) {
         when (command) {
-            is StreamCommand.Stop -> live.value[command.key]?.let { release(it, StreamStopReason.STOPPED) }
+            is StreamCommand.Stop -> live.value[command.key]?.let {
+                // Nor may a model turn off something the application started.
+                if (origin == CommandOrigin.AGENT) {
+                    environment.record { now ->
+                        TelemetryEvent.AuthorizationDecided(
+                            now, correlationId, it.command.streamId, origin.name, false, DenialReason.AGENT_NOT_ALLOWED,
+                        )
+                    }
+                } else {
+                    release(it, StreamStopReason.STOPPED)
+                }
+            }
             is StreamCommand.Observe -> observe(command, correlationId, origin)
         }
     }
@@ -214,13 +226,11 @@ internal class ScreenStreams(
     private fun permitted(subscription: Subscription): Boolean {
         val session = environment.session()
         val authenticated = session as? ADARSession.Authenticated
-        val error = when {
-            owner != null && owner != authenticated?.subjectRef ->
-                ADARError.UnauthorizedOperation(subscription.command.streamId, DenialReason.SESSION_INVALID)
-            session.epoch != subscription.epoch -> denial(subscription.stream, session)
-            authenticated?.expiresAtMillis?.let { it <= environment.clock.nowMillis() } == true ->
-                denial(subscription.stream, session)
-            else -> null
+        // The whole policy every time: recent authentication lapses without the session changing.
+        val error = if (owner != null && owner != authenticated?.subjectRef) {
+            ADARError.UnauthorizedOperation(subscription.command.streamId, DenialReason.SESSION_INVALID)
+        } else {
+            denial(subscription.stream, session)
         }
         if (error != null) {
             audit(subscription, error)
@@ -242,7 +252,12 @@ internal class ScreenStreams(
 
     private fun armExpiry(subscription: Subscription, session: ADARSession) {
         subscription.expiry?.cancel()
-        val expiresAt = (session as? ADARSession.Authenticated)?.expiresAtMillis ?: return
+        val authenticated = session as? ADARSession.Authenticated ?: return
+        val access = subscription.stream.descriptor.access
+        // The first millisecond at which a recent sign-in no longer counts.
+        val stale = (authenticated.authenticatedAtMillis + access.recentAuthMaxAgeMillis + 1)
+            .takeIf { access.authentication == AuthRequirement.RECENTLY_AUTHENTICATED }
+        val expiresAt = listOfNotNull(authenticated.expiresAtMillis, stale).minOrNull() ?: return
         // At least a millisecond: an expired session is refused, so this cannot spin.
         val wait = (expiresAt - environment.clock.nowMillis()).coerceAtLeast(1)
         subscription.expiry = scope.launch {

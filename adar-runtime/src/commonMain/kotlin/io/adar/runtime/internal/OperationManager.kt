@@ -29,13 +29,19 @@ private class Operation(
     val request: CommandRequest,
     val sideEffect: SideEffect,
     val originInstanceId: String,
+    val subject: String?,
 ) {
     val stage = MutableStateFlow(Stage.PENDING)
     val awaitingConfirmation = MutableStateFlow(false)
     var job: Job? = null
 }
 
-internal data class TrackedOperation(val id: Long, val originInstanceId: String, val status: OperationStatus)
+internal data class TrackedOperation(
+    val id: Long,
+    val originInstanceId: String,
+    val subject: String?,
+    val status: OperationStatus,
+)
 
 /** Where an operation's screen can be reached, if it still exists. */
 internal interface OperationOrigin {
@@ -55,13 +61,15 @@ internal class OperationManager(
     private val origin: OperationOrigin,
     private val retained: Int,
     private val publish: (List<OperationStatus>) -> Unit,
+    /** Who is signed in now. */
+    private val subject: () -> String?,
 ) {
     private val live = MutableStateFlow<Map<Long, Operation>>(emptyMap())
     private val tracked = MutableStateFlow<List<TrackedOperation>>(emptyList())
     private val nextId = MutableStateFlow(0L)
 
     fun submit(request: CommandRequest, sideEffect: SideEffect, originInstanceId: String) {
-        val operation = Operation(nextId.getAndUpdate { it + 1 }, request, sideEffect, originInstanceId)
+        val operation = Operation(nextId.getAndUpdate { it + 1 }, request, sideEffect, originInstanceId, subject())
         live.update { it + (operation.id to operation) }
         val control = object : ExecutionControl {
             override fun requestConfirmation(effect: ADARBuiltInEffect.ConfirmationRequired) {
@@ -150,6 +158,7 @@ internal class OperationManager(
     private fun status(operation: Operation, phase: OperationPhase) = TrackedOperation(
         operation.id,
         operation.originInstanceId,
+        operation.subject,
         OperationStatus(
             operation.request.correlationId, operation.request.command.capabilityId, operation.sideEffect, phase,
             detached = false,
@@ -182,6 +191,10 @@ internal class OperationManager(
     }
 
     fun refresh() {
-        publish(tracked.value.map { it.status.copy(detached = !origin.isAlive(it.originInstanceId)) })
+        val current = subject()
+        publish(
+            tracked.value.filter { it.subject == null || it.subject == current }
+                .map { it.status.copy(detached = !origin.isAlive(it.originInstanceId)) },
+        )
     }
 }

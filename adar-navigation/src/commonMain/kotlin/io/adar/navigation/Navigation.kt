@@ -82,7 +82,14 @@ public class NavigationCoordinator(
         } catch (e: IllegalArgumentException) { // includes SerializationException
             return ADARError.SchemaValidationFailed(destination.id, "destination parameters do not decode")
         }
-        return guards.firstNotNullOfOrNull { it.check(spec, origin, session) }
+        return guards.firstNotNullOfOrNull {
+            try {
+                it.check(spec, origin, session)
+            } catch (e: Exception) {
+                // A guard that fails refuses.
+                ADARError.UnauthorizedOperation(destination.id, DenialReason.AUTHORIZER_DENIED)
+            }
+        }
     }
 
     private fun add(

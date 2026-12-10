@@ -43,8 +43,16 @@ server side.
 - **A screen a model opens loads with application authority**, using parameters the model chose. Mark a
   screen `agentExposed` only if whatever it does for any parameters is acceptable, and check ownership of
   those parameters on your server.
+- **`dispatch` is as trusted as your own code.** It accepts any of a screen's events, including ones that
+  report results. Never forward data from outside the app into it.
+- Side effects issued in response to stream values run again when a source repeats a value, for example
+  on resuming. Record in state what has been handled.
+- `@Classified` on an intermediate class of a sealed hierarchy has no effect.
 - Event type and route strings supplied by a host appear in telemetry.
 - Recordings hold state hashes that could be guessed for very small states. Treat them as sensitive.
 - Session expiry is checked when something is attempted, not on a timer.
 - The injection corpus is small and the real model has seen only three attempts.
-- No independent security review or penetration test has been done.
+- Reviewed once by a second AI agent ([ADR-0023](adr/0023-second-security-review.md)). **No human or
+  professional security review or penetration test has been done.** That review did not examine iOS
+  behaviour, the Swift packages, Compose navigation, the build's dependencies, hostile recordings,
+  oversized saved state, or real-thread races.

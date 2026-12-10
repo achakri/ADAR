@@ -48,6 +48,7 @@ import io.adar.runtime.ADARApplicationRuntime
 import io.adar.runtime.ADARConfigBuilder
 import io.adar.runtime.ADARScreen
 import io.adar.runtime.ScreenDefinition
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -164,6 +165,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
             }
         },
         retained = config.limits.retainedOperations,
+        subject = { sessionFlow.value.subject() },
         publish = { statuses -> publish { it.copy(operations = statuses) } },
     )
 
@@ -193,6 +195,9 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
     /** Last session the app lane acted on. */
     private var session: ADARSession = sessionFlow.value
 
+    /** Whose screens are on the stack; lags the session until a switch has been dealt with. */
+    private val screensBelongTo = MutableStateFlow(sessionFlow.value.subject())
+
     private val state = MutableStateFlow(
         ADARApplicationState(
             revision = 0,
@@ -214,6 +219,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         recorder.record { RecordedEntry.Header(ADARProtocol.ENVELOPE_VERSION, config.applicationId) }
         if (!started.compareAndSet(expect = false, update = true)) return
         session = sessionFlow.value
+        screensBelongTo.value = session.subject()
         publish { it.copy(session = session) }
         // Applied before the lane starts, so the first screen exists when start() returns.
         if (!restore()) {
@@ -230,7 +236,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         }
         runtimeScope.launch {
             launch { sessionFlow.collect { inbox.trySend(AppMessage.Session(it)) } }
-            for (message in inbox) process(message)
+            for (message in inbox) guardedProcess(message)
         }
     }
 
@@ -306,7 +312,9 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
     }
 
     fun saveState(): String {
-        val stack = state.value.navigation.backStack
+        // In the middle of a user switch the screens are still the previous user's: save nothing.
+        val switching = screensBelongTo.value != null && screensBelongTo.value != sessionFlow.value.subject()
+        val stack = if (switching) emptyList() else state.value.navigation.backStack
         val screens = stack.mapNotNull { entry -> instances.value[entry.instanceId]?.let { persisted(it) } }.toMap()
         val saved = SavedState(sessionFlow.value.subject(), stack, screens)
         val encoded = ADARProtocol.json.encodeToString(SavedState.serializer(), saved)
@@ -350,11 +358,17 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
      * unless the new session may no longer see one.
      */
     private suspend fun changeSession(next: ADARSession) {
+        applySession(next)
+        screensBelongTo.value = next.subject()
+    }
+
+    private suspend fun applySession(next: ADARSession) {
         val previous = session
         if (next == previous) return
         session = next
         publish { it.copy(session = next) }
         operations.onSessionChanged(next.epoch)
+        operations.refresh()
         val switched = previous.subject() != null && previous.subject() != next.subject()
         val forbidden = state.value.navigation.backStack.any {
             coordinator.validate(it.destination, NavigationOrigin.SYSTEM, next) != null
@@ -398,7 +412,12 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
 
     private fun openDeepLink(uri: String) {
         val correlationId = config.ids.next()
-        val destination = config.deepLinkResolver?.resolve(uri)
+        // The link is untrusted and the resolver is application code.
+        val destination = try {
+            config.deepLinkResolver?.resolve(uri)
+        } catch (e: Exception) {
+            null
+        }
         if (destination == null) {
             environment.record { TelemetryEvent.NavigationDecided(it, correlationId, "DeepLink", null, false, null) }
             return
@@ -453,6 +472,20 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
 
     // ---- app lane ----
 
+    /** Application code runs on this lane; if it throws, later sign-outs must still be handled. */
+    private suspend fun guardedProcess(message: AppMessage) {
+        try {
+            process(message)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            environment.record {
+                TelemetryEvent.ExecutionFailed(it, null, ADARError.SchemaValidationFailed("runtime", "app lane"))
+            }
+            environment.programmingError("The application lane failed", e)
+        }
+    }
+
     private suspend fun process(message: AppMessage) {
         if (message is AppMessage.Navigate && message.origin == NavigationOrigin.USER && message.originInstanceId == null) {
             recorder.record { RecordedEntry.Navigation(navigation(message.request)) }
@@ -488,9 +521,8 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
                 }
                 ADAREventTypes.NAVIGATION_REQUEST -> {
                     val request = json.decodeFromJsonElement(NavigationRequest.serializer(), envelope.payload)
-                    val origin =
-                        if (envelope.source == EventSource.SYSTEM) NavigationOrigin.SYSTEM else NavigationOrigin.USER
-                    navigateNow(request, origin, envelope.correlationId, null)
+                    // Never SYSTEM: the source is only what the envelope says about itself.
+                    navigateNow(request, NavigationOrigin.USER, envelope.correlationId, null)
                 }
                 else -> rejectUnsupported(envelope)
             }
@@ -583,7 +615,8 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         }
         return try {
             ADARProtocol.json.decodeFromJsonElement(definition.stateSerializer, payload)
-        } catch (e: IllegalArgumentException) { // includes SerializationException
+                .takeIf { definition.validator?.validate(it).isNullOrEmpty() }
+        } catch (e: Exception) { // undecodable, or the validator threw
             null
         }
     }

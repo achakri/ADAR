@@ -52,6 +52,11 @@ internal class CommandRequest(
     val origin: CommandOrigin = CommandOrigin.REDUCER,
     /** The intent this command belongs to, if any. */
     val interaction: Long? = null,
+    /**
+     * What generated keys are built from. Usually the correlation id, so a retry keeps its key; each
+     * delivery of a stream has its own, or later values would be taken for repeats of the first.
+     */
+    val keyScope: String = correlationId,
 )
 
 /** How a running command reports back to whoever tracks it. */
@@ -154,11 +159,11 @@ internal class ExecutionManager(
         // still confirmed by the user every time.
         val key = request.command.idempotencyKey
             ?: if (request.origin == CommandOrigin.AGENT) {
-                "agent:${request.correlationId}:$id:${request.index}"
+                "agent:${request.keyScope}:$id:${request.index}"
             } else if (descriptor.sideEffect == SideEffect.FINANCIAL_OR_IRREVERSIBLE) {
                 return invalid(request, "an explicit idempotency key is required")
             } else {
-                "${request.correlationId}:$id:${request.index}"
+                "${request.keyScope}:$id:${request.index}"
             }
         return once(IdempotencyKey(subject(), id, key), request, control) {
             // 7. Confirmation, then 9. execute exactly once.
@@ -168,7 +173,7 @@ internal class ExecutionManager(
     }
 
     private fun CommandRequest.copyKey(key: String) =
-        CommandRequest(command.copy(idempotencyKey = key), correlationId, index, epoch, origin, interaction)
+        CommandRequest(command.copy(idempotencyKey = key), correlationId, index, epoch, origin, interaction, keyScope)
 
     private fun subject(): String? = (environment.session() as? ADARSession.Authenticated)?.subjectRef
 
@@ -283,8 +288,13 @@ internal class ExecutionManager(
         control: ExecutionControl,
         number: Int,
     ): CapabilityResult<Any?> = permits.withPermit {
-        if (!control.tryStartExecuting()) return@withPermit cancelled(request)
         val descriptor = capability.descriptor
+        // Waiting for a permit or between retries, the session may have expired or changed.
+        val session = environment.session()
+        val epoch = if (descriptor.sideEffect == SideEffect.READ_ONLY) session.epoch else request.epoch
+        val now = policy.authorize(descriptor, request.origin, session, session.epoch, epoch)
+        if (now is PolicyDecision.Deny) return@withPermit deny(request, now.error)
+        if (!control.tryStartExecuting()) return@withPermit cancelled(request)
         val id = descriptor.id
         val sideEffect = descriptor.sideEffect
         val context = CapabilityContext(

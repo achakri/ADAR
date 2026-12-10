@@ -90,6 +90,8 @@ private class Pending(
     val capabilityId: String,
     val supersedeKey: String?,
     val interaction: Long?,
+    val origin: CommandOrigin,
+    val keyScope: String,
     var job: Job? = null,
 )
 
@@ -102,6 +104,7 @@ private class Interaction<E>(
 ) {
     var kind: StrategyKind = StrategyKind.DETERMINISTIC
     var step = 0
+    var financialAsked = 0
     val history = mutableListOf<InteractionStep>()
     val awaiting = mutableListOf<String>()
     var job: Job? = null
@@ -146,6 +149,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     private val seen = LruSet(dedupWindow)
     private val pending = LinkedHashMap<Long, Pending>()
     private var nextToken = 0L
+    private var deliveries = 0L
     private var interaction: Interaction<E>? = null
     private var nextInteraction = 0L
 
@@ -232,7 +236,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             is LaneMessage.Result -> {
                 // A missing token means the work was superseded or cancelled: drop the result.
                 val work = pending.remove(message.token) ?: return
-                deliver(work.capabilityId, work.correlationId, work.interaction, message.result)
+                deliver(work.capabilityId, work.correlationId, work.interaction, work.origin, work.keyScope, message.result)
             }
             is LaneMessage.Proposed -> proposed(message)
             LaneMessage.StopInteractions -> abandonInteraction()
@@ -244,7 +248,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             LaneMessage.StreamsReconcile -> streams.reconcile()
             is LaneMessage.Outcome -> deliver(
                 message.request.command.capabilityId, message.request.correlationId,
-                message.request.interaction, message.result,
+                message.request.interaction, message.request.origin, message.request.keyScope, message.result,
             )
         }
     }
@@ -353,11 +357,16 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             is ExecutionResult.Failed -> return fail(current, result.error)
             is ExecutionResult.Proposal -> result.commands
         }
-        if (!trusted && !acceptable(commands)) {
+        val financial = commands.count {
+            it is ADARCommand.Invoke && executor.sideEffectOf(it.capabilityId) == SideEffect.FINANCIAL_OR_IRREVERSIBLE
+        }
+        // A model gets to ask for one payment per intent, so the user is never shown a row of look-alikes.
+        if (!trusted && (!acceptable(commands) || current.financialAsked + financial > 1)) {
             val error = ADARError.InvalidModelOutput(null, listOf("proposal refused by the runtime"))
             environment.record { TelemetryEvent.ExecutionFailed(it, correlationId, error) }
             return fail(current, error)
         }
+        current.financialAsked += financial
         val origin = if (trusted) CommandOrigin.REDUCER else CommandOrigin.AGENT
         commands.forEachIndexed { position, command ->
             val index = current.step * 10 + position
@@ -479,6 +488,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         correlationId: String,
         source: UpdateSource,
         origin: CommandOrigin = CommandOrigin.REDUCER,
+        keyScope: String = correlationId,
     ) {
         val started = TimeSource.Monotonic.markNow()
         val current = store.snapshot.value
@@ -511,12 +521,12 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         }
         transition.effects.forEach { effects.trySend(it) }
         transition.streams.forEach { streams.apply(it, correlationId, origin) }
-        transition.commands.forEachIndexed { index, command -> run(command, correlationId, index, origin) }
+        transition.commands.forEachIndexed { index, command -> run(command, correlationId, index, origin, keyScope) }
     }
 
-    private fun run(command: ADARCommand, correlationId: String, index: Int, origin: CommandOrigin) {
+    private fun run(command: ADARCommand, correlationId: String, index: Int, origin: CommandOrigin, keyScope: String) {
         when (command) {
-            is ADARCommand.Invoke -> invoke(command, correlationId, index, origin, null)
+            is ADARCommand.Invoke -> invoke(command, correlationId, index, origin, null, keyScope)
             is ADARCommand.Navigate -> navigate(
                 command, correlationId, instanceId,
                 if (origin == CommandOrigin.AGENT) NavigationOrigin.AGENT else NavigationOrigin.REDUCER,
@@ -534,9 +544,10 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         index: Int,
         origin: CommandOrigin,
         interactionId: Long?,
+        keyScope: String = correlationId,
     ) {
         val session = environment.session()
-        val request = CommandRequest(command, correlationId, index, session.epoch, origin, interactionId)
+        val request = CommandRequest(command, correlationId, index, session.epoch, origin, interactionId, keyScope)
         if (owner != null && owner != (session as? ADARSession.Authenticated)?.subjectRef) {
             val error = ADARError.UnauthorizedOperation(command.capabilityId, DenialReason.SESSION_INVALID)
             inbox.trySend(LaneMessage.Outcome(request, CapabilityResult.Failure(error)))
@@ -558,7 +569,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             }
         }
         val token = nextToken++
-        val work = Pending(correlationId, command.capabilityId, command.supersedeKey, interactionId)
+        val work = Pending(correlationId, command.capabilityId, command.supersedeKey, interactionId, origin, keyScope)
         pending[token] = work
         // LAZY so the job is recorded before it can possibly finish.
         val job = scope.launch(start = CoroutineStart.LAZY) {
@@ -595,7 +606,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             return
         }
         val event = guarded(correlationId) { mapper(update) } ?: return
-        apply(event, correlationId, UpdateSource.CAPABILITY_RESULT, origin)
+        apply(event, correlationId, UpdateSource.CAPABILITY_RESULT, origin, "$correlationId~${deliveries++}")
     }
 
     private fun cancelWork(correlationId: String) {
@@ -609,7 +620,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             val work = pending.remove(token) ?: return@forEach
             work.job?.cancel()
             deliver(
-                work.capabilityId, work.correlationId, work.interaction,
+                work.capabilityId, work.correlationId, work.interaction, work.origin, work.keyScope,
                 CapabilityResult.Failure(ADARError.OperationCancelled(correlationId, CancellationScope.UI)),
             )
         }
@@ -619,21 +630,32 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         capabilityId: String,
         correlationId: String,
         interactionId: Long?,
+        origin: CommandOrigin,
+        keyScope: String,
         result: CapabilityResult<Any?>,
     ) {
         recorder.record { result(correlationId, capabilityId, result) }
-        mapResult(capabilityId, correlationId, result)
+        // A refused or failed model command must not be retried with more authority than it had.
+        // Successful results are handled with the application's own (ADR-0021).
+        val authority = if (result is CapabilityResult.Failure) origin else CommandOrigin.REDUCER
+        mapResult(capabilityId, correlationId, result, authority, keyScope)
         if (interactionId != null) continueAfter(interactionId, capabilityId, result)
     }
 
-    private fun mapResult(capabilityId: String, correlationId: String, result: CapabilityResult<Any?>) {
+    private fun mapResult(
+        capabilityId: String,
+        correlationId: String,
+        result: CapabilityResult<Any?>,
+        origin: CommandOrigin,
+        keyScope: String,
+    ) {
         val mapper = definition.resultMappers[capabilityId]
         if (mapper == null) {
             if (result is CapabilityResult.Failure) effects.trySend(ADARBuiltInEffect.ErrorOccurred(result.error))
             return
         }
         val event = guarded(correlationId) { mapper(result) } ?: return
-        apply(event, correlationId, UpdateSource.CAPABILITY_RESULT)
+        apply(event, correlationId, UpdateSource.CAPABILITY_RESULT, origin, keyScope)
     }
 
     // ---- telemetry ----

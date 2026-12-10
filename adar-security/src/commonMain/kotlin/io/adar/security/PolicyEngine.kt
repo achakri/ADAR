@@ -71,7 +71,15 @@ public class PolicyEngine(
         if (origin == CommandOrigin.AGENT && descriptor.agentExposure != AgentExposure.PROPOSABLE) {
             return deny(DenialReason.AGENT_NOT_ALLOWED)
         }
-        authorizers.forEach { authorizer -> authorizer.authorize(descriptor, origin, session)?.let { return it } }
+        authorizers.forEach { authorizer ->
+            val refusal = try {
+                authorizer.authorize(descriptor, origin, session)
+            } catch (e: Exception) {
+                // An authorizer that fails refuses.
+                deny(DenialReason.AUTHORIZER_DENIED)
+            }
+            refusal?.let { return it }
+        }
         val confirm = when (descriptor.confirmation) {
             ConfirmationRequirement.ALWAYS -> true
             ConfirmationRequirement.WHEN_AGENT_INITIATED -> origin == CommandOrigin.AGENT

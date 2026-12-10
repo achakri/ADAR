@@ -30,6 +30,9 @@ public annotation class Classified(val level: DataClassification)
  * class's, else [default]. A value that belongs to no property, such as a bare string or the keys of a
  * map, has its type's level, else [default]. A type annotated more strictly than the property holding
  * it keeps its own level. SECRET is always removed. Shapes that cannot be inspected are dropped.
+ *
+ * An annotation on an intermediate class of a sealed hierarchy cannot be seen: annotate the base or
+ * the concrete subclass.
  */
 public fun redact(
     element: JsonElement,
@@ -54,7 +57,12 @@ private fun redactValue(
         val own = schema.annotations.classification()
         if (own != null && hidden(own, max)) return JsonNull
     }
-    if (schema.isInline) return redactValue(element, schema.getElementDescriptor(0), max, default, inProperty)
+    if (schema.isInline) {
+        // The annotation may sit on the wrapped property instead of the class.
+        val wrapped = schema.getElementAnnotations(0).classification()
+        if (wrapped != null && hidden(wrapped, max)) return JsonNull
+        return redactValue(element, schema.getElementDescriptor(0), max, default, inProperty)
+    }
     // Nothing above has classified a bare value or map keys.
     val unclassified = !inProperty && schema.annotations.classification() == null && hidden(default, max)
     return when (schema.kind) {
@@ -62,7 +70,9 @@ private fun redactValue(
         StructureKind.LIST -> (element as? JsonArray)?.let { array ->
             JsonArray(array.map { redactValue(it, schema.getElementDescriptor(0), max, default, inProperty) })
         } ?: JsonNull
-        StructureKind.MAP -> (element as? JsonObject)?.takeUnless { !inProperty && hidden(default, max) }?.let { map ->
+        StructureKind.MAP -> (element as? JsonObject)?.takeUnless {
+            (!inProperty && hidden(default, max)) || typeHidden(schema.getElementDescriptor(0), max)
+        }?.let { map ->
             JsonObject(map.mapValues { redactValue(it.value, schema.getElementDescriptor(1), max, default, inProperty) })
         } ?: JsonNull
         StructureKind.CLASS, StructureKind.OBJECT ->
@@ -72,7 +82,8 @@ private fun redactValue(
             val type = value["type"] as? JsonPrimitive ?: return JsonNull
             val subtype = schema.getElementDescriptor(1).elementDescriptors
                 .firstOrNull { it.serialName == type.content } ?: return JsonNull
-            JsonObject(mapOf("type" to type) + redactObject(value, subtype, max, default))
+            val base = schema.annotations.classification()
+            JsonObject(mapOf("type" to type) + redactObject(value, subtype, max, default, base))
         }
         else -> JsonNull
     }
@@ -81,14 +92,26 @@ private fun redactValue(
 private fun hidden(level: DataClassification, max: DataClassification) =
     level == DataClassification.SECRET || level > max
 
+/** Whether a type's own annotations, or those of what a value class wraps, forbid showing it. */
+@OptIn(ExperimentalSerializationApi::class)
+private fun typeHidden(schema: SerialDescriptor, max: DataClassification): Boolean {
+    val own = schema.annotations.classification()
+    if (own != null && hidden(own, max)) return true
+    if (!schema.isInline) return false
+    val wrapped = schema.getElementAnnotations(0).classification()
+    return (wrapped != null && hidden(wrapped, max)) || typeHidden(schema.getElementDescriptor(0), max)
+}
+
 @OptIn(ExperimentalSerializationApi::class)
 private fun redactObject(
     value: JsonObject,
     schema: SerialDescriptor,
     max: DataClassification,
     default: DataClassification,
+    inherited: DataClassification? = null,
 ): JsonObject {
-    val classLevel = schema.annotations.classification()
+    // A sealed base's level applies to its subclasses; the stricter of the two wins.
+    val classLevel = listOfNotNull(inherited, schema.annotations.classification()).maxOrNull()
     val kept = LinkedHashMap<String, JsonElement>()
     for (index in 0 until schema.elementsCount) {
         val name = schema.getElementName(index)
