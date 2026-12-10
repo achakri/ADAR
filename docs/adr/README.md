@@ -22,5 +22,6 @@
 | [0018](0018-on-device-model-adapter.md) | On-device model adapter | Accepted |
 | [0019](0019-session-recording-and-replay.md) | Session recording and replay | Accepted |
 | [0020](0020-versioning.md) | Versioning and migration | Accepted |
+| [0021](0021-security-review.md) | Fixes from the security review | Implemented, needs approval |
 
 The owner accepted all records up to 0020 on 2026-12-10. A new deviation starts as "Proposed" and needs approval.

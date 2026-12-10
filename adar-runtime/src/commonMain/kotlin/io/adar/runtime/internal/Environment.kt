@@ -3,6 +3,7 @@ package io.adar.runtime.internal
 import io.adar.contracts.ADARClock
 import io.adar.contracts.ADARSession
 import io.adar.contracts.IdGenerator
+import io.adar.contracts.withoutDetail
 import io.adar.observability.ADARTelemetry
 import io.adar.observability.TelemetryEvent
 import kotlinx.coroutines.CoroutineScope
@@ -23,8 +24,17 @@ internal class Environment(
     }
 
     fun emit(event: TelemetryEvent) {
+        val safe = when (event) {
+            is TelemetryEvent.EventRejected -> event.copy(error = event.error.withoutDetail())
+            is TelemetryEvent.ExecutionFailed -> event.copy(error = event.error.withoutDetail())
+            is TelemetryEvent.FallbackUsed -> event.copy(error = event.error.withoutDetail())
+            is TelemetryEvent.InteractionCompleted -> event.copy(
+                result = event.result.copy(errors = event.result.errors.map { it.withoutDetail() }),
+            )
+            else -> event
+        }
         try {
-            telemetry.record(event)
+            telemetry.record(safe)
         } catch (_: Exception) {
         }
     }

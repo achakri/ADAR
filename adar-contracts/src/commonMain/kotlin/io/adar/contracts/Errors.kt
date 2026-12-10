@@ -47,6 +47,13 @@ public sealed interface ADARError {
     public data class SchemaValidationFailed(val schema: String, val detail: String, override val retryable: Boolean = false) : ADARError
 }
 
+/**
+ * The error without free text. Validation messages are written by applications and may quote what the
+ * user typed, so they are removed before an error reaches telemetry.
+ */
+public fun ADARError.withoutDetail(): ADARError =
+    if (this is ADARError.SchemaValidationFailed) copy(detail = "") else this
+
 public class ADARException(public val error: ADARError) : Exception(error.toString())
 
 @Serializable

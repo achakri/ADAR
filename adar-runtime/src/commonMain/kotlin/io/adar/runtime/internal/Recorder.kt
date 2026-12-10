@@ -8,6 +8,7 @@ import io.adar.contracts.InternalADARApi
 import io.adar.contracts.NavigationRequest
 import io.adar.contracts.redact
 import io.adar.contracts.sha256Hex
+import io.adar.contracts.withoutDetail
 import io.adar.observability.EventRecorder
 import io.adar.observability.RecordedEntry
 import kotlinx.serialization.KSerializer
@@ -49,12 +50,20 @@ internal class Recorder(
                 serializer?.let { clean(ADARProtocol.json.encodeToJsonElement(it, result.value), it.descriptor) },
                 null,
             )
-            is CapabilityResult.Failure -> RecordedEntry.Result(correlationId, capabilityId, null, result.error)
+            is CapabilityResult.Failure -> RecordedEntry.Result(
+                correlationId,
+                capabilityId,
+                null,
+                if (max >= DataClassification.PERSONAL) result.error else result.error.withoutDetail(),
+            )
         }
     }
 
     fun command(command: ADARCommand, eventSchema: SerialDescriptor): ADARCommand = when (command) {
         is ADARCommand.Invoke -> command.copy(
+            // Keys are free text an application may build from user input, and replay does not need them.
+            idempotencyKey = null,
+            supersedeKey = null,
             input = clean(command.input, executor().descriptorOf(command.capabilityId)?.key?.input?.descriptor),
         )
         is ADARCommand.EmitScreenEvent -> command.copy(payload = clean(command.payload, eventSchema))

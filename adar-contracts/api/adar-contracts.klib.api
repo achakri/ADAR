@@ -1749,6 +1749,7 @@ final object io.adar.contracts/ADARProtocol { // io.adar.contracts/ADARProtocol|
         final fun <get-json>(): kotlinx.serialization.json/Json // io.adar.contracts/ADARProtocol.json.<get-json>|<get-json>(){}[0]
 }
 
+final fun (io.adar.contracts/ADARError).io.adar.contracts/withoutDetail(): io.adar.contracts/ADARError // io.adar.contracts/withoutDetail|withoutDetail@io.adar.contracts.ADARError(){}[0]
 final fun (io.adar.contracts/DestinationKey<kotlin/Unit>).io.adar.contracts/invoke(): io.adar.contracts/Destination // io.adar.contracts/invoke|invoke@io.adar.contracts.DestinationKey<kotlin.Unit>(){}[0]
 final fun io.adar.contracts/redact(kotlinx.serialization.json/JsonElement, kotlinx.serialization.descriptors/SerialDescriptor, io.adar.contracts/DataClassification, io.adar.contracts/DataClassification = ...): kotlinx.serialization.json/JsonElement // io.adar.contracts/redact|redact(kotlinx.serialization.json.JsonElement;kotlinx.serialization.descriptors.SerialDescriptor;io.adar.contracts.DataClassification;io.adar.contracts.DataClassification){}[0]
 final fun io.adar.contracts/sha256Hex(kotlin/String): kotlin/String // io.adar.contracts/sha256Hex|sha256Hex(kotlin.String){}[0]

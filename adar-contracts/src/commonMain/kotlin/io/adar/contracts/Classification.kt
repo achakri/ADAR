@@ -24,26 +24,45 @@ public enum class DataClassification { PUBLIC, INTERNAL, PERSONAL, SENSITIVE, SE
 public annotation class Classified(val level: DataClassification)
 
 /**
- * Removes every property classified above [max]. A property's level is its own annotation, else its
- * class's, else [default]. SECRET is always removed. Shapes that cannot be inspected are dropped.
+ * Removes every value classified above [max]. A property's level is its own annotation, else its
+ * class's, else [default]. A value that belongs to no property, such as a bare string or the keys of a
+ * map, has its type's level, else [default]. A type annotated more strictly than the property holding
+ * it keeps its own level. SECRET is always removed. Shapes that cannot be inspected are dropped.
  */
-@OptIn(ExperimentalSerializationApi::class)
 public fun redact(
     element: JsonElement,
     schema: SerialDescriptor,
     max: DataClassification,
     default: DataClassification = DataClassification.PERSONAL,
+): JsonElement = redactValue(element, schema, max, default, inProperty = false)
+
+@OptIn(ExperimentalSerializationApi::class)
+private fun redactValue(
+    element: JsonElement,
+    schema: SerialDescriptor,
+    max: DataClassification,
+    default: DataClassification,
+    inProperty: Boolean,
 ): JsonElement {
     if (element is JsonNull) return element
-    if (schema.isInline) return redact(element, schema.getElementDescriptor(0), max, default)
+    val structured = schema.kind == StructureKind.CLASS || schema.kind == StructureKind.OBJECT ||
+        schema.kind == PolymorphicKind.SEALED
+    // A class annotation sets the default for its fields; on any other type it classifies the value.
+    if (!structured || schema.isInline) {
+        val own = schema.annotations.classification()
+        if (own != null && hidden(own, max)) return JsonNull
+    }
+    if (schema.isInline) return redactValue(element, schema.getElementDescriptor(0), max, default, inProperty)
+    // Nothing above has classified a bare value or map keys.
+    val unclassified = !inProperty && schema.annotations.classification() == null && hidden(default, max)
     return when (schema.kind) {
-        is PrimitiveKind, SerialKind.ENUM -> element as? JsonPrimitive ?: JsonNull
-        StructureKind.LIST -> (element as? JsonArray)
-            ?.let { array -> JsonArray(array.map { redact(it, schema.getElementDescriptor(0), max, default) }) }
-            ?: JsonNull
-        StructureKind.MAP -> (element as? JsonObject)
-            ?.let { map -> JsonObject(map.mapValues { redact(it.value, schema.getElementDescriptor(1), max, default) }) }
-            ?: JsonNull
+        is PrimitiveKind, SerialKind.ENUM -> if (unclassified) JsonNull else element as? JsonPrimitive ?: JsonNull
+        StructureKind.LIST -> (element as? JsonArray)?.let { array ->
+            JsonArray(array.map { redactValue(it, schema.getElementDescriptor(0), max, default, inProperty) })
+        } ?: JsonNull
+        StructureKind.MAP -> (element as? JsonObject)?.takeUnless { !inProperty && hidden(default, max) }?.let { map ->
+            JsonObject(map.mapValues { redactValue(it.value, schema.getElementDescriptor(1), max, default, inProperty) })
+        } ?: JsonNull
         StructureKind.CLASS, StructureKind.OBJECT ->
             (element as? JsonObject)?.let { redactObject(it, schema, max, default) } ?: JsonNull
         PolymorphicKind.SEALED -> {
@@ -56,6 +75,9 @@ public fun redact(
         else -> JsonNull
     }
 }
+
+private fun hidden(level: DataClassification, max: DataClassification) =
+    level == DataClassification.SECRET || level > max
 
 @OptIn(ExperimentalSerializationApi::class)
 private fun redactObject(
@@ -70,8 +92,10 @@ private fun redactObject(
         val name = schema.getElementName(index)
         val child = value[name] ?: continue
         val level = schema.getElementAnnotations(index).classification() ?: classLevel ?: default
-        if (level == DataClassification.SECRET || level > max) continue
-        kept[name] = redact(child, schema.getElementDescriptor(index), max, default)
+        if (hidden(level, max)) continue
+        val cleaned = redactValue(child, schema.getElementDescriptor(index), max, default, inProperty = true)
+        // Leave the property out altogether when its type's level removed it.
+        if (cleaned !is JsonNull || child is JsonNull) kept[name] = cleaned
     }
     return JsonObject(kept)
 }

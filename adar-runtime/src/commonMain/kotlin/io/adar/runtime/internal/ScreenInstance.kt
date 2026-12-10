@@ -333,7 +333,8 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
                 )
                 is ADARCommand.EmitScreenEvent -> {
                     val event = decodeEmitted(command)
-                    if (event != null) apply(event, correlationId, UpdateSource.AGENT_PROPOSAL)
+                    // Whatever the reducer does in response stays within what the proposer may do.
+                    if (event != null) apply(event, correlationId, UpdateSource.AGENT_PROPOSAL, origin)
                 }
             }
         }
@@ -432,7 +433,12 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         null
     }
 
-    private fun apply(event: E, correlationId: String, source: UpdateSource) {
+    private fun apply(
+        event: E,
+        correlationId: String,
+        source: UpdateSource,
+        origin: CommandOrigin = CommandOrigin.REDUCER,
+    ) {
         val started = TimeSource.Monotonic.markNow()
         val current = store.snapshot.value
         val transition = guarded(correlationId) { definition.reducer.reduce(current.state, event) } ?: return
@@ -463,13 +469,16 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             }
         }
         transition.effects.forEach { effects.trySend(it) }
-        transition.commands.forEachIndexed { index, command -> run(command, correlationId, index) }
+        transition.commands.forEachIndexed { index, command -> run(command, correlationId, index, origin) }
     }
 
-    private fun run(command: ADARCommand, correlationId: String, index: Int) {
+    private fun run(command: ADARCommand, correlationId: String, index: Int, origin: CommandOrigin) {
         when (command) {
-            is ADARCommand.Invoke -> invoke(command, correlationId, index, CommandOrigin.REDUCER, null)
-            is ADARCommand.Navigate -> navigate(command, correlationId, instanceId, NavigationOrigin.REDUCER)
+            is ADARCommand.Invoke -> invoke(command, correlationId, index, origin, null)
+            is ADARCommand.Navigate -> navigate(
+                command, correlationId, instanceId,
+                if (origin == CommandOrigin.AGENT) NavigationOrigin.AGENT else NavigationOrigin.REDUCER,
+            )
             is ADARCommand.EmitScreenEvent -> {
                 val error = ADARError.UnsupportedEvent(command.eventType, command.instanceId)
                 environment.record { TelemetryEvent.ExecutionFailed(it, correlationId, error) }

@@ -129,19 +129,19 @@ internal class ExecutionManager(
         } else {
             descriptor.inputMigration
                 ?.upgraded(request.command.inputVersion, descriptor.key.version, request.command.input)
-                ?: return invalid(id, "input version mismatch")
+                ?: return invalid(request, "input version mismatch")
         }
         val input = try {
             ADARProtocol.json.decodeFromJsonElement(descriptor.key.input, payload)
         } catch (e: IllegalArgumentException) { // includes SerializationException
-            return invalid(id, "input does not decode")
+            return invalid(request, "input does not decode")
         }
         val violations = try {
             capability.validate(input)
         } catch (e: Exception) {
             return failed(id, descriptor.sideEffect, executed = false)
         }
-        if (violations.isNotEmpty()) return invalid(id, violations.joinToString())
+        if (violations.isNotEmpty()) return invalid(request, violations.joinToString())
 
         val needsConfirmation = decision is PolicyDecision.RequireConfirmation
         if (descriptor.sideEffect == SideEffect.READ_ONLY) {
@@ -156,7 +156,7 @@ internal class ExecutionManager(
             ?: if (request.origin == CommandOrigin.AGENT) {
                 "agent:${request.correlationId}:$id:${request.index}"
             } else if (descriptor.sideEffect == SideEffect.FINANCIAL_OR_IRREVERSIBLE) {
-                return invalid(id, "an explicit idempotency key is required")
+                return invalid(request, "an explicit idempotency key is required")
             } else {
                 "${request.correlationId}:$id:${request.index}"
             }
@@ -231,7 +231,7 @@ internal class ExecutionManager(
         }
         if (!primary) {
             if (call.input != request.command.input) {
-                return invalid(key.capabilityId, "idempotency key reused with different input")
+                return invalid(request, "idempotency key reused with different input")
             }
             // A joiner cannot cancel work it does not own.
             if (!control.tryStartExecuting()) return cancelled(request)
@@ -326,7 +326,10 @@ internal class ExecutionManager(
             } catch (e: Exception) {
                 val descriptor = capability.descriptor
                 return if (descriptor.sideEffect == SideEffect.READ_ONLY) {
-                    invalid(descriptor.id, "output does not match its schema")
+                    // Audited by the completion event that follows.
+                    CapabilityResult.Failure(
+                        ADARError.SchemaValidationFailed(descriptor.id, "output does not match its schema"),
+                    )
                 } else {
                     failed(descriptor.id, descriptor.sideEffect, executed = true)
                 }
@@ -348,8 +351,12 @@ internal class ExecutionManager(
         ADARError.OperationCancelled(request.correlationId, CancellationScope.BUSINESS),
     )
 
-    private fun invalid(capabilityId: String, detail: String) =
-        CapabilityResult.Failure(ADARError.SchemaValidationFailed(capabilityId, detail))
+    /** A refused call is part of the audit trail; telemetry drops the detail. */
+    private fun invalid(request: CommandRequest, detail: String): CapabilityResult.Failure {
+        val error = ADARError.SchemaValidationFailed(request.command.capabilityId, detail)
+        environment.record { TelemetryEvent.ExecutionFailed(it, request.correlationId, error) }
+        return CapabilityResult.Failure(error)
+    }
 
     private fun failed(capabilityId: String, sideEffect: SideEffect, executed: Boolean) = CapabilityResult.Failure(
         ADARError.CapabilityExecutionFailed(

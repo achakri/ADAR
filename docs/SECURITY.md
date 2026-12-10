@@ -1,0 +1,46 @@
+# Security
+
+## Trust
+
+| Trusted | Not trusted |
+|---|---|
+| Application code: reducers, capabilities, authorizers, intent rules, descriptions | Model output |
+| The runtime's policy engine | User text and anything a capability or service returns |
+| | Deep links, envelopes from the host, saved state, recordings |
+
+**Your server is the authority.** The app runs on a device the user controls; every check here can be
+removed by someone who modifies it. Enforce authentication, authorization, amounts and idempotency
+server side.
+
+## Threats and controls
+
+| Threat | Control | Tested by |
+|---|---|---|
+| A model asks for an operation it should not have | Only `PROPOSABLE` capabilities and `agentExposed` screens; the runtime re-checks every proposal and rejects it whole | `AgentTest`, `IntentTest` |
+| A model uses an allowed screen event to reach more | Commands caused directly by that event keep the model's limits | `ConfusedDeputyTest` |
+| Prompt injection, direct or through retrieved data | Untrusted text stays under `untrusted` keys; the action set is closed | `InjectionCorpusTest`, `LiveModelTests` |
+| A model moves money | Financial operations always need the user's confirmation; text of the dialog comes from validated input | `IntentTest`, `OperationsTest` |
+| Duplicate or replayed side effects | Idempotency keys, which a model cannot choose | `OperationsTest` |
+| Private data sent to the cloud | Cloud off by default; redaction by classification; unannotated data is `PERSONAL` | `ContextManagerTest`, `RedactionLeakTest` |
+| Data leaking through diagnostics | Telemetry has no payload fields; validation messages are removed | `LeakTest` |
+| One user seeing another's data | Screens, cache and saved state are bound to the user | `SessionTest` |
+| Credentials in the app | Cloud goes through your backend; `scripts/check-secrets.sh` | `CloudIntegrationTest` |
+
+## Your responsibilities
+
+- Annotate secrets `@Classified(SECRET)`. Nothing can infer that a string is a token.
+- Keep `CapabilityExecutionFailed.code` and a provider's `InferenceUnavailable.reason` as short codes.
+  They reach telemetry as written.
+- Never let a model author text the user reads as fact. A real model invented account data in testing.
+- Think about what your `onResult` mappers do. See below.
+
+## Known gaps
+
+- **Results of model-chosen calls are handled with application authority.** If a model invokes a
+  permitted capability and your result mapper then issues commands, those commands are yours, although
+  the model chose the arguments. Financial operations are still confirmed.
+- Event type and route strings supplied by a host appear in telemetry.
+- Recordings hold state hashes that could be guessed for very small states. Treat them as sensitive.
+- Session expiry is checked when something is attempted, not on a timer.
+- The injection corpus is small and the real model has seen only three attempts.
+- No independent security review or penetration test has been done.

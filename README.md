@@ -8,6 +8,7 @@ A Kotlin Multiplatform runtime that takes over what ViewModels do: events, state
 |---|---|
 | [docs/ONBOARDING.md](docs/ONBOARDING.md) | Build a screen on both platforms |
 | [docs/VERSIONING.md](docs/VERSIONING.md) | Data migration and API checks |
+| [docs/SECURITY.md](docs/SECURITY.md) | Threat model and known gaps |
 | [docs/SPEC.md](docs/SPEC.md) | Requirements |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Design, including later phases |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phases, tasks, risks |
@@ -19,6 +20,7 @@ A Kotlin Multiplatform runtime that takes over what ViewModels do: events, state
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 
+./scripts/check-secrets.sh
 ./gradlew checkKotlinAbi
 ./gradlew jvmTest iosSimulatorArm64Test
 ./gradlew :samples:android-app:connectedDebugAndroidTest   # needs a running emulator

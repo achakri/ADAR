@@ -1088,6 +1088,10 @@ public final class io/adar/contracts/DestinationKey {
 	public final fun invoke (Ljava/lang/Object;)Lio/adar/contracts/Destination;
 }
 
+public final class io/adar/contracts/ErrorsKt {
+	public static final fun withoutDetail (Lio/adar/contracts/ADARError;)Lio/adar/contracts/ADARError;
+}
+
 public abstract interface class io/adar/contracts/EventClass {
 }
 
