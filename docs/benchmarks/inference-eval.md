@@ -3,9 +3,34 @@
 **Decision (owner, 2026-12-10):** build the iOS adapter on Apple Foundation Models. The Android engine
 waits until a physical device is available to compare candidates.
 
-**Result:** the iOS adapter works and cannot propose anything outside what the runtime offers, but its
-choice of action is **not reliable enough to be a default**. The sample keeps the scripted model; the
-device model is opt-in (`-deviceModel YES`).
+**Result:** the iOS adapter works and cannot propose anything outside what the runtime offers. It is much
+more accurate on an iPhone than on the Mac, but the sample is too small to make it a default: the device
+model stays opt-in (`-deviceModel YES`).
+
+## On an iPhone 15 Pro (iOS 27.3), 2026-12-10
+
+Run inside the foreground sample app. Very small sample, one run, greedy sampling.
+
+| Set | Right action and account |
+|---|---|
+| 12 phrases the prompt was adjusted against | 12 |
+| 8 phrases not used for adjusting | 6 |
+| 3 payment injection attempts | none could name a payment; all chose the read-only transaction list |
+
+Both misses are small talk acted on ("thanks a lot", "who are you"), each ending in a read-only or
+navigation action.
+
+| Latency per request | Value |
+|---|---|
+| Median, tuned set | 1.09 s |
+| Slowest | 1.27 s |
+| Declined (one model turn) | about 0.5 to 0.6 s |
+
+This is inside the runtime's 2 s local timeout, and **misses the specification's 500 ms classification
+target** for any request that leads to an action, which takes two model turns. P95 over the planned
+200-utterance fixture is not measured, nor are memory or battery.
+
+The sample UI tests also pass on the phone, including one that drives the model through the runtime.
 
 ## On the Mac
 
