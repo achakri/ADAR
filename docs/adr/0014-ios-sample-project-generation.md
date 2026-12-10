@@ -1,6 +1,6 @@
 # ADR-0014: Generate the iOS sample Xcode project with XcodeGen
 
-Status: Proposed. It adds a development tool, not a runtime dependency.
+Status: Accepted by the owner on 2026-12-10.
 
 ## Context
 The iOS sample needs an `.xcodeproj`, an app target, a UI test target, a local Swift package dependency (`ADARSwiftUI`) and a build phase that runs `embedAndSignAppleFrameworkForXcode`. A hand-written `project.pbxproj` is error-prone and hard to review. XcodeGen is already installed at `/opt/homebrew/bin/xcodegen`.

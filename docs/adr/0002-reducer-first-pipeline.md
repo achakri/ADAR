@@ -1,6 +1,6 @@
 # ADR-0002: Reducer-first pipeline; strategies only for intent events; strategies propose, never execute
 
-Status: Proposed. It clarifies the order of the spec §5 pipeline and needs approval.
+Status: Accepted by the owner on 2026-12-10.
 
 ## Context
 The spec §5 pipeline lists strategy selection before state projection. It also requires that:

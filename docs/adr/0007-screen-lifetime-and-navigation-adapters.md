@@ -1,6 +1,6 @@
 # ADR-0007: A screen instance lives as long as its back-stack entry; Navigation 3 on Android, a path-bound NavigationStack on iOS
 
-Status: Proposed.
+Status: Accepted by the owner on 2026-12-10.
 
 ## Context
 ViewModels normally survive configuration changes and back navigation because they are scoped to back-stack entries. Without ViewModels, ADAR needs its own scoping rule. Navigation is runtime-controlled (spec §2), and the adapters for NavigationStack and Compose must stay consistent with the runtime's back stack.

@@ -1,6 +1,6 @@
 # ADR-0006: SwiftUI bridging uses ObjC export, a pure-Swift adapter package and a small app glue file
 
-Status: Proposed.
+Status: Accepted by the owner on 2026-12-10.
 
 ## Context
 The spec asks for a Swift adapter that exposes observable state and typed dispatch. The options considered:

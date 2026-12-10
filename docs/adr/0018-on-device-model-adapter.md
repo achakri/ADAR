@@ -1,6 +1,6 @@
 # ADR-0018: On-device model adapter
 
-Status: Engine approved by the owner (iOS only); the choices below are implemented and await approval.
+Status: Accepted by the owner on 2026-12-10.
 
 | Behaviour | Reason | Cost |
 |---|---|---|

@@ -1,6 +1,6 @@
 # ADR-0004: `suspend fun dispatch` means "accepted into the lane", not "processed"
 
-Status: Proposed. It clarifies an ambiguity in the spec.
+Status: Accepted by the owner on 2026-12-10.
 
 ## Context
 Spec §4.2 declares `suspend fun dispatch(event)` returning `Unit`, without saying what the suspension waits for. If dispatch waited for full processing, UI callers would block on capability I/O or inference, which conflicts with rule 9. UI callbacks, such as Compose `onClick` and Swift button actions, are not suspend contexts, and launching one coroutine per tap does not preserve order.

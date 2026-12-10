@@ -1,6 +1,6 @@
 # ADR-0015: Phase 1 implementation deviations
 
-Status: Implemented, awaiting owner approval.
+Status: Accepted by the owner on 2026-12-10.
 
 Where the Phase 1 code differs from `docs/ARCHITECTURE.md`, and why.
 

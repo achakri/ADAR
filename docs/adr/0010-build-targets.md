@@ -1,6 +1,6 @@
 # ADR-0010: Shared modules target jvm and iOS; Android consumes the jvm variant
 
-Status: Proposed. This is a build decision, and Phase 1 task P1-01 verifies it.
+Status: Accepted by the owner on 2026-12-10.
 
 ## Context
 AGP 9 changes Android-in-KMP: libraries must use `com.android.kotlin.multiplatform.library`, and apps use built-in Kotlin. ADAR's shared modules contain no Android API usage. The only Android-specific code is the Compose adapter and the native inference adapter, which are separate Android modules. The machine has 16 GB of RAM, and every extra target multiplies compile time. Cached artifacts include the `-jvm` variants of coroutines and serialization; the Android-specific `kotlinx-coroutines-android` is not cached.

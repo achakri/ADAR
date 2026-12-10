@@ -1,6 +1,6 @@
 # ADR-0005: `ADARScreen<S, E>` has two type parameters; events are sealed classes
 
-Status: Proposed. It is a small deviation from the spec's DX example.
+Status: Accepted by the owner on 2026-12-10.
 
 ## Context
 The spec's §9 examples use `ADARScreen<AccountState>` together with `screen.send(AccountEvent.OnRefresh)` and Swift `screen.send(.refresh)`. With only `S`, `send` would have to accept any `ADARScreenEvent`, so a typo such as sending a ProfileEvent to the account screen would compile.

@@ -1,6 +1,6 @@
 # ADR-0012: Phase boundaries — READ_ONLY capabilities in Phase 1, mock inference in Phase 3
 
-Status: Proposed. It changes the spec §16 phase contents slightly.
+Status: Accepted by the owner on 2026-12-10.
 
 ## Context
 - The Phase 1 acceptance criterion is that a complete screen runs through ADAR. A real screen loads data, but capabilities are scheduled for Phase 2.

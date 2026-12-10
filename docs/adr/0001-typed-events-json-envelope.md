@@ -1,6 +1,6 @@
 # ADR-0001: Typed events at the edges, JsonElement in the envelope
 
-Status: Proposed. This resolves a tension inside the spec and needs approval.
+Status: Accepted by the owner on 2026-12-10.
 
 ## Context
 Spec §7 defines `ADAREventEnvelope.payload: JsonElement`. Spec §4.1 says "avoid untyped maps and arbitrary JSON as the main application contract", and §9 wants typed `send(AccountEvent.OnRefresh)`. Replay (§15), versioning (§7, rule 11) and validating model output all need a serializable form.

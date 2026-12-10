@@ -1,6 +1,6 @@
 # ADR-0017: Phase 3 implementation deviations
 
-Status: Implemented, awaiting owner approval.
+Status: Accepted by the owner on 2026-12-10.
 
 Where Phase 3 differs from `docs/ARCHITECTURE.md`.
 

@@ -12,7 +12,7 @@ Environment, which every command below assumes:
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 export ANDROID_HOME="$HOME/Library/Android/sdk"
-cd /Users/ayoubchakri/Projects/Draft/ADAR
+cd <repository root>
 ```
 
 Rules:
@@ -198,6 +198,8 @@ xcodebuild -project samples/ios-app/ADARSample.xcodeproj -scheme ADARSample \
 | R9 | The Foundation Models API in the iOS 26.5 simulator may need Apple Intelligence enabled on the host Mac | Use the mock in CI; validate on device in P4-01 |
 
 ## Decisions that need user approval before implementation starts
+
+Accepted on 2026-12-10, apart from the Android engine and the benchmark reference devices in item 15.
 
 1. **ADR-0001:** JsonElement envelope at the boundaries, typed at the edges.
 2. **ADR-0002:** reducer-first pipeline; strategies only for `Intent` events; strategies return proposals.

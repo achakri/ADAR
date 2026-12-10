@@ -1,6 +1,6 @@
 # ADR-0011: Reconciling spec names and small signature changes
 
-Status: Proposed. All of these are minor and need approval as a batch.
+Status: Accepted by the owner on 2026-12-10.
 
 | Spec | Design | Reason |
 |---|---|---|

@@ -1,6 +1,6 @@
 # ADR-0020: Versioning and migration
 
-Status: Implemented, awaiting owner approval.
+Status: Accepted by the owner on 2026-12-10.
 
 | Behaviour | Reason | Alternative considered |
 |---|---|---|

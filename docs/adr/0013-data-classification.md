@@ -1,6 +1,6 @@
 # ADR-0013: Data classification through `@SerialInfo` annotations; deny-by-default for cloud
 
-Status: Proposed.
+Status: Accepted by the owner on 2026-12-10.
 
 ## Context
 Spec §4.4 and §10 say that sensitive information must be classified and filtered before cloud inference, that tokens never reach prompts, and that sensitive data never reaches logs.

@@ -1,6 +1,6 @@
 # ADR-0008: `StateTransition` carries commands; capability results map back through screen-registered mappers
 
-Status: Proposed. It adds a field to the spec's `StateTransition`.
+Status: Accepted by the owner on 2026-12-10.
 
 ## Context
 The spec's `StateTransition<S>(state, effects)` has no way for a deterministic reducer to request a capability, such as "on Refresh, set loading and fetch details". The ADR-0002 pipeline needs reducers to emit work. Results must come back into the same screen as typed events.

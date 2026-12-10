@@ -1,6 +1,6 @@
 # ADR-0016: Phase 2 implementation deviations
 
-Status: Implemented, awaiting owner approval.
+Status: Accepted by the owner on 2026-12-10.
 
 Where Phase 2 differs from `docs/ARCHITECTURE.md`, mostly to close a gap the design left open.
 
