@@ -3,7 +3,7 @@ package io.adar.sample.android
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -17,6 +17,8 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SampleFlowTest {
     @get:Rule
+    // v2 queues UI work. The older rule resumes it on whatever thread published the state, and the runtime
+    // publishes from background threads, so composition would run on two threads at once.
     val compose = createAndroidComposeRule<MainActivity>()
 
     private fun waitForTag(tag: String) = compose.waitUntil(10_000) {

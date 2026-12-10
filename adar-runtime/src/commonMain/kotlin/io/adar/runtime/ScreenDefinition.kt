@@ -30,6 +30,7 @@ public class ScreenDefinition<P, S : ADARScreenState, E : ADARScreenEvent> inter
     internal val validator: StateValidator<S>?,
     internal val persistState: Boolean,
     internal val agentExposed: Boolean,
+    internal val agentDescription: String?,
     internal val classifier: ((E) -> EventClass)?,
     internal val agentEvents: Map<String, SerialDescriptor>,
     internal val intentFallback: ((E, ADARError) -> E?)?,
@@ -79,6 +80,9 @@ public class ScreenBuilder<P, S : ADARScreenState, E : ADARScreenEvent> internal
 
     /** Whether a proposal may navigate here. */
     public var agentExposed: Boolean = false
+
+    /** Tells a model what opening this screen is for. Trusted text written by the application. */
+    public var agentDescription: String? = null
 
     /** Marks which events are intents. Everything is deterministic unless this says otherwise. */
     public fun classify(classifier: (E) -> EventClass) {
@@ -131,7 +135,7 @@ public class ScreenBuilder<P, S : ADARScreenState, E : ADARScreenEvent> internal
         checkNotNull(initialState) { "Screen '${destination.id}' needs initialState { }" },
         checkNotNull(reducer) { "Screen '${destination.id}' needs a reducer { }" },
         resultMappers.toMap(), lifecycleMapper, validator, persistState,
-        agentExposed, classifier, agentEvents.toMap(), intentFallback, intentCompleted,
+        agentExposed, agentDescription, classifier, agentEvents.toMap(), intentFallback, intentCompleted,
     )
 }
 

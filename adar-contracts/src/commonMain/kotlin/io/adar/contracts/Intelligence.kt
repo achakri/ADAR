@@ -73,8 +73,8 @@ public data class InteractionStep(
     val error: ADARError?,
 )
 
-/** A destination id or event serial name, with its shape. */
-public data class SchemaRef(val id: String, val schema: SerialDescriptor)
+/** A destination id or event serial name, with its shape and, for a model, what it is for. */
+public data class SchemaRef(val id: String, val schema: SerialDescriptor, val description: String? = null)
 
 /** Proposes commands for an intent. It never executes them. */
 public interface ExecutionStrategy {

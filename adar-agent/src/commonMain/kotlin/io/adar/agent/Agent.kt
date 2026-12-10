@@ -227,7 +227,13 @@ public class ApplicationAgent(
             "destinations",
             buildJsonArray {
                 context.navigation.agentDestinations.forEach {
-                    add(buildJsonObject { put("id", it.id); put("params", it.schema.toJsonSchema()) })
+                    add(
+                        buildJsonObject {
+                            put("id", it.id)
+                            it.description?.let { text -> put("description", text) }
+                            put("params", it.schema.toJsonSchema())
+                        },
+                    )
                 }
             },
         )

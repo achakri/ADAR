@@ -14,7 +14,9 @@ final class AppEnvironment {
     init(restoredState: String?) {
         // Stands in for the real auth layer persisting its own session.
         let signedIn = UserDefaults.standard.bool(forKey: "signedIn")
-        runtime = SampleRuntimeKt.createSampleRuntime(signedIn: signedIn, restoredState: restoredState)
+        runtime = SampleRuntimeKt.createSampleRuntime(
+            signedIn: signedIn, restoredState: restoredState, engine: DeviceModelEngine.ifRequested()
+        )
         runtime.start()
         bridge = ADARPlatformBridge(runtime: runtime)
         navigator = ADARNavigator(bridge: bridge)

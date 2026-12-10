@@ -6,6 +6,8 @@ options:
 packages:
   ADARSwiftUI:
     path: ../../adar-ios/ADARSwiftUI
+  ADARNativeInference:
+    path: ../../adar-ios/ADARNativeInference
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -17,6 +19,7 @@ targets:
     sources: [Sources]
     dependencies:
       - package: ADARSwiftUI
+      - package: ADARNativeInference
     settings:
       base:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -36,7 +39,26 @@ targets:
     sources: [UITests]
     dependencies:
       - target: ADARSample
+      - package: ADARNativeInference
+  # The model package's tests, hosted in the app so they can run on a phone in the foreground.
+  ADARDeviceEval:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [../../adar-ios/ADARNativeInference/Tests/ADARNativeInferenceTests]
+    dependencies:
+      - target: ADARSample
+      - package: ADARNativeInference
 schemes:
+  ADARDeviceEval:
+    build:
+      targets:
+        ADARSample: all
+    test:
+      targets: [ADARDeviceEval]
+      environmentVariables:
+        - variable: ADAR_EVAL
+          value: "1"
+          isEnabled: true
   ADARSample:
     build:
       targets:

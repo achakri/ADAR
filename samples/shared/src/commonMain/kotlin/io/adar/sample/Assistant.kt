@@ -47,7 +47,8 @@ class TransactionCapabilities : CapabilityProvider {
     override val capabilities: List<Capability<*, *>> = listOf(
         object : Capability<TransactionsRequest, List<Transaction>> {
             override val descriptor = CapabilityDescriptor(
-                TransactionKeys.list, "List the recent transactions of an account", SideEffect.READ_ONLY,
+                TransactionKeys.list, "List the recent transactions of an account. accountId is acc-1 for the main account and acc-2 for savings",
+                SideEffect.READ_ONLY,
                 // The only capability a model may propose. Everything else is hidden from it.
                 agentExposure = AgentExposure.PROPOSABLE,
             )
@@ -77,7 +78,6 @@ data class AssistantState(
 @Serializable
 sealed class AssistantEvent : ADARScreenEvent {
     @Serializable @SerialName("assistant.ask") data class Ask(val text: String) : AssistantEvent()
-    @Serializable @SerialName("assistant.reply") data class Reply(val text: String) : AssistantEvent()
     @Serializable @SerialName("assistant.transactions")
     data class TransactionsLoaded(val transactions: List<Transaction>) : AssistantEvent()
     @Serializable @SerialName("assistant.done") data object Done : AssistantEvent()
@@ -88,8 +88,11 @@ val AssistantReducer = StateProjector<AssistantState, AssistantEvent> { state, e
     StateTransition(
         when (event) {
             is AssistantEvent.Ask -> AssistantState(thinking = true)
-            is AssistantEvent.Reply -> state.copy(reply = event.text)
-            is AssistantEvent.TransactionsLoaded -> state.copy(transactions = event.transactions)
+            // The application writes what the user reads. A model must never author account data.
+            is AssistantEvent.TransactionsLoaded -> state.copy(
+                transactions = event.transactions,
+                reply = "Here are your latest transactions",
+            )
             AssistantEvent.Done -> state.copy(thinking = false)
             AssistantEvent.Unavailable -> state.copy(
                 thinking = false,
@@ -125,8 +128,6 @@ fun sampleModel(latencyMillis: Long = 300): LocalInferenceProvider {
         val actions = when {
             "transaction" in asked && first ->
                 """[{"type":"invoke","capabilityId":"account.getTransactions","arguments":{"accountId":"acc-1"}}]"""
-            "transaction" in asked ->
-                """[{"type":"emit","eventType":"assistant.reply","payload":{"text":"Here are your latest transactions"}}]"""
             "savings" in asked && first ->
                 """[{"type":"navigate","destinationId":"account","params":{"accountId":"acc-2"}}]"""
             else -> "[]"

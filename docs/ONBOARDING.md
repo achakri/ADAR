@@ -50,7 +50,7 @@ A screen opts in. Events are deterministic unless `classify` says otherwise.
 
 ```kotlin
 classify { if (it is AssistantEvent.Ask) EventClass.Intent() else EventClass.Deterministic }
-agentEvents(AssistantEvent.Reply.serializer())   // the only events a proposal may send
+agentEvents(FilterEvent.Apply.serializer())      // the only events a proposal may send
 intentCompleted { AssistantEvent.Done }
 intentFallback { _, _ -> AssistantEvent.Unavailable }
 ```
@@ -62,6 +62,10 @@ intelligence {
     localProvider = myProvider
 }
 ```
+
+Do not give a model an event that carries free text the user will read. A real model will invent
+balances and transactions and present them as fact. Let capabilities supply data and reducers
+write the words. Give agent-exposed screens an `agentDescription`, or a model has only the id.
 
 A model may only use capabilities marked `AgentExposure.PROPOSABLE` and screens marked
 `agentExposed`. See `samples/shared/.../Assistant.kt`.
@@ -87,6 +91,11 @@ ADARNavHost(runtime) {
 4. Render with `ADARNavigationStack` and `ADARScreenHost` (see `ADARSampleApp.swift`).
 
 ## 4. Test
+
+For Compose UI tests use `androidx.compose.ui.test.junit4.v2`. The older rule resumes composition on
+the thread that published a state, and ADAR publishes from background threads, which crashes
+intermittently.
+
 
 ```kotlin
 @Test fun loads() = runADARTest({ sampleApp(SampleServices(FakeAuth(signedIn = true))) }) {

@@ -419,7 +419,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
             current.navigation.top?.destination,
             current.navigation.backStack.map { it.destination.id },
             definitions.values.filter { it.agentExposed }
-                .map { SchemaRef(it.screenId, it.destination.params.descriptor) },
+                .map { SchemaRef(it.screenId, it.destination.params.descriptor, it.agentDescription) },
         )
     }
 

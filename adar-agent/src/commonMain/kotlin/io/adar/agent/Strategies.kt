@@ -89,6 +89,9 @@ public class IntelligenceBuilder internal constructor() {
     public var cloudProvider: CloudInferenceProvider? = null
     public var cloudPolicy: CloudPolicy = CloudPolicy()
     public var contextBudget: ContextBudget = ContextBudget()
+
+    /** How long the on-device model may take; null keeps the routing default of 2 seconds. */
+    public var localTimeout: Duration? = null
     public var escalationThreshold: Double = 0.7
     public var templates: PromptTemplates = PromptTemplates.Default
 }
@@ -108,7 +111,7 @@ public fun ADARConfigBuilder.intelligence(configure: IntelligenceBuilder.() -> U
     routing = RoutingConfig(
         cloudPolicy = settings.cloudPolicy,
         deviceTier = routing.deviceTier,
-        localTimeout = routing.localTimeout,
+        localTimeout = settings.localTimeout ?: routing.localTimeout,
         cloudTimeout = routing.cloudTimeout,
         maxCloudCallsPerSession = routing.maxCloudCallsPerSession,
     )

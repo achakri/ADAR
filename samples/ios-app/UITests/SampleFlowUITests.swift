@@ -1,3 +1,4 @@
+import ADARNativeInference
 import XCTest
 
 @MainActor
@@ -63,6 +64,19 @@ final class SampleFlowUITests: XCTestCase {
         XCTAssertTrue(signOut.waitForExistence(timeout: 10))
         signOut.tap()
         XCTAssertTrue(signIn.waitForExistence(timeout: 10))
+    }
+
+    /// Runs the real on-device model through the whole stack. The phrase is one it handles reliably.
+    func testTheDeviceModelAnswersThroughTheRuntime() throws {
+        try XCTSkipUnless(ADARFoundationModel().isAvailable, "No on-device model here")
+        let app = XCUIApplication()
+        app.launchArguments = ["-signedIn", "YES", "-deviceModel", "YES"]
+        app.launch()
+        let assistant = app.buttons["Assistant"]
+        XCTAssertTrue(assistant.waitForExistence(timeout: 10))
+        assistant.tap()
+        ask(app, "show my transactions")
+        XCTAssertTrue(app.staticTexts["Coffee  -3.50 EUR"].waitForExistence(timeout: 60))
     }
 
     private func ask(_ app: XCUIApplication, _ question: String) {

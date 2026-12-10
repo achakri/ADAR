@@ -2,6 +2,10 @@ package io.adar.sample
 
 import io.adar.contracts.CapabilityResult
 import io.adar.inference.LocalInferenceProvider
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration
+import io.adar.inference.NativeLocalInferenceProvider
+import io.adar.inference.NativeInferenceEngine
 import io.adar.contracts.EventClass
 import io.adar.agent.intelligence
 import io.adar.agent.ExecutionMode
@@ -41,6 +45,8 @@ object SampleScreens {
     val account = screenDefinition(AccountDestination, AccountState.serializer(), AccountEvent.serializer()) {
         access = signedIn
         agentExposed = true
+        agentDescription = "Open the screen of one account to see its details. " +
+            "accountId is acc-1 for the main account and acc-2 for savings"
         initialState { params -> AccountState(params.accountId) }
         reducer(AccountReducer)
         onLifecycle { if (it == ScreenLifecycle.APPEAR) AccountEvent.Appeared else null }
@@ -57,7 +63,6 @@ object SampleScreens {
         initialState { AssistantState() }
         reducer(AssistantReducer)
         classify { if (it is AssistantEvent.Ask) EventClass.Intent() else EventClass.Deterministic }
-        agentEvents(AssistantEvent.Reply.serializer())
         intentCompleted { AssistantEvent.Done }
         intentFallback { _, _ -> AssistantEvent.Unavailable }
         onResult(TransactionKeys.list) { result ->
@@ -122,6 +127,8 @@ class SampleServices(
     val profile: FakeProfileRepository = FakeProfileRepository(),
     /** Null runs the sample with no AI at all. */
     val model: LocalInferenceProvider? = sampleModel(),
+    /** Real models need far longer than the scripted one, above all on first use. */
+    val modelTimeout: Duration? = null,
 )
 
 fun ADARConfigBuilder.sampleApp(services: SampleServices) {
@@ -141,6 +148,7 @@ fun ADARConfigBuilder.sampleApp(services: SampleServices) {
         intelligence {
             executionMode = ExecutionMode.LOCAL
             localProvider = model
+            localTimeout = services.modelTimeout
         }
     }
     registerCapability(AuthCapabilities(services.auth))
@@ -149,8 +157,23 @@ fun ADARConfigBuilder.sampleApp(services: SampleServices) {
     registerCapability(ProfileCapabilities(services.profile))
 }
 
-/** The whole sample application. Everything but the assistant screen is deterministic. */
-fun createSampleRuntime(signedIn: Boolean, restoredState: String?): ADARApplicationRuntime = ADAR.create {
-    sampleApp(SampleServices(auth = FakeAuth(signedIn)))
+/**
+ * The whole sample application. Everything but the assistant screen is deterministic.
+ *
+ * @param engine a platform's on-device model; without one the scripted model is used.
+ */
+fun createSampleRuntime(
+    signedIn: Boolean,
+    restoredState: String?,
+    engine: NativeInferenceEngine? = null,
+): ADARApplicationRuntime = ADAR.create {
+    val auth = FakeAuth(signedIn)
+    sampleApp(
+        if (engine == null) {
+            SampleServices(auth = auth)
+        } else {
+            SampleServices(auth = auth, model = NativeLocalInferenceProvider(engine), modelTimeout = 30.seconds)
+        },
+    )
     this.restoredState = restoredState
 }
