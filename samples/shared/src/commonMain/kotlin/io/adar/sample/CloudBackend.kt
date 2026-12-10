@@ -62,3 +62,6 @@ class BackendInferenceProvider(private val transport: BackendTransport) : CloudI
         return InferenceResult.Success(output, info, started.elapsedNow().inWholeMilliseconds)
     }
 }
+
+/** A plain HTTP client for the sample. A real application uses its own, with TLS and the session credential. */
+expect fun httpTransport(url: String): BackendTransport

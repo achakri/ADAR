@@ -15,7 +15,8 @@ final class AppEnvironment {
         // Stands in for the real auth layer persisting its own session.
         let signedIn = UserDefaults.standard.bool(forKey: "signedIn")
         runtime = SampleRuntimeKt.createSampleRuntime(
-            signedIn: signedIn, restoredState: restoredState, engine: DeviceModelEngine.ifRequested()
+            signedIn: signedIn, restoredState: restoredState, engine: DeviceModelEngine.ifRequested(),
+            backendUrl: Self.stubURL()
         )
         runtime.start()
         bridge = ADARPlatformBridge(runtime: runtime)
@@ -30,6 +31,17 @@ final class AppEnvironment {
             Task { @MainActor in self?.bridge.connectivity(state: online ? .online : .offline) }
         }
         network.start(queue: .global(qos: .utility))
+    }
+}
+
+extension AppEnvironment {
+    /// Opt-in with `-cloudStub YES`, debug builds only. Reaches the Mac from the simulator, not from a phone.
+    static func stubURL() -> String? {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "cloudStub") ? "http://127.0.0.1:8787/inference" : nil
+        #else
+        nil
+        #endif
     }
 }
 

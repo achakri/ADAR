@@ -13,7 +13,10 @@ fun startStub(port: Int, onRequest: (headers: Set<String>, body: String) -> Unit
     server.createContext("/inference") { exchange ->
         val body = exchange.requestBody.readBytes().decodeToString()
         onRequest(exchange.requestHeaders.keys.map { it.lowercase() }.toSet(), body)
-        val reply = if ("\"step\":0" in body && "transaction" in body.substringAfter("\"trigger\"")) TRANSACTIONS else DONE
+        val asked = body.substringAfter("\"trigger\"")
+        // "money" is a phrase the app's own keyword rule does not know, which shows the answer came from here.
+        val wanted = "transaction" in asked || "money" in asked
+        val reply = if ("\"step\":0" in body && wanted) TRANSACTIONS else DONE
         val bytes = reply.encodeToByteArray()
         exchange.responseHeaders.add("Content-Type", "application/json")
         exchange.sendResponseHeaders(200, bytes.size.toLong())

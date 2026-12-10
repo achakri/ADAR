@@ -54,7 +54,7 @@ Android needs `local.properties` with `sdk.dir`.
 ## Known limitations
 
 - Apple's on-device model chose the right action in 6 of 8 unseen phrases on an iPhone 15 Pro, and 3 of 8 on a Mac ([evaluation](docs/benchmarks/inference-eval.md)). The samples use a scripted model by default. Android has no engine.
-- The cloud proxy path is tested against a local stub from the JVM; the sample apps do not configure a cloud provider.
+- The cloud path works in both sample apps against a [local stand-in](samples/backend-stub/README.md). It has never run against a real backend or model, over TLS, or with a session credential.
 - Both apps report connectivity, but no UI test observes it and no airplane-mode test exists.
 - Prompt-injection protection holds structurally (a mock that obeys the attack, and three attempts on Apple's model), but has not been tested broadly.
 - The sample UI tests run with the mock enabled; the no-model keyword fallback is covered by shared tests only.

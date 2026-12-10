@@ -1,5 +1,6 @@
 package io.adar.sample.android
 
+import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,13 +13,20 @@ import io.adar.sample.SampleScreens
 
 private const val STATE_KEY = "adar.state"
 
+/** The development machine, as the emulator sees it. */
+private const val STUB_URL = "http://10.0.2.2:8787/inference"
+
 class MainActivity : ComponentActivity() {
     private lateinit var bridge: ADARPlatformBridge
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val (runtime, platform) = (application as SampleApplication).runtime(savedInstanceState?.getString(STATE_KEY))
+        // Opt-in, debug builds only: `adb shell am start -n …/.MainActivity --ez cloudStub true`.
+        val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        val backendUrl = STUB_URL.takeIf { debuggable && intent.getBooleanExtra("cloudStub", false) }
+        val (runtime, platform) =
+            (application as SampleApplication).runtime(savedInstanceState?.getString(STATE_KEY), backendUrl)
         bridge = platform
         setContent {
             MaterialTheme {

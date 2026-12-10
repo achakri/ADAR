@@ -17,16 +17,16 @@ import io.adar.sample.createSampleRuntime
 
 /** The runtime lives as long as the process, so it survives configuration changes on its own. */
 class SampleApplication : Application() {
-    private var current: Pair<ADARApplicationRuntime, ADARPlatformBridge>? = null
+    private val runtimes = mutableMapOf<String?, Pair<ADARApplicationRuntime, ADARPlatformBridge>>()
 
     /** Created by the first activity, which is the one holding any saved state after process death. */
-    fun runtime(restoredState: String?): Pair<ADARApplicationRuntime, ADARPlatformBridge> =
-        current ?: create(restoredState).also { current = it }
+    fun runtime(restoredState: String?, backendUrl: String?): Pair<ADARApplicationRuntime, ADARPlatformBridge> =
+        runtimes.getOrPut(backendUrl) { create(restoredState, backendUrl) }
 
-    private fun create(restoredState: String?): Pair<ADARApplicationRuntime, ADARPlatformBridge> {
+    private fun create(restoredState: String?, backendUrl: String?): Pair<ADARApplicationRuntime, ADARPlatformBridge> {
         // Stands in for the real auth layer persisting its own session.
         val auth = getSharedPreferences("auth", MODE_PRIVATE)
-        val runtime = createSampleRuntime(auth.getBoolean("signedIn", false), restoredState)
+        val runtime = createSampleRuntime(auth.getBoolean("signedIn", false), restoredState, backendUrl = backendUrl)
         runtime.start()
         val bridge = ADARPlatformBridge(runtime)
         bridge.watchApplication { state ->

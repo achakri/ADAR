@@ -81,6 +81,23 @@ final class SampleFlowUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Coffee  -3.50 EUR"].waitForExistence(timeout: 60))
     }
 
+    /// Needs `./gradlew :samples:backend-stub:run` on this Mac; skipped without it.
+    func testAQuestionOnlyTheBackendUnderstandsIsAnswered() async throws {
+        var probe = URLRequest(url: URL(string: "http://127.0.0.1:8787/inference")!, timeoutInterval: 2)
+        probe.httpMethod = "POST"
+        let running = (try? await URLSession.shared.data(for: probe)) != nil
+        try XCTSkipUnless(running, "Backend stub is not running")
+        let app = XCUIApplication()
+        app.launchArguments = ["-signedIn", "YES", "-cloudStub", "YES"]
+        app.launch()
+        let assistant = app.buttons["Assistant"]
+        XCTAssertTrue(assistant.waitForExistence(timeout: 10))
+        assistant.tap()
+        // No keyword rule knows this phrase, so an answer can only have come from the backend.
+        ask(app, "where did my money go")
+        XCTAssertTrue(app.staticTexts["Coffee  -3.50 EUR"].waitForExistence(timeout: 20))
+    }
+
     private func ask(_ app: XCUIApplication, _ question: String) {
         let field = app.textFields["question"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
