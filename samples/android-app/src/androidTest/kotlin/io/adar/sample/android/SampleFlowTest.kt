@@ -1,10 +1,13 @@
 package io.adar.sample.android
 
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -16,29 +19,51 @@ class SampleFlowTest {
     val compose = createAndroidComposeRule<MainActivity>()
 
     private fun waitForTag(tag: String) = compose.waitUntil(10_000) {
-        compose.onAllNodes(androidx.compose.ui.test.hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
+        compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
     }
 
     private fun waitForText(text: String) = compose.waitUntil(10_000) {
-        compose.onAllNodes(androidx.compose.ui.test.hasText(text)).fetchSemanticsNodes().isNotEmpty()
+        compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
     }
 
+    private fun back() = compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+
     @Test
-    fun browseRefreshAndGoBack() {
+    fun signInBrowsePayAndSignOut() {
+        waitForText("Sign in")
+        compose.onNodeWithText("Sign in").performClick()
+
         waitForTag("account-acc-1")
         compose.onNodeWithTag("account-acc-1").performClick()
-
         waitForText("1250.50 EUR")
         compose.onNodeWithText("Refresh").performClick()
         waitForText("1250.51 EUR")
         compose.onNodeWithTag("balance").assertTextEquals("1250.51 EUR")
 
-        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        back()
         waitForTag("account-acc-1")
         compose.onNodeWithTag("loading").assertDoesNotExist()
-
-        // The failing account shows its error state.
         compose.onNodeWithTag("account-acc-error").performClick()
         waitForTag("error")
+        back()
+
+        // Declining the confirmation sends nothing; confirming sends the payment.
+        waitForText("New payment")
+        compose.onNodeWithText("New payment").performClick()
+        waitForTag("amount")
+        compose.onNodeWithTag("amount").performTextInput("12.50")
+        compose.onNodeWithTag("pay").performClick()
+        waitForText("Pay 12.50 EUR")
+        compose.onNodeWithText("Cancel").performClick()
+        waitForText("Payment not sent")
+        compose.onNodeWithTag("pay").performClick()
+        waitForText("Pay 12.50 EUR")
+        compose.onNodeWithText("Confirm").performClick()
+        waitForText("Payment sent")
+        back()
+
+        waitForText("Sign out")
+        compose.onNodeWithText("Sign out").performClick()
+        waitForText("Sign in")
     }
 }

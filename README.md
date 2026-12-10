@@ -2,7 +2,7 @@
 
 A Kotlin Multiplatform runtime that takes over what ViewModels do: events, state, workflows and navigation. SwiftUI and Compose stay native and state-driven. AI is optional and arrives in later phases.
 
-**Status: Phase 1 (runtime foundation).** No AI yet, and only read-only capabilities run.
+**Status: Phase 2 (capability architecture).** Authorized, confirmed and idempotent operations work. No AI yet.
 
 | Document | Contents |
 |---|---|
@@ -30,9 +30,9 @@ Android needs `local.properties` with `sdk.dir`.
 
 ## Known limitations
 
-- Only `READ_ONLY` capabilities run; anything with side effects is denied until Phase 2.
-- Logging out does not yet remove screens already on the back stack (Phase 2). Do not rely on Phase 1 for protected content.
-- No restoration after process death (Phase 2).
-- No policy engine, confirmation, idempotency, retries or deep links (Phase 2).
 - No agent, context or inference (Phases 3 and 4).
+- Authorization in the app is not a substitute for the server's: the backend must enforce permissions and idempotency keys.
+- Session expiry is checked when something is attempted, not by a timer.
+- `AuditPolicy.METADATA_WITH_REDACTED_INPUT` records metadata only.
+- `InteractionCompleted` telemetry is declared but not emitted.
 - Performance has been measured on a desktop JVM only, not on devices (Phase 5).

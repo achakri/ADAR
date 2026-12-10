@@ -17,5 +17,6 @@
 | [0013](0013-data-classification.md) | `@Classified` + deny-by-default cloud | Proposed |
 | [0014](0014-ios-sample-project-generation.md) | XcodeGen for the iOS sample | Proposed |
 | [0015](0015-phase1-implementation-deviations.md) | Phase 1 implementation deviations | Implemented, needs approval |
+| [0016](0016-phase2-implementation-deviations.md) | Phase 2 implementation deviations | Implemented, needs approval |
 
 "Proposed" means the ADR deviates from or interprets the spec and needs the owner's approval before its phase starts. The implementer follows proposed ADRs unless they are rejected.

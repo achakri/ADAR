@@ -3,6 +3,7 @@ package io.adar.sample.android
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -26,7 +28,7 @@ import io.adar.sample.AccountState
 import io.adar.sample.HomeEvent
 import io.adar.sample.HomeState
 
-private val page = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)
+internal val page = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)
 
 @Composable
 fun HomeRoute(screen: ADARScreen<HomeState, HomeEvent>) {
@@ -34,6 +36,11 @@ fun HomeRoute(screen: ADARScreen<HomeState, HomeEvent>) {
 
     Column(page, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Accounts", style = MaterialTheme.typography.headlineMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { screen.send(HomeEvent.NewPayment) }) { Text("New payment") }
+            TextButton(onClick = { screen.send(HomeEvent.OpenProfile) }) { Text("Profile") }
+            TextButton(onClick = { screen.send(HomeEvent.SignOut) }) { Text("Sign out") }
+        }
         if (state.isLoading) CircularProgressIndicator(Modifier.testTag("loading"))
         state.error?.let {
             Text(it, color = MaterialTheme.colorScheme.error)

@@ -17,3 +17,5 @@ Where the Phase 1 code differs from `docs/ARCHITECTURE.md`, and why.
 | `StrategyKind` declared in Phase 1 | `ADARExecutionResult` refers to it | Remove the field until Phase 3 |
 | `assertStableSerialNames` checks names only | Round trips need instances; covered by explicit tests | Reflection (not available in common code) |
 | Compose BOM 2026.06.00, lifecycle 2.10.0, navigation3 1.1.2 | Newer releases require compileSdk 37, which is not installed | Install SDK 37 and move up |
+
+Superseded by Phase 2: access checks now live in `adar-security`, `RuntimeLimits` has all the fields in use, and `ADARSwiftUI` effects changed (ADR-0016).

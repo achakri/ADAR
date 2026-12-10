@@ -29,6 +29,21 @@ runtime.start()
 
 To navigate, return `ADARCommand.Navigate(NavigationRequest.Push(...))` from a reducer.
 
+## Capabilities, authorization and side effects
+
+| Descriptor setting | Effect |
+|---|---|
+| `access` (default: authenticated) | Checked before input is decoded. Use `AccessRequirement.None` only on purpose |
+| `sideEffect = READ_ONLY` | Cancelled with its screen; may declare `retry` |
+| Any other side effect | Runs outside the screen, survives it, appears in `applicationState.operations` |
+| `FINANCIAL_OR_IRREVERSIBLE` | Always confirmed, and the command must carry an `idempotencyKey` |
+
+- The idempotency key identifies the user's intent (for example a payment draft), not the tap. Your backend must enforce it.
+- A confirmation arrives as `ADARBuiltInEffect.ConfirmationRequired`; answer with `resolveConfirmation`.
+- A timeout or exception after submitting means the outcome is unknown. Do not report it as failed; retry only with the same key. `samples/shared/.../Payments.kt` shows this.
+- Set `unauthenticatedDestination` and a `sessionProvider`. Signing out or switching user discards every screen.
+- To survive process death, set `persistState = true`, mark in-flight flags `@Transient`, store `bridge.saveState()` and pass it back as `restoredState`.
+
 ## 2. Android
 
 Create the runtime in `Application.onCreate`, forward process lifecycle to `ADARPlatformBridge`, then:
@@ -52,7 +67,7 @@ ADARNavHost(runtime) {
 ## 4. Test
 
 ```kotlin
-@Test fun loads() = runADARTest({ sampleApp(FakeAccountRepository()) }) {
+@Test fun loads() = runADARTest({ sampleApp(SampleServices(FakeAuth(signedIn = true))) }) {
     screen(SampleScreens.home).lifecycle(ScreenLifecycle.APPEAR)
     awaitIdle()
 }
