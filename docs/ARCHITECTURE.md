@@ -701,7 +701,6 @@ data class ADARDispatchers(val main: CoroutineDispatcher, val default: Coroutine
 data class RuntimeLimits(
     val maxConcurrentOperations: Int = 8,
     val dedupWindow: Int = 512,
-    val laneQueueWarning: Int = 64,
     val confirmationTimeout: Duration = 2.minutes,
     val maxAgentSteps: Int = 4,
     val retainedOperations: Int = 20,
@@ -948,7 +947,7 @@ Scopes and jobs:
 
 ```
 runtimeScope = CoroutineScope(SupervisorJob() + dispatchers.default + CoroutineExceptionHandler(→ telemetry))
-├── appLane            (launch; consumes Channel<LaneMessage>(UNLIMITED))
+├── appLane            (launch; consumes Channel<AppMessage>(UNLIMITED))
 ├── operationsScope    (SupervisorJob child) ── side-effecting capability jobs (REVERSIBLE/SENSITIVE/FINANCIAL)
 └── instanceScope[id]  (SupervisorJob child, one per back-stack entry)
      ├── lane          (consumes Channel<LaneMessage>(UNLIMITED))
@@ -961,7 +960,7 @@ runtimeScope = CoroutineScope(SupervisorJob() + dispatchers.default + CoroutineE
 - **Concurrency limits.**
   - `Semaphore(limits.maxConcurrentOperations)` around `Capability.execute`.
   - Inference concurrency is 1 for local and 2 for cloud, each with its own semaphore inside the agent strategies.
-  - Lane depth above `laneQueueWarning` logs a warning to telemetry. Nothing is dropped.
+  - The queue is unbounded and nothing warns about its depth. Nothing is dropped.
 - **Cancellation by `correlationId`** (`runtime.cancel` / `ADARScreen.cancel`). `ExecutionManager` looks up the jobs tracked for that id and handles each by type:
 
   | Job state | Action | Delivered to the screen? |
@@ -983,7 +982,7 @@ runtimeScope = CoroutineScope(SupervisorJob() + dispatchers.default + CoroutineE
   1. Operations that are queued or awaiting confirmation and belong to an older epoch are cancelled (`SESSION_INVALID`).
   2. Running side effects continue.
   3. If the change is to `Anonymous` and `unauthenticatedDestination != null`, the runtime runs `ResetTo(unauthenticatedDestination)`, which disposes every instance.
-  4. The idempotency cache and the agent interaction history are cleared.
+  4. When the user changes, the idempotency cache is cleared and the agent budget reset.
 - **Background.** On BACKGROUND, the runtime cancels in-flight agent interactions, and they take the fallback path. Lanes and capability jobs continue, because the OS decides process suspension. On FOREGROUND, the top screen gets nothing automatically; adapters send `ScreenLifecycle.APPEAR` again when the UI really reappears.
 - **Shutdown.** In order:
   1. New posts are rejected.
@@ -1053,7 +1052,7 @@ Invariant: no error path writes state except through a reducer handling a typed 
 `ExecutionManager.run(command, origin, originInstanceId, correlationId, commandEpoch)` handles each `ADARCommand.Invoke` in exactly this order. Steps are ordered cheap-to-expensive, and every denial comes before the system touches input or the user.
 
 1. **Resolve** the capability by id. If it is unknown, the result is `Deny(UNKNOWN_CAPABILITY)`, which is deny-by-default.
-2. **Phase-1 guard.** Until Phase 2 lands, anything that is not READ_ONLY is denied with `AUTHORIZER_DENIED`.
+2. *(Removed in Phase 2.)*
 3. **`PolicyEngine.authorize`:**
    1. Session validity: `commandEpoch == currentEpoch`, and the session is not expired. Otherwise `SESSION_INVALID`.
    2. Authentication: `access.authentication`, which may need `RECENTLY_AUTHENTICATED` within the max age.

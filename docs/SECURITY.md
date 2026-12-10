@@ -39,6 +39,9 @@ server side.
 - **Results of model-chosen calls are handled with application authority.** If a model invokes a
   permitted capability and your result mapper then issues commands, those commands are yours, although
   the model chose the arguments. Financial operations are still confirmed.
+- **A screen a model opens loads with application authority**, using parameters the model chose. Mark a
+  screen `agentExposed` only if whatever it does for any parameters is acceptable, and check ownership of
+  those parameters on your server.
 - Event type and route strings supplied by a host appear in telemetry.
 - Recordings hold state hashes that could be guessed for very small states. Treat them as sensitive.
 - Session expiry is checked when something is attempted, not on a timer.
