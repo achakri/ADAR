@@ -20,6 +20,12 @@ if (project.name.startsWith("adar-")) {
                 name = "build"
                 url = uri(rootProject.layout.buildDirectory.dir("repo"))
             }
+            // Credentials are read only when publishing here, from githubUsername and githubPassword.
+            maven {
+                name = "github"
+                url = uri("https://maven.pkg.github.com/achakri/ADAR")
+                credentials(PasswordCredentials::class)
+            }
         }
         publications.withType<MavenPublication>().configureEach {
             pom {

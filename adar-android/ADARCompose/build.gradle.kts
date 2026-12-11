@@ -38,6 +38,11 @@ publishing {
             name = "build"
             url = uri(rootProject.layout.buildDirectory.dir("repo"))
         }
+        maven {
+            name = "github"
+            url = uri("https://maven.pkg.github.com/achakri/ADAR")
+            credentials(PasswordCredentials::class)
+        }
     }
     publications {
         register<MavenPublication>("release") {
