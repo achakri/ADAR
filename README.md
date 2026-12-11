@@ -8,6 +8,7 @@ A Kotlin Multiplatform runtime that takes over what ViewModels do: events, state
 |---|---|
 | [docs/ONBOARDING.md](docs/ONBOARDING.md) | Build a screen on both platforms |
 | [docs/MIGRATING_FROM_VIEWMODEL.md](docs/MIGRATING_FROM_VIEWMODEL.md) | Moving off ViewModels, and what is not supported |
+| [docs/PUBLISHING.md](docs/PUBLISHING.md) | Installing ADAR as a package |
 | [docs/VERSIONING.md](docs/VERSIONING.md) | Data migration and API checks |
 | [docs/SECURITY.md](docs/SECURITY.md) | Threat model and known gaps |
 | [docs/SPEC.md](docs/SPEC.md) | Requirements |

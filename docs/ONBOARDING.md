@@ -4,7 +4,8 @@ The working example is `samples/shared`, `samples/android-app` and `samples/ios-
 
 ## Using ADAR from your own repository
 
-ADAR is not published. Check it out next to your project and build it as part of yours:
+Either install it as a package ([PUBLISHING.md](PUBLISHING.md)), or, while changing ADAR itself, check it
+out next to your project and build it as part of yours:
 
 ```kotlin
 // settings.gradle.kts
