@@ -43,3 +43,30 @@ class RenderBenchmark(rows: Int) {
     }.also { it.start() }
     val instanceId: String = runtime.applicationState.value.navigation.top!!.instanceId
 }
+
+/** For measuring a long list whose rows move: each tick the last row comes to the front, renamed. */
+@Serializable
+data class RenderItem(val id: Int, val title: String)
+
+@Serializable
+data class ReorderState(val tick: Int = 0, val items: List<RenderItem> = emptyList()) : ADARScreenState
+
+private fun reorderScreenWith(rows: Int) =
+    screenDefinition(RenderDestination, ReorderState.serializer(), RenderEvent.serializer()) {
+        initialState { ReorderState(items = List(rows) { RenderItem(it, "Row $it") }) }
+        reducer { state, event ->
+            val index = (event as RenderEvent.Tick).index
+            val moved = state.items.last().let { it.copy(title = "Row ${it.id}, update $index") }
+            StateTransition(ReorderState(index, listOf(moved) + state.items.dropLast(1)))
+        }
+    }
+
+class ReorderBenchmark(rows: Int) {
+    val screen = reorderScreenWith(rows)
+    val runtime: ADARApplicationRuntime = ADAR.create {
+        applicationId = "bench"
+        startDestination = RenderDestination()
+        registerScreen(screen)
+    }.also { it.start() }
+    val instanceId: String = runtime.applicationState.value.navigation.top!!.instanceId
+}

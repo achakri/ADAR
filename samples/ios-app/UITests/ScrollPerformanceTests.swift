@@ -24,6 +24,18 @@ final class ScrollPerformanceTests: XCTestCase {
         try measureScrolling("plain")
     }
 
+    func testScrollingReorderPlain() throws {
+        try measureScrolling("reorder-plain")
+    }
+
+    func testScrollingReorderById() throws {
+        try measureScrolling("reorder-id")
+    }
+
+    func testScrollingReorderCopied() throws {
+        try measureScrolling("reorder-copied")
+    }
+
     private func measureScrolling(_ mode: String) throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["ADAR_SCROLL"] == "1", "Run the ADARScroll scheme")
         let app = XCUIApplication()
@@ -39,5 +51,6 @@ final class ScrollPerformanceTests: XCTestCase {
             stopMeasuring()
             for _ in 0..<3 { list.swipeDown(velocity: .fast) }
         }
+        XCTAssertNotEqual(app.staticTexts["tick"].label, "Update 0")
     }
 }

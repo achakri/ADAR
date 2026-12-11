@@ -64,8 +64,23 @@ the rows themselves are not what stutters.
 Readings are noisy: plain SwiftUI averaged 0 ms/s in an earlier run of five scrolls. Treat differences of
 about 6 ms/s as no difference, which includes the last row of the table.
 
-Position only suits lists whose rows do not move. For rows that are inserted or reordered, no good remedy
-has been measured: identifying by a field of a Kotlin object was not tested.
+Position only suits lists whose rows do not move. For rows that do, identify them by an ID field.
+
+### Rows that move
+
+The same phone and method, with the last of the 1,000 rows moving to the top, renamed, on every update.
+
+| List | Hitch ratio, average | Range | Hitches per scroll |
+|---|---|---|---|
+| Plain SwiftUI | 49 ms/s | 27 to 62 | 7.8 |
+| Through ADAR, identified by the Kotlin object's ID field | 38 ms/s | 0 to 69 | 6.4 |
+| Through ADAR, copied into Swift values first | 51 ms/s | 0 to 90 | 8.2 |
+
+All three stutter. **ADAR adds nothing measurable here**: moving rows in a list this long, ten times a
+second, is expensive in SwiftUI itself. The spread is too wide to rank the three. Identifying by an ID
+field (`List(state.items, id: \.id)`) needs no copying.
+
+Only a move of one row was measured, not insertion or removal.
 
 Run the `ADARScroll` scheme on a device.
 

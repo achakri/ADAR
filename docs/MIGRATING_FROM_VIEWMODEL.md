@@ -89,8 +89,8 @@ The I/O is a capability, and the screen definition joins them. The complete vers
 - **Events are data.** They need `@SerialName`, and renaming one is a schema change
   ([VERSIONING.md](VERSIONING.md)).
 - **In SwiftUI, do not identify rows by values from Kotlin state.** `List(state.rows, id: \.self)` made a
-  changing 1,000-row list stutter. For rows that stay put, use `List(rows.indices, id: \.self)`
-  ([measurements](benchmarks/runtime-device.md)).
+  changing 1,000-row list stutter. Identify rows by an ID field (`id: \.id`), or by position
+  (`rows.indices`) if they never move ([measurements](benchmarks/runtime-device.md)).
 
 ## Live data
 

@@ -7,12 +7,17 @@ private let updateEvery = Duration.milliseconds(100)
 
 /// A long list that changes while it is scrolled. `-scrollBenchmark adar` drives it through ADAR,
 /// `-scrollBenchmark plain` does the same in SwiftUI alone, as the comparison. `converted`, `indexed`
-/// and `detached` isolate parts of the cost of `adar`.
+/// and `detached` isolate parts of the cost of `adar`. The `reorder-` modes move a row on every update.
 struct ScrollBenchmarkView: View {
     let mode: String
 
     var body: some View {
-        if mode == "plain" { PlainList() } else { RuntimeList(mode: mode) }
+        switch mode {
+        case "plain": PlainList()
+        case "reorder-plain": PlainReorderList()
+        case "reorder-id", "reorder-copied": ReorderList(copy: mode == "reorder-copied")
+        default: RuntimeList(mode: mode)
+        }
     }
 }
 
@@ -102,5 +107,82 @@ private struct Rows: View {
                 List(rows, id: \.self) { Text($0) }.accessibilityIdentifier("rows")
             }
         }
+    }
+}
+
+private struct Item: Identifiable {
+    let id: Int32
+    var title: String
+}
+
+private struct ItemRows: View {
+    let tick: Int
+    let items: [Item]
+
+    var body: some View {
+        VStack {
+            Text("Update \(tick)").accessibilityIdentifier("tick")
+            List(items) { Text($0.title) }.accessibilityIdentifier("rows")
+        }
+    }
+}
+
+private struct PlainReorderList: View {
+    @State private var tick = 0
+    @State private var items = (0..<Int32(rowCount)).map { Item(id: $0, title: "Row \($0)") }
+
+    var body: some View {
+        ItemRows(tick: tick, items: items)
+            .task {
+                while !Task.isCancelled {
+                    tick += 1
+                    var moved = items.removeLast()
+                    moved.title = "Row \(moved.id), update \(tick)"
+                    items.insert(moved, at: 0)
+                    try? await Task.sleep(for: updateEvery)
+                }
+            }
+    }
+}
+
+private struct ReorderList: View {
+    let copy: Bool
+    @State private var benchmark = ReorderBenchmark(rows: Int32(rowCount))
+
+    var body: some View {
+        let benchmark = benchmark
+        ADARScreenHost({ .attach(benchmark.screen, runtime: benchmark.runtime, instanceId: benchmark.instanceId) }) {
+            ReorderContent(screen: $0, copy: copy)
+        }
+    }
+}
+
+private struct ReorderContent: View {
+    @ObservedObject var screen: ADARScreen<ReorderState, RenderEvent>
+    let copy: Bool
+
+    @ViewBuilder private var content: some View {
+        let tick = Int(screen.state.tick)
+        if copy {
+            // Swift values made from the Kotlin ones, so SwiftUI works with its own types only.
+            ItemRows(tick: tick, items: screen.state.items.map { Item(id: $0.id, title: $0.title) })
+        } else {
+            VStack {
+                Text("Update \(tick)").accessibilityIdentifier("tick")
+                List(screen.state.items, id: \.id) { Text($0.title) }.accessibilityIdentifier("rows")
+            }
+        }
+    }
+
+    var body: some View {
+        content
+            .task {
+                var index: Int32 = 0
+                while !Task.isCancelled {
+                    index += 1
+                    screen.send(RenderEvent.Tick(index: index))
+                    try? await Task.sleep(for: updateEvery)
+                }
+            }
     }
 }
