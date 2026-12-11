@@ -78,7 +78,8 @@ newer Kotlin.
 
 ## Before making it public
 
-- There is **no license**. Without one, others have no right to use the code.
+- The license is Apache 2.0 (`LICENSE`, `NOTICE`). The `0.1.0` tag and packages were made before it was
+  added, so publish a newer version before sharing widely.
 - `io.adar` is fine for a private repository. Maven Central requires a group you can prove you own, such as
   `io.github.<account>`.
 - Version numbers promise nothing before 1.0; see [VERSIONING.md](VERSIONING.md).

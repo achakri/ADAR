@@ -50,6 +50,12 @@ publishing {
                 name.set(project.name)
                 description.set("Part of ADAR, the Agent-Driven Application Runtime")
                 url.set("https://github.com/achakri/ADAR")
+                licenses {
+                    license {
+                        name.set("Apache License 2.0")
+                        url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                    }
+                }
             }
             // The Android component exists only after the plugin has finished configuring.
             afterEvaluate { from(components["release"]) }
