@@ -24,7 +24,7 @@ To upload a new version, change `adar` in `gradle/libs.versions.toml`, then:
 
 ```bash
 gh auth refresh -h github.com -s write:packages   # once
-./scripts/publish-github.sh                       # took 12 minutes for 0.1.0
+./scripts/publish-github.sh                       # takes about 10 minutes
 git tag -a <version> -m "ADAR <version>" && git push origin <version>
 ```
 
@@ -72,14 +72,13 @@ A project needs Kotlin 2.4.21 or later and Java 17 or later. Building ADAR itsel
 
 On 2026-12-11 the stand-alone to-do app was built away from this folder, with Java 17, from `build/repo`
 and the Swift package fetched as a git repository: its shared tests and its UI tests on the iOS simulator
-and an Android emulator passed. The same app then downloaded 0.1.0 from GitHub: its shared tests passed,
+and an Android emulator passed. The same app then downloaded 0.1.1 from GitHub: its shared tests passed,
 the Android app built and the iOS app built. Not checked: another computer, another GitHub account, or a
 newer Kotlin.
 
 ## Before making it public
 
-- The license is Apache 2.0 (`LICENSE`, `NOTICE`). Use 0.1.1 or later: 0.1.0 was published before it was
-  added.
+- The license is Apache 2.0 (`LICENSE`, `NOTICE`).
 - `io.adar` is fine for a private repository. Maven Central requires a group you can prove you own, such as
   `io.github.<account>`.
 - Version numbers promise nothing before 1.0; see [VERSIONING.md](VERSIONING.md).
