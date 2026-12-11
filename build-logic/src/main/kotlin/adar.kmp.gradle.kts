@@ -12,7 +12,7 @@ version = "0.1.0"
 val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
     jvm {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }

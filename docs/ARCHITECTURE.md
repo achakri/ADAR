@@ -17,7 +17,7 @@ Verified toolchain, and this design targets exactly this:
 | Kotlin | 2.4.21; K/N prebuilt `~/.konan/kotlin-native-prebuilt-macos-aarch64-2.4.21` |
 | Gradle | 9.6.0, distribution only, at `~/.gradle/wrapper/dists/gradle-9.6.0-bin/*/gradle-9.6.0/bin/gradle`; not on PATH, so generate the wrapper |
 | AGP | 9.5.3, with built-in Kotlin for Android modules |
-| JDK | 21 at `/Applications/Android Studio.app/Contents/jbr/Contents/Home` |
+| JDK | 25 at `/Applications/Android Studio.app/Contents/jbr/Contents/Home` (moved from 21 on 2026-12-11, when Android Studio did); bytecode target stays 17 |
 | Android SDK | platforms 34 and 36, build-tools 36; AVD `Pixel_3a_API_34_extension_level_7_arm64-v8a` |
 | Xcode | 26.6 (`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`), Swift 6.3.3, iOS 26.5 simulator `iPhone 17` |
 | Cached libraries | kotlinx-coroutines 1.11.0 (core, test; jvm and iOS), kotlinx-serialization-json 1.13.0 (jvm and iOS), atomicfu |
