@@ -1,6 +1,6 @@
 # ADR-0023: Fixes from the second security review
 
-Status: Proposed; implemented, awaiting owner approval.
+Status: Accepted by the owner on 2026-12-11. Implemented.
 
 An agent with no part in writing the code attacked it on 2026-12-10. Its proofs are now tests
 (`SecurityReviewTest`, `RedactionShapeTest`).
@@ -20,7 +20,7 @@ An agent with no part in writing the code attacked it on 2026-12-10. Its proofs 
 | Low | A host envelope could claim `SYSTEM` navigation origin | Always `USER` |
 | Low | A model could ask for the same payment several times | One financial command per intent |
 
-**Choices for the owner:**
+**Choices the owner accepted:**
 
 - A model's reducer path can no longer stop a stream. If a "stop watching" request in plain words should
   work, this needs to become opt-in.

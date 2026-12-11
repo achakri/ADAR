@@ -24,6 +24,6 @@
 | [0020](0020-versioning.md) | Versioning and migration | Accepted |
 | [0021](0021-security-review.md) | Fixes from the security review | Accepted |
 | [0022](0022-streaming-data.md) | Read-only streams: reducer-started, conflated, no direct model access | Accepted |
-| [0023](0023-second-security-review.md) | Fixes from the second security review | Implemented, needs approval |
+| [0023](0023-second-security-review.md) | Fixes from the second security review | Accepted 2026-12-11 |
 
 The owner accepted all records up to 0022 on 2026-12-10. A new deviation starts as "Proposed" and needs approval.
