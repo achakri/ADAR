@@ -1,6 +1,6 @@
 # Publishing and installing ADAR
 
-**Version 0.1.0 is hosted in GitHub Packages, privately,** and tagged `0.1.0` in this repository. Only
+**Version 0.1.1 is hosted in GitHub Packages, privately,** and tagged `0.1.1` in this repository. Only
 accounts with access to the repository can download it.
 
 ## What is published
@@ -48,9 +48,9 @@ dependencyResolutionManagement {
 }
 
 // the shared module
-commonMain.dependencies { api("io.adar:adar-runtime:0.1.0") }
+commonMain.dependencies { api("io.adar:adar-runtime:0.1.1") }
 // the Android app
-implementation("io.adar:adar-compose:0.1.0")
+implementation("io.adar:adar-compose:0.1.1")
 ```
 
 Each user creates a GitHub token (classic) with `read:packages` and puts it in **their own**
@@ -61,7 +61,7 @@ adarUsername=<github login>
 adarPassword=<token>
 ```
 
-For iOS, add the Swift package `https://github.com/achakri/ADAR` at version `0.1.0` and choose the
+For iOS, add the Swift package `https://github.com/achakri/ADAR` at version `0.1.1` and choose the
 products. Xcode needs to be signed in to GitHub, or use your git login with `-scmProvider system`. Export the ADAR
 modules from your own shared framework as `samples/shared` does, and copy
 `samples/ios-app/Sources/ADARBridge.swift`.
@@ -78,8 +78,8 @@ newer Kotlin.
 
 ## Before making it public
 
-- The license is Apache 2.0 (`LICENSE`, `NOTICE`). The `0.1.0` tag and packages were made before it was
-  added, so publish a newer version before sharing widely.
+- The license is Apache 2.0 (`LICENSE`, `NOTICE`). Use 0.1.1 or later: 0.1.0 was published before it was
+  added.
 - `io.adar` is fine for a private repository. Maven Central requires a group you can prove you own, such as
   `io.github.<account>`.
 - Version numbers promise nothing before 1.0; see [VERSIONING.md](VERSIONING.md).
