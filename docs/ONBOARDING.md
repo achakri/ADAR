@@ -2,6 +2,21 @@
 
 The working example is `samples/shared`, `samples/android-app` and `samples/ios-app`.
 
+## Using ADAR from your own repository
+
+ADAR is not published. Check it out next to your project and build it as part of yours:
+
+```kotlin
+// settings.gradle.kts
+includeBuild("../ADAR")
+dependencyResolutionManagement {
+    versionCatalogs { create("libs") { from(files("../ADAR/gradle/libs.versions.toml")) } }
+}
+```
+
+Depend on modules as `io.adar:adar-runtime:0.1.0`, `io.adar:adar-compose:0.1.0` and so on. Use the same
+Kotlin and Android Gradle plugin versions as ADAR, and Java 25. For iOS, add the Swift package by path.
+
 ## 1. Shared Kotlin
 
 1. State: an immutable `@Serializable data class` implementing `ADARScreenState`.
@@ -74,6 +89,14 @@ write the words. Give agent-exposed screens an `agentDescription`, or a model ha
 
 A model may only use capabilities marked `AgentExposure.PROPOSABLE` and screens marked
 `agentExposed`. See `samples/shared/.../Assistant.kt`.
+
+## Forms and confirmations
+
+- **A text field keeps its own text** and sends an event on each change. Do not feed it from screen state,
+  which updates a moment later. When state loads after the form appears, copy it into the field then.
+- **Anything irreversible**, a delete as much as a payment, uses `FINANCIAL_OR_IRREVERSIBLE`: the user is
+  asked, and the command needs an `idempotencyKey`. Saying no arrives as a failure with
+  `CONFIRMATION_DECLINED`; do not report it as an error.
 
 ## 2. Android
 
