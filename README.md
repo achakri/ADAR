@@ -6,11 +6,9 @@ ADAR takes over the job usually done by ViewModels: reacting to what the user do
 shows, calling your data layer, receiving live data and moving between screens. SwiftUI and Jetpack Compose
 only draw. AI is optional and off unless you add it.
 
-> **Status: early (version 0.2.0).** It works in two sample apps and a [stand-alone to-do app][todo], and has
+> **Status: early (version 0.2.0).** It works in two sample apps and a separate to-do app, and has
 > not been used in a real product. Interfaces may still change. Read [What is not proven yet](#what-is-not-proven-yet)
 > before relying on it.
-
-[todo]: https://github.com/achakri/adar-todo
 
 ## How it works
 
@@ -116,7 +114,7 @@ The iPhone side also needs a short connecting file, copied from the sample; the
 
 ## Install
 
-Version 0.2.0 is hosted on GitHub Packages. Downloading needs a GitHub token and access to this repository.
+Version 0.2.0 is hosted on GitHub Packages. GitHub asks for a token to download, even though ADAR is public.
 [docs/PUBLISHING.md](docs/PUBLISHING.md) has the exact lines to copy:
 
 - Kotlin and Android: `io.github.achakri:adar-runtime:0.2.0`, `io.github.achakri:adar-compose:0.2.0` and friends.

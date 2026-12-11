@@ -1,7 +1,7 @@
 # Publishing and installing ADAR
 
-**Version 0.2.0 is hosted in GitHub Packages** and tagged `0.2.0` in this repository. Downloading needs
-access to the repository and a GitHub token.
+**Version 0.2.0 is hosted in GitHub Packages** and tagged `0.2.0` in this repository. GitHub asks for a token to
+download, even though the repository and packages are public.
 
 0.2.0 renamed the group and Kotlin packages from `io.adar` to `io.github.achakri` (source code:
 `io.github.achakri.adar`). Code written for 0.1.1 must change its imports.
@@ -78,7 +78,7 @@ On 2026-12-11 a copy of the stand-alone to-do app, placed away from this folder 
 UI tests passed on the iOS simulator. Not checked: another computer, another GitHub account, or a newer
 Kotlin.
 
-## Before making it public
+## Notes
 
 - The license is Apache 2.0 (`LICENSE`, `NOTICE`).
 - The group `io.github.achakri` is one Maven Central lets this account claim. Nothing has been sent there.
