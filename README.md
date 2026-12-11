@@ -116,12 +116,11 @@ The iPhone side also needs a short connecting file, copied from the sample; the
 
 ## Install
 
-**Version 0.2.0 is not uploaded yet.** Until it is, build the packages yourself, or include this folder in your
-build. Once uploaded to GitHub Packages, downloading needs a GitHub token.
+Version 0.2.0 is hosted on GitHub Packages. Downloading needs a GitHub token and access to this repository.
 [docs/PUBLISHING.md](docs/PUBLISHING.md) has the exact lines to copy:
 
 - Kotlin and Android: `io.github.achakri:adar-runtime:0.2.0`, `io.github.achakri:adar-compose:0.2.0` and friends.
-- iPhone: add `https://github.com/achakri/ADAR` as a Swift package, version `0.2.0` once that is tagged.
+- iPhone: add `https://github.com/achakri/ADAR` as a Swift package, version `0.2.0`.
 
 ## Try the sample
 

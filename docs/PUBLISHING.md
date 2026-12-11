@@ -1,8 +1,10 @@
 # Publishing and installing ADAR
 
-**Version 0.2.0 is not hosted yet.** It renamed the group and Kotlin packages from `io.adar` to
-`io.github.achakri` (source code: `io.github.achakri.adar`), so 0.1.1 code does not compile against it
-without changing its imports. Publish locally, or upload as below.
+**Version 0.2.0 is hosted in GitHub Packages** and tagged `0.2.0` in this repository. Downloading needs
+access to the repository and a GitHub token.
+
+0.2.0 renamed the group and Kotlin packages from `io.adar` to `io.github.achakri` (source code:
+`io.github.achakri.adar`). Code written for 0.1.1 must change its imports.
 
 ## What is published
 
@@ -62,7 +64,7 @@ adarUsername=<github login>
 adarPassword=<token>
 ```
 
-For iOS, add the Swift package `https://github.com/achakri/ADAR` at version `0.2.0` (once tagged) and choose the
+For iOS, add the Swift package `https://github.com/achakri/ADAR` at version `0.2.0` and choose the
 products. Xcode needs to be signed in to GitHub, or use your git login with `-scmProvider system`. Export the ADAR
 modules from your own shared framework as `samples/shared` does, and copy
 `samples/ios-app/Sources/ADARBridge.swift`.
@@ -71,11 +73,10 @@ A project needs Kotlin 2.4.21 or later and Java 17 or later. Building ADAR itsel
 
 ## Checked
 
-On 2026-12-11 the stand-alone to-do app was built away from this folder, with Java 17, from `build/repo`
-and the Swift package fetched as a git repository: its shared tests and its UI tests on the iOS simulator
-and an Android emulator passed. The same app then downloaded 0.1.1 from GitHub: its shared tests passed,
-the Android app built and the iOS app built. Not checked: another computer, another GitHub account, or a
-newer Kotlin.
+On 2026-12-11 a copy of the stand-alone to-do app, placed away from this folder and built with Java 17, took
+0.2.0 from GitHub: its shared tests passed on the JVM and the iOS simulator, the Android app built, and the
+UI tests passed on the iOS simulator. Not checked: another computer, another GitHub account, or a newer
+Kotlin.
 
 ## Before making it public
 
