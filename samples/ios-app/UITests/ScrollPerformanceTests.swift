@@ -8,6 +8,10 @@ final class ScrollPerformanceTests: XCTestCase {
         try measureScrolling("adar")
     }
 
+    func testScrollingThroughADARConverted() throws {
+        try measureScrolling("converted")
+    }
+
     func testScrollingInPlainSwiftUI() throws {
         try measureScrolling("plain")
     }

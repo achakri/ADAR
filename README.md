@@ -63,4 +63,4 @@ Android needs `local.properties` with `sdk.dir`.
 - Session expiry is checked when something is attempted, not by a timer.
 - `AuditPolicy.METADATA_WITH_REDACTED_INPUT` records metadata only.
 - `InteractionCompleted` telemetry is declared but not emitted.
-- Runtime overhead and screen updates are measured on one iPhone ([report](docs/benchmarks/runtime-device.md)). Scrolling, cold launch and battery are not measured. Android has only run on an emulator: it is assumed, not verified, to work on a phone.
+- Runtime overhead and screen updates are measured on one iPhone ([report](docs/benchmarks/runtime-device.md)). A long list that changes while it is scrolled stutters on iOS, where plain SwiftUI does not. Cold launch and battery are not measured. Android has only run on an emulator: it is assumed, not verified, to work on a phone.

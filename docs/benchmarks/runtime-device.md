@@ -19,7 +19,7 @@ states and recording will cost more; recording and `persistState` were off.
 Classification by the on-device model is far slower and misses its target: see
 [inference-eval.md](inference-eval.md).
 
-**Not measured:** scrolling frame time, cold launch, CPU, battery, the size ADAR adds to an app (the whole
+**Not measured:** cold launch, CPU, battery, the size ADAR adds to an app (the whole
 release sample executable is 8.3 MB), and anything on Android.
 
 ## To the display
@@ -40,6 +40,29 @@ covered screen stops the timer that takes the reading; that is the likely cause,
 left out of the table. The later three runs kept the screen awake, reported no interruption and had none.
 
 Launch with `-renderBenchmark YES`.
+
+## Scrolling a long list that is changing
+
+A list of 1,000 rows, updated every 100 ms while a UI test scrolls it. Same phone, release build,
+2026-12-11, five measured scrolls each. The hitch ratio is the time frames arrived late per second of
+scrolling; lower is better. Apple's guidance treats under 5 ms/s as good and over 10 ms/s as poor.
+
+| List | Hitch ratio, average | Range | Hitches per scroll | Frame rate |
+|---|---|---|---|---|
+| Plain SwiftUI | **0 ms/s** | 0 | 0 | 85 fps |
+| Through ADAR | **26.1 ms/s** | 20 to 37 | 5.4 | 81 fps |
+| Through ADAR, strings copied into Swift first | **10.7 ms/s** | 0 to 23 | 2.2 | 84 fps |
+
+**A long, frequently changing list stutters through ADAR.** One cause is that state lives in Kotlin:
+the view receives every row across the language boundary on each update. Reading 1,000 rows and hashing
+them, as `List` does for identity, took 0.59 ms from Kotlin state against 0.02 ms for a Swift array.
+Copying them with `String.makeContiguousUTF8()` removed over half the stutter. The rest is unexplained;
+Kotlin memory collection and the reducer copying the list are candidates that have not been tested.
+
+Until this is solved, keep large lists out of fast-changing state, or send the view only the rows it
+shows. Neither remedy has been measured.
+
+Run the `ADARScroll` scheme on a device.
 
 ## Running it
 
