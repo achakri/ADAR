@@ -1,10 +1,10 @@
-public final class io/adar/agent/AgentProposal {
-	public static final field Companion Lio/adar/agent/AgentProposal$Companion;
+public final class io/github/achakri/adar/agent/AgentProposal {
+	public static final field Companion Lio/github/achakri/adar/agent/AgentProposal$Companion;
 	public fun <init> (DLjava/util/List;)V
 	public final fun component1 ()D
 	public final fun component2 ()Ljava/util/List;
-	public final fun copy (DLjava/util/List;)Lio/adar/agent/AgentProposal;
-	public static synthetic fun copy$default (Lio/adar/agent/AgentProposal;DLjava/util/List;ILjava/lang/Object;)Lio/adar/agent/AgentProposal;
+	public final fun copy (DLjava/util/List;)Lio/github/achakri/adar/agent/AgentProposal;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/agent/AgentProposal;DLjava/util/List;ILjava/lang/Object;)Lio/github/achakri/adar/agent/AgentProposal;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getActions ()Ljava/util/List;
 	public final fun getConfidence ()D
@@ -12,134 +12,134 @@ public final class io/adar/agent/AgentProposal {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/adar/agent/AgentProposal$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/adar/agent/AgentProposal$$serializer;
+public final synthetic class io/github/achakri/adar/agent/AgentProposal$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/achakri/adar/agent/AgentProposal$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/agent/AgentProposal;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/achakri/adar/agent/AgentProposal;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/agent/AgentProposal;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/achakri/adar/agent/AgentProposal;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/agent/AgentProposal$Companion {
+public final class io/github/achakri/adar/agent/AgentProposal$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/agent/ApplicationAgent {
-	public fun <init> (Lio/adar/capabilities/CapabilityCatalog;Lio/adar/context/ContextManager;Lio/adar/agent/PromptTemplates;Lio/adar/agent/ProposalValidator;Lio/adar/contracts/ADARClock;)V
-	public final fun propose-myKFqkg (Lio/adar/contracts/ADAREventEnvelope;Lio/adar/contracts/ADARContext;Lio/adar/inference/InferenceProvider;Lio/adar/context/InferenceTarget;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+public final class io/github/achakri/adar/agent/ApplicationAgent {
+	public fun <init> (Lio/github/achakri/adar/capabilities/CapabilityCatalog;Lio/github/achakri/adar/context/ContextManager;Lio/github/achakri/adar/agent/PromptTemplates;Lio/github/achakri/adar/agent/ProposalValidator;Lio/github/achakri/adar/contracts/ADARClock;)V
+	public final fun propose-myKFqkg (Lio/github/achakri/adar/contracts/ADAREventEnvelope;Lio/github/achakri/adar/contracts/ADARContext;Lio/github/achakri/adar/inference/InferenceProvider;Lio/github/achakri/adar/context/InferenceTarget;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public final class io/adar/agent/Behavior : java/lang/Enum {
-	public static final field REACTIVE Lio/adar/agent/Behavior;
+public final class io/github/achakri/adar/agent/Behavior : java/lang/Enum {
+	public static final field REACTIVE Lio/github/achakri/adar/agent/Behavior;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/adar/agent/Behavior;
-	public static fun values ()[Lio/adar/agent/Behavior;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/agent/Behavior;
+	public static fun values ()[Lio/github/achakri/adar/agent/Behavior;
 }
 
-public final class io/adar/agent/CloudAgentStrategy : io/adar/contracts/ExecutionStrategy {
-	public synthetic fun <init> (Lio/adar/agent/ApplicationAgent;Lio/adar/inference/CloudInferenceProvider;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun execute (Lio/adar/contracts/ADAREventEnvelope;Lio/adar/contracts/ADARContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun getKind ()Lio/adar/contracts/StrategyKind;
+public final class io/github/achakri/adar/agent/CloudAgentStrategy : io/github/achakri/adar/contracts/ExecutionStrategy {
+	public synthetic fun <init> (Lio/github/achakri/adar/agent/ApplicationAgent;Lio/github/achakri/adar/inference/CloudInferenceProvider;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun execute (Lio/github/achakri/adar/contracts/ADAREventEnvelope;Lio/github/achakri/adar/contracts/ADARContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getKind ()Lio/github/achakri/adar/contracts/StrategyKind;
 	public fun isAvailable (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public final class io/adar/agent/ExecutionMode : java/lang/Enum {
-	public static final field CLOUD Lio/adar/agent/ExecutionMode;
-	public static final field DETERMINISTIC Lio/adar/agent/ExecutionMode;
-	public static final field HYBRID Lio/adar/agent/ExecutionMode;
-	public static final field LOCAL Lio/adar/agent/ExecutionMode;
+public final class io/github/achakri/adar/agent/ExecutionMode : java/lang/Enum {
+	public static final field CLOUD Lio/github/achakri/adar/agent/ExecutionMode;
+	public static final field DETERMINISTIC Lio/github/achakri/adar/agent/ExecutionMode;
+	public static final field HYBRID Lio/github/achakri/adar/agent/ExecutionMode;
+	public static final field LOCAL Lio/github/achakri/adar/agent/ExecutionMode;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/adar/agent/ExecutionMode;
-	public static fun values ()[Lio/adar/agent/ExecutionMode;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/agent/ExecutionMode;
+	public static fun values ()[Lio/github/achakri/adar/agent/ExecutionMode;
 }
 
-public final class io/adar/agent/HybridAgentStrategy : io/adar/contracts/ExecutionStrategy {
-	public fun <init> (Lio/adar/agent/LocalAgentStrategy;Lio/adar/agent/CloudAgentStrategy;D)V
-	public synthetic fun <init> (Lio/adar/agent/LocalAgentStrategy;Lio/adar/agent/CloudAgentStrategy;DILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun execute (Lio/adar/contracts/ADAREventEnvelope;Lio/adar/contracts/ADARContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun getKind ()Lio/adar/contracts/StrategyKind;
+public final class io/github/achakri/adar/agent/HybridAgentStrategy : io/github/achakri/adar/contracts/ExecutionStrategy {
+	public fun <init> (Lio/github/achakri/adar/agent/LocalAgentStrategy;Lio/github/achakri/adar/agent/CloudAgentStrategy;D)V
+	public synthetic fun <init> (Lio/github/achakri/adar/agent/LocalAgentStrategy;Lio/github/achakri/adar/agent/CloudAgentStrategy;DILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun execute (Lio/github/achakri/adar/contracts/ADAREventEnvelope;Lio/github/achakri/adar/contracts/ADARContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getKind ()Lio/github/achakri/adar/contracts/StrategyKind;
 	public fun isAvailable (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public final class io/adar/agent/IntelligenceBuilder {
-	public final fun getBehavior ()Lio/adar/agent/Behavior;
-	public final fun getCloudPolicy ()Lio/adar/contracts/CloudPolicy;
-	public final fun getCloudProvider ()Lio/adar/inference/CloudInferenceProvider;
-	public final fun getContextBudget ()Lio/adar/context/ContextBudget;
+public final class io/github/achakri/adar/agent/IntelligenceBuilder {
+	public final fun getBehavior ()Lio/github/achakri/adar/agent/Behavior;
+	public final fun getCloudPolicy ()Lio/github/achakri/adar/contracts/CloudPolicy;
+	public final fun getCloudProvider ()Lio/github/achakri/adar/inference/CloudInferenceProvider;
+	public final fun getContextBudget ()Lio/github/achakri/adar/context/ContextBudget;
 	public final fun getEscalationThreshold ()D
-	public final fun getExecutionMode ()Lio/adar/agent/ExecutionMode;
-	public final fun getLocalProvider ()Lio/adar/inference/LocalInferenceProvider;
+	public final fun getExecutionMode ()Lio/github/achakri/adar/agent/ExecutionMode;
+	public final fun getLocalProvider ()Lio/github/achakri/adar/inference/LocalInferenceProvider;
 	public final fun getLocalTimeout-FghU774 ()Lkotlin/time/Duration;
-	public final fun getTemplates ()Lio/adar/agent/PromptTemplates;
-	public final fun setBehavior (Lio/adar/agent/Behavior;)V
-	public final fun setCloudPolicy (Lio/adar/contracts/CloudPolicy;)V
-	public final fun setCloudProvider (Lio/adar/inference/CloudInferenceProvider;)V
-	public final fun setContextBudget (Lio/adar/context/ContextBudget;)V
+	public final fun getTemplates ()Lio/github/achakri/adar/agent/PromptTemplates;
+	public final fun setBehavior (Lio/github/achakri/adar/agent/Behavior;)V
+	public final fun setCloudPolicy (Lio/github/achakri/adar/contracts/CloudPolicy;)V
+	public final fun setCloudProvider (Lio/github/achakri/adar/inference/CloudInferenceProvider;)V
+	public final fun setContextBudget (Lio/github/achakri/adar/context/ContextBudget;)V
 	public final fun setEscalationThreshold (D)V
-	public final fun setExecutionMode (Lio/adar/agent/ExecutionMode;)V
-	public final fun setLocalProvider (Lio/adar/inference/LocalInferenceProvider;)V
+	public final fun setExecutionMode (Lio/github/achakri/adar/agent/ExecutionMode;)V
+	public final fun setLocalProvider (Lio/github/achakri/adar/inference/LocalInferenceProvider;)V
 	public final fun setLocalTimeout-BwNAW2A (Lkotlin/time/Duration;)V
-	public final fun setTemplates (Lio/adar/agent/PromptTemplates;)V
+	public final fun setTemplates (Lio/github/achakri/adar/agent/PromptTemplates;)V
 }
 
-public final class io/adar/agent/LocalAgentStrategy : io/adar/contracts/ExecutionStrategy {
-	public synthetic fun <init> (Lio/adar/agent/ApplicationAgent;Lio/adar/inference/LocalInferenceProvider;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun execute (Lio/adar/contracts/ADAREventEnvelope;Lio/adar/contracts/ADARContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun getKind ()Lio/adar/contracts/StrategyKind;
+public final class io/github/achakri/adar/agent/LocalAgentStrategy : io/github/achakri/adar/contracts/ExecutionStrategy {
+	public synthetic fun <init> (Lio/github/achakri/adar/agent/ApplicationAgent;Lio/github/achakri/adar/inference/LocalInferenceProvider;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun execute (Lio/github/achakri/adar/contracts/ADAREventEnvelope;Lio/github/achakri/adar/contracts/ADARContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getKind ()Lio/github/achakri/adar/contracts/StrategyKind;
 	public fun isAvailable (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public final class io/adar/agent/PromptTemplate {
-	public fun <init> (Ljava/lang/String;ILio/adar/inference/InferenceTask;Ljava/lang/String;)V
+public final class io/github/achakri/adar/agent/PromptTemplate {
+	public fun <init> (Ljava/lang/String;ILio/github/achakri/adar/inference/InferenceTask;Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()I
-	public final fun component3 ()Lio/adar/inference/InferenceTask;
+	public final fun component3 ()Lio/github/achakri/adar/inference/InferenceTask;
 	public final fun component4 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;ILio/adar/inference/InferenceTask;Ljava/lang/String;)Lio/adar/agent/PromptTemplate;
-	public static synthetic fun copy$default (Lio/adar/agent/PromptTemplate;Ljava/lang/String;ILio/adar/inference/InferenceTask;Ljava/lang/String;ILjava/lang/Object;)Lio/adar/agent/PromptTemplate;
+	public final fun copy (Ljava/lang/String;ILio/github/achakri/adar/inference/InferenceTask;Ljava/lang/String;)Lio/github/achakri/adar/agent/PromptTemplate;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/agent/PromptTemplate;Ljava/lang/String;ILio/github/achakri/adar/inference/InferenceTask;Ljava/lang/String;ILjava/lang/Object;)Lio/github/achakri/adar/agent/PromptTemplate;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getId ()Ljava/lang/String;
 	public final fun getInstructions ()Ljava/lang/String;
-	public final fun getTask ()Lio/adar/inference/InferenceTask;
+	public final fun getTask ()Lio/github/achakri/adar/inference/InferenceTask;
 	public final fun getVersion ()I
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/agent/PromptTemplates {
-	public static final field Companion Lio/adar/agent/PromptTemplates$Companion;
-	public fun <init> (Lio/adar/agent/PromptTemplate;)V
-	public final fun getPlan ()Lio/adar/agent/PromptTemplate;
+public final class io/github/achakri/adar/agent/PromptTemplates {
+	public static final field Companion Lio/github/achakri/adar/agent/PromptTemplates$Companion;
+	public fun <init> (Lio/github/achakri/adar/agent/PromptTemplate;)V
+	public final fun getPlan ()Lio/github/achakri/adar/agent/PromptTemplate;
 }
 
-public final class io/adar/agent/PromptTemplates$Companion {
-	public final fun getDefault ()Lio/adar/agent/PromptTemplates;
+public final class io/github/achakri/adar/agent/PromptTemplates$Companion {
+	public final fun getDefault ()Lio/github/achakri/adar/agent/PromptTemplates;
 }
 
-public final class io/adar/agent/ProposalValidator {
-	public fun <init> (Lio/adar/capabilities/CapabilityCatalog;I)V
-	public synthetic fun <init> (Lio/adar/capabilities/CapabilityCatalog;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun validate (Lio/adar/agent/AgentProposal;Lio/adar/contracts/ADARContext;)Lio/adar/agent/ValidationOutcome;
+public final class io/github/achakri/adar/agent/ProposalValidator {
+	public fun <init> (Lio/github/achakri/adar/capabilities/CapabilityCatalog;I)V
+	public synthetic fun <init> (Lio/github/achakri/adar/capabilities/CapabilityCatalog;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun validate (Lio/github/achakri/adar/agent/AgentProposal;Lio/github/achakri/adar/contracts/ADARContext;)Lio/github/achakri/adar/agent/ValidationOutcome;
 }
 
-public abstract interface class io/adar/agent/ProposedAction {
-	public static final field Companion Lio/adar/agent/ProposedAction$Companion;
+public abstract interface class io/github/achakri/adar/agent/ProposedAction {
+	public static final field Companion Lio/github/achakri/adar/agent/ProposedAction$Companion;
 }
 
-public final class io/adar/agent/ProposedAction$Companion {
+public final class io/github/achakri/adar/agent/ProposedAction$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/agent/ProposedAction$EmitEvent : io/adar/agent/ProposedAction {
-	public static final field Companion Lio/adar/agent/ProposedAction$EmitEvent$Companion;
+public final class io/github/achakri/adar/agent/ProposedAction$EmitEvent : io/github/achakri/adar/agent/ProposedAction {
+	public static final field Companion Lio/github/achakri/adar/agent/ProposedAction$EmitEvent$Companion;
 	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Lkotlinx/serialization/json/JsonObject;
-	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/adar/agent/ProposedAction$EmitEvent;
-	public static synthetic fun copy$default (Lio/adar/agent/ProposedAction$EmitEvent;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/adar/agent/ProposedAction$EmitEvent;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/achakri/adar/agent/ProposedAction$EmitEvent;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/agent/ProposedAction$EmitEvent;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/github/achakri/adar/agent/ProposedAction$EmitEvent;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEventType ()Ljava/lang/String;
 	public final fun getPayload ()Lkotlinx/serialization/json/JsonObject;
@@ -147,28 +147,28 @@ public final class io/adar/agent/ProposedAction$EmitEvent : io/adar/agent/Propos
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/adar/agent/ProposedAction$EmitEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/adar/agent/ProposedAction$EmitEvent$$serializer;
+public final synthetic class io/github/achakri/adar/agent/ProposedAction$EmitEvent$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/achakri/adar/agent/ProposedAction$EmitEvent$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/agent/ProposedAction$EmitEvent;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/achakri/adar/agent/ProposedAction$EmitEvent;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/agent/ProposedAction$EmitEvent;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/achakri/adar/agent/ProposedAction$EmitEvent;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/agent/ProposedAction$EmitEvent$Companion {
+public final class io/github/achakri/adar/agent/ProposedAction$EmitEvent$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/agent/ProposedAction$InvokeCapability : io/adar/agent/ProposedAction {
-	public static final field Companion Lio/adar/agent/ProposedAction$InvokeCapability$Companion;
+public final class io/github/achakri/adar/agent/ProposedAction$InvokeCapability : io/github/achakri/adar/agent/ProposedAction {
+	public static final field Companion Lio/github/achakri/adar/agent/ProposedAction$InvokeCapability$Companion;
 	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Lkotlinx/serialization/json/JsonObject;
-	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/adar/agent/ProposedAction$InvokeCapability;
-	public static synthetic fun copy$default (Lio/adar/agent/ProposedAction$InvokeCapability;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/adar/agent/ProposedAction$InvokeCapability;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/achakri/adar/agent/ProposedAction$InvokeCapability;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/agent/ProposedAction$InvokeCapability;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/github/achakri/adar/agent/ProposedAction$InvokeCapability;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getArguments ()Lkotlinx/serialization/json/JsonObject;
 	public final fun getCapabilityId ()Ljava/lang/String;
@@ -176,28 +176,28 @@ public final class io/adar/agent/ProposedAction$InvokeCapability : io/adar/agent
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/adar/agent/ProposedAction$InvokeCapability$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/adar/agent/ProposedAction$InvokeCapability$$serializer;
+public final synthetic class io/github/achakri/adar/agent/ProposedAction$InvokeCapability$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/achakri/adar/agent/ProposedAction$InvokeCapability$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/agent/ProposedAction$InvokeCapability;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/achakri/adar/agent/ProposedAction$InvokeCapability;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/agent/ProposedAction$InvokeCapability;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/achakri/adar/agent/ProposedAction$InvokeCapability;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/agent/ProposedAction$InvokeCapability$Companion {
+public final class io/github/achakri/adar/agent/ProposedAction$InvokeCapability$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/agent/ProposedAction$Navigate : io/adar/agent/ProposedAction {
-	public static final field Companion Lio/adar/agent/ProposedAction$Navigate$Companion;
+public final class io/github/achakri/adar/agent/ProposedAction$Navigate : io/github/achakri/adar/agent/ProposedAction {
+	public static final field Companion Lio/github/achakri/adar/agent/ProposedAction$Navigate$Companion;
 	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Lkotlinx/serialization/json/JsonObject;
-	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/adar/agent/ProposedAction$Navigate;
-	public static synthetic fun copy$default (Lio/adar/agent/ProposedAction$Navigate;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/adar/agent/ProposedAction$Navigate;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/achakri/adar/agent/ProposedAction$Navigate;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/agent/ProposedAction$Navigate;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/github/achakri/adar/agent/ProposedAction$Navigate;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDestinationId ()Ljava/lang/String;
 	public final fun getParams ()Lkotlinx/serialization/json/JsonObject;
@@ -205,45 +205,45 @@ public final class io/adar/agent/ProposedAction$Navigate : io/adar/agent/Propose
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/adar/agent/ProposedAction$Navigate$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/adar/agent/ProposedAction$Navigate$$serializer;
+public final synthetic class io/github/achakri/adar/agent/ProposedAction$Navigate$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/achakri/adar/agent/ProposedAction$Navigate$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/agent/ProposedAction$Navigate;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/achakri/adar/agent/ProposedAction$Navigate;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/agent/ProposedAction$Navigate;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/achakri/adar/agent/ProposedAction$Navigate;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/agent/ProposedAction$Navigate$Companion {
+public final class io/github/achakri/adar/agent/ProposedAction$Navigate$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/agent/StrategiesKt {
-	public static final fun intelligence (Lio/adar/runtime/ADARConfigBuilder;Lkotlin/jvm/functions/Function1;)V
+public final class io/github/achakri/adar/agent/StrategiesKt {
+	public static final fun intelligence (Lio/github/achakri/adar/runtime/ADARConfigBuilder;Lkotlin/jvm/functions/Function1;)V
 }
 
-public abstract interface class io/adar/agent/ValidationOutcome {
+public abstract interface class io/github/achakri/adar/agent/ValidationOutcome {
 }
 
-public final class io/adar/agent/ValidationOutcome$Invalid : io/adar/agent/ValidationOutcome {
-	public fun <init> (Lio/adar/contracts/ADARError$InvalidModelOutput;)V
-	public final fun component1 ()Lio/adar/contracts/ADARError$InvalidModelOutput;
-	public final fun copy (Lio/adar/contracts/ADARError$InvalidModelOutput;)Lio/adar/agent/ValidationOutcome$Invalid;
-	public static synthetic fun copy$default (Lio/adar/agent/ValidationOutcome$Invalid;Lio/adar/contracts/ADARError$InvalidModelOutput;ILjava/lang/Object;)Lio/adar/agent/ValidationOutcome$Invalid;
+public final class io/github/achakri/adar/agent/ValidationOutcome$Invalid : io/github/achakri/adar/agent/ValidationOutcome {
+	public fun <init> (Lio/github/achakri/adar/contracts/ADARError$InvalidModelOutput;)V
+	public final fun component1 ()Lio/github/achakri/adar/contracts/ADARError$InvalidModelOutput;
+	public final fun copy (Lio/github/achakri/adar/contracts/ADARError$InvalidModelOutput;)Lio/github/achakri/adar/agent/ValidationOutcome$Invalid;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/agent/ValidationOutcome$Invalid;Lio/github/achakri/adar/contracts/ADARError$InvalidModelOutput;ILjava/lang/Object;)Lio/github/achakri/adar/agent/ValidationOutcome$Invalid;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getError ()Lio/adar/contracts/ADARError$InvalidModelOutput;
+	public final fun getError ()Lio/github/achakri/adar/contracts/ADARError$InvalidModelOutput;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/agent/ValidationOutcome$Valid : io/adar/agent/ValidationOutcome {
+public final class io/github/achakri/adar/agent/ValidationOutcome$Valid : io/github/achakri/adar/agent/ValidationOutcome {
 	public fun <init> (Ljava/util/List;D)V
 	public final fun component1 ()Ljava/util/List;
 	public final fun component2 ()D
-	public final fun copy (Ljava/util/List;D)Lio/adar/agent/ValidationOutcome$Valid;
-	public static synthetic fun copy$default (Lio/adar/agent/ValidationOutcome$Valid;Ljava/util/List;DILjava/lang/Object;)Lio/adar/agent/ValidationOutcome$Valid;
+	public final fun copy (Ljava/util/List;D)Lio/github/achakri/adar/agent/ValidationOutcome$Valid;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/agent/ValidationOutcome$Valid;Ljava/util/List;DILjava/lang/Object;)Lio/github/achakri/adar/agent/ValidationOutcome$Valid;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCommands ()Ljava/util/List;
 	public final fun getConfidence ()D

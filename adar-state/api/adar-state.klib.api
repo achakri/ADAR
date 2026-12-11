@@ -5,70 +5,70 @@
 // - Show manifest properties: true
 // - Show declarations: true
 
-// Library unique name: <io.adar:adar-state>
-abstract fun interface <#A: kotlin/Any?, #B: kotlin/Any?> io.adar.state/StateProjector { // io.adar.state/StateProjector|null[0]
-    abstract fun reduce(#A, #B): io.adar.state/StateTransition<#A> // io.adar.state/StateProjector.reduce|reduce(1:0;1:1){}[0]
+// Library unique name: <io.github.achakri:adar-state>
+abstract fun interface <#A: kotlin/Any?, #B: kotlin/Any?> io.github.achakri.adar.state/StateProjector { // io.github.achakri.adar.state/StateProjector|null[0]
+    abstract fun reduce(#A, #B): io.github.achakri.adar.state/StateTransition<#A> // io.github.achakri.adar.state/StateProjector.reduce|reduce(1:0;1:1){}[0]
 }
 
-abstract fun interface <#A: kotlin/Any?> io.adar.state/StateValidator { // io.adar.state/StateValidator|null[0]
-    abstract fun validate(#A): kotlin.collections/List<kotlin/String> // io.adar.state/StateValidator.validate|validate(1:0){}[0]
+abstract fun interface <#A: kotlin/Any?> io.github.achakri.adar.state/StateValidator { // io.github.achakri.adar.state/StateValidator|null[0]
+    abstract fun validate(#A): kotlin.collections/List<kotlin/String> // io.github.achakri.adar.state/StateValidator.validate|validate(1:0){}[0]
 }
 
-sealed interface <#A: out io.adar.contracts/ADARScreenState> io.adar.state/CommitResult { // io.adar.state/CommitResult|null[0]
-    final class <#A1: io.adar.contracts/ADARScreenState> Committed : io.adar.state/CommitResult<#A1> { // io.adar.state/CommitResult.Committed|null[0]
-        constructor <init>(io.adar.contracts/ADARScreenSnapshot<#A1>) // io.adar.state/CommitResult.Committed.<init>|<init>(io.adar.contracts.ADARScreenSnapshot<1:0>){}[0]
+sealed interface <#A: out io.github.achakri.adar.contracts/ADARScreenState> io.github.achakri.adar.state/CommitResult { // io.github.achakri.adar.state/CommitResult|null[0]
+    final class <#A1: io.github.achakri.adar.contracts/ADARScreenState> Committed : io.github.achakri.adar.state/CommitResult<#A1> { // io.github.achakri.adar.state/CommitResult.Committed|null[0]
+        constructor <init>(io.github.achakri.adar.contracts/ADARScreenSnapshot<#A1>) // io.github.achakri.adar.state/CommitResult.Committed.<init>|<init>(io.github.achakri.adar.contracts.ADARScreenSnapshot<1:0>){}[0]
 
-        final val snapshot // io.adar.state/CommitResult.Committed.snapshot|{}snapshot[0]
-            final fun <get-snapshot>(): io.adar.contracts/ADARScreenSnapshot<#A1> // io.adar.state/CommitResult.Committed.snapshot.<get-snapshot>|<get-snapshot>(){}[0]
+        final val snapshot // io.github.achakri.adar.state/CommitResult.Committed.snapshot|{}snapshot[0]
+            final fun <get-snapshot>(): io.github.achakri.adar.contracts/ADARScreenSnapshot<#A1> // io.github.achakri.adar.state/CommitResult.Committed.snapshot.<get-snapshot>|<get-snapshot>(){}[0]
 
-        final fun component1(): io.adar.contracts/ADARScreenSnapshot<#A1> // io.adar.state/CommitResult.Committed.component1|component1(){}[0]
-        final fun copy(io.adar.contracts/ADARScreenSnapshot<#A1> = ...): io.adar.state/CommitResult.Committed<#A1> // io.adar.state/CommitResult.Committed.copy|copy(io.adar.contracts.ADARScreenSnapshot<1:0>){}[0]
-        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.state/CommitResult.Committed.equals|equals(kotlin.Any?){}[0]
-        final fun hashCode(): kotlin/Int // io.adar.state/CommitResult.Committed.hashCode|hashCode(){}[0]
-        final fun toString(): kotlin/String // io.adar.state/CommitResult.Committed.toString|toString(){}[0]
+        final fun component1(): io.github.achakri.adar.contracts/ADARScreenSnapshot<#A1> // io.github.achakri.adar.state/CommitResult.Committed.component1|component1(){}[0]
+        final fun copy(io.github.achakri.adar.contracts/ADARScreenSnapshot<#A1> = ...): io.github.achakri.adar.state/CommitResult.Committed<#A1> // io.github.achakri.adar.state/CommitResult.Committed.copy|copy(io.github.achakri.adar.contracts.ADARScreenSnapshot<1:0>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.state/CommitResult.Committed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.achakri.adar.state/CommitResult.Committed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.achakri.adar.state/CommitResult.Committed.toString|toString(){}[0]
     }
 
-    final class Rejected : io.adar.state/CommitResult<kotlin/Nothing> { // io.adar.state/CommitResult.Rejected|null[0]
-        constructor <init>(io.adar.contracts/ADARError) // io.adar.state/CommitResult.Rejected.<init>|<init>(io.adar.contracts.ADARError){}[0]
+    final class Rejected : io.github.achakri.adar.state/CommitResult<kotlin/Nothing> { // io.github.achakri.adar.state/CommitResult.Rejected|null[0]
+        constructor <init>(io.github.achakri.adar.contracts/ADARError) // io.github.achakri.adar.state/CommitResult.Rejected.<init>|<init>(io.github.achakri.adar.contracts.ADARError){}[0]
 
-        final val error // io.adar.state/CommitResult.Rejected.error|{}error[0]
-            final fun <get-error>(): io.adar.contracts/ADARError // io.adar.state/CommitResult.Rejected.error.<get-error>|<get-error>(){}[0]
+        final val error // io.github.achakri.adar.state/CommitResult.Rejected.error|{}error[0]
+            final fun <get-error>(): io.github.achakri.adar.contracts/ADARError // io.github.achakri.adar.state/CommitResult.Rejected.error.<get-error>|<get-error>(){}[0]
 
-        final fun component1(): io.adar.contracts/ADARError // io.adar.state/CommitResult.Rejected.component1|component1(){}[0]
-        final fun copy(io.adar.contracts/ADARError = ...): io.adar.state/CommitResult.Rejected // io.adar.state/CommitResult.Rejected.copy|copy(io.adar.contracts.ADARError){}[0]
-        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.state/CommitResult.Rejected.equals|equals(kotlin.Any?){}[0]
-        final fun hashCode(): kotlin/Int // io.adar.state/CommitResult.Rejected.hashCode|hashCode(){}[0]
-        final fun toString(): kotlin/String // io.adar.state/CommitResult.Rejected.toString|toString(){}[0]
+        final fun component1(): io.github.achakri.adar.contracts/ADARError // io.github.achakri.adar.state/CommitResult.Rejected.component1|component1(){}[0]
+        final fun copy(io.github.achakri.adar.contracts/ADARError = ...): io.github.achakri.adar.state/CommitResult.Rejected // io.github.achakri.adar.state/CommitResult.Rejected.copy|copy(io.github.achakri.adar.contracts.ADARError){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.state/CommitResult.Rejected.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.achakri.adar.state/CommitResult.Rejected.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.achakri.adar.state/CommitResult.Rejected.toString|toString(){}[0]
     }
 }
 
-final class <#A: io.adar.contracts/ADARScreenState> io.adar.state/ScreenStateStore { // io.adar.state/ScreenStateStore|null[0]
-    constructor <init>(kotlin/String, kotlin/String, #A, io.adar.state/StateValidator<#A>?) // io.adar.state/ScreenStateStore.<init>|<init>(kotlin.String;kotlin.String;1:0;io.adar.state.StateValidator<1:0>?){}[0]
+final class <#A: io.github.achakri.adar.contracts/ADARScreenState> io.github.achakri.adar.state/ScreenStateStore { // io.github.achakri.adar.state/ScreenStateStore|null[0]
+    constructor <init>(kotlin/String, kotlin/String, #A, io.github.achakri.adar.state/StateValidator<#A>?) // io.github.achakri.adar.state/ScreenStateStore.<init>|<init>(kotlin.String;kotlin.String;1:0;io.github.achakri.adar.state.StateValidator<1:0>?){}[0]
 
-    final val snapshot // io.adar.state/ScreenStateStore.snapshot|{}snapshot[0]
-        final fun <get-snapshot>(): kotlinx.coroutines.flow/StateFlow<io.adar.contracts/ADARScreenSnapshot<#A>> // io.adar.state/ScreenStateStore.snapshot.<get-snapshot>|<get-snapshot>(){}[0]
+    final val snapshot // io.github.achakri.adar.state/ScreenStateStore.snapshot|{}snapshot[0]
+        final fun <get-snapshot>(): kotlinx.coroutines.flow/StateFlow<io.github.achakri.adar.contracts/ADARScreenSnapshot<#A>> // io.github.achakri.adar.state/ScreenStateStore.snapshot.<get-snapshot>|<get-snapshot>(){}[0]
 
-    final fun commit(io.adar.contracts/ADARStateUpdate<#A>): io.adar.state/CommitResult<#A> // io.adar.state/ScreenStateStore.commit|commit(io.adar.contracts.ADARStateUpdate<1:0>){}[0]
+    final fun commit(io.github.achakri.adar.contracts/ADARStateUpdate<#A>): io.github.achakri.adar.state/CommitResult<#A> // io.github.achakri.adar.state/ScreenStateStore.commit|commit(io.github.achakri.adar.contracts.ADARStateUpdate<1:0>){}[0]
 }
 
-final class <#A: kotlin/Any?> io.adar.state/StateTransition { // io.adar.state/StateTransition|null[0]
-    constructor <init>(#A, kotlin.collections/List<io.adar.contracts/ADARAppEffect> = ..., kotlin.collections/List<io.adar.contracts/ADARCommand> = ..., kotlin.collections/List<io.adar.contracts/StreamCommand> = ...) // io.adar.state/StateTransition.<init>|<init>(1:0;kotlin.collections.List<io.adar.contracts.ADARAppEffect>;kotlin.collections.List<io.adar.contracts.ADARCommand>;kotlin.collections.List<io.adar.contracts.StreamCommand>){}[0]
+final class <#A: kotlin/Any?> io.github.achakri.adar.state/StateTransition { // io.github.achakri.adar.state/StateTransition|null[0]
+    constructor <init>(#A, kotlin.collections/List<io.github.achakri.adar.contracts/ADARAppEffect> = ..., kotlin.collections/List<io.github.achakri.adar.contracts/ADARCommand> = ..., kotlin.collections/List<io.github.achakri.adar.contracts/StreamCommand> = ...) // io.github.achakri.adar.state/StateTransition.<init>|<init>(1:0;kotlin.collections.List<io.github.achakri.adar.contracts.ADARAppEffect>;kotlin.collections.List<io.github.achakri.adar.contracts.ADARCommand>;kotlin.collections.List<io.github.achakri.adar.contracts.StreamCommand>){}[0]
 
-    final val commands // io.adar.state/StateTransition.commands|{}commands[0]
-        final fun <get-commands>(): kotlin.collections/List<io.adar.contracts/ADARCommand> // io.adar.state/StateTransition.commands.<get-commands>|<get-commands>(){}[0]
-    final val effects // io.adar.state/StateTransition.effects|{}effects[0]
-        final fun <get-effects>(): kotlin.collections/List<io.adar.contracts/ADARAppEffect> // io.adar.state/StateTransition.effects.<get-effects>|<get-effects>(){}[0]
-    final val state // io.adar.state/StateTransition.state|{}state[0]
-        final fun <get-state>(): #A // io.adar.state/StateTransition.state.<get-state>|<get-state>(){}[0]
-    final val streams // io.adar.state/StateTransition.streams|{}streams[0]
-        final fun <get-streams>(): kotlin.collections/List<io.adar.contracts/StreamCommand> // io.adar.state/StateTransition.streams.<get-streams>|<get-streams>(){}[0]
+    final val commands // io.github.achakri.adar.state/StateTransition.commands|{}commands[0]
+        final fun <get-commands>(): kotlin.collections/List<io.github.achakri.adar.contracts/ADARCommand> // io.github.achakri.adar.state/StateTransition.commands.<get-commands>|<get-commands>(){}[0]
+    final val effects // io.github.achakri.adar.state/StateTransition.effects|{}effects[0]
+        final fun <get-effects>(): kotlin.collections/List<io.github.achakri.adar.contracts/ADARAppEffect> // io.github.achakri.adar.state/StateTransition.effects.<get-effects>|<get-effects>(){}[0]
+    final val state // io.github.achakri.adar.state/StateTransition.state|{}state[0]
+        final fun <get-state>(): #A // io.github.achakri.adar.state/StateTransition.state.<get-state>|<get-state>(){}[0]
+    final val streams // io.github.achakri.adar.state/StateTransition.streams|{}streams[0]
+        final fun <get-streams>(): kotlin.collections/List<io.github.achakri.adar.contracts/StreamCommand> // io.github.achakri.adar.state/StateTransition.streams.<get-streams>|<get-streams>(){}[0]
 
-    final fun component1(): #A // io.adar.state/StateTransition.component1|component1(){}[0]
-    final fun component2(): kotlin.collections/List<io.adar.contracts/ADARAppEffect> // io.adar.state/StateTransition.component2|component2(){}[0]
-    final fun component3(): kotlin.collections/List<io.adar.contracts/ADARCommand> // io.adar.state/StateTransition.component3|component3(){}[0]
-    final fun component4(): kotlin.collections/List<io.adar.contracts/StreamCommand> // io.adar.state/StateTransition.component4|component4(){}[0]
-    final fun copy(#A = ..., kotlin.collections/List<io.adar.contracts/ADARAppEffect> = ..., kotlin.collections/List<io.adar.contracts/ADARCommand> = ..., kotlin.collections/List<io.adar.contracts/StreamCommand> = ...): io.adar.state/StateTransition<#A> // io.adar.state/StateTransition.copy|copy(1:0;kotlin.collections.List<io.adar.contracts.ADARAppEffect>;kotlin.collections.List<io.adar.contracts.ADARCommand>;kotlin.collections.List<io.adar.contracts.StreamCommand>){}[0]
-    final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.state/StateTransition.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // io.adar.state/StateTransition.hashCode|hashCode(){}[0]
-    final fun toString(): kotlin/String // io.adar.state/StateTransition.toString|toString(){}[0]
+    final fun component1(): #A // io.github.achakri.adar.state/StateTransition.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<io.github.achakri.adar.contracts/ADARAppEffect> // io.github.achakri.adar.state/StateTransition.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<io.github.achakri.adar.contracts/ADARCommand> // io.github.achakri.adar.state/StateTransition.component3|component3(){}[0]
+    final fun component4(): kotlin.collections/List<io.github.achakri.adar.contracts/StreamCommand> // io.github.achakri.adar.state/StateTransition.component4|component4(){}[0]
+    final fun copy(#A = ..., kotlin.collections/List<io.github.achakri.adar.contracts/ADARAppEffect> = ..., kotlin.collections/List<io.github.achakri.adar.contracts/ADARCommand> = ..., kotlin.collections/List<io.github.achakri.adar.contracts/StreamCommand> = ...): io.github.achakri.adar.state/StateTransition<#A> // io.github.achakri.adar.state/StateTransition.copy|copy(1:0;kotlin.collections.List<io.github.achakri.adar.contracts.ADARAppEffect>;kotlin.collections.List<io.github.achakri.adar.contracts.ADARCommand>;kotlin.collections.List<io.github.achakri.adar.contracts.StreamCommand>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.state/StateTransition.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.achakri.adar.state/StateTransition.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.achakri.adar.state/StateTransition.toString|toString(){}[0]
 }

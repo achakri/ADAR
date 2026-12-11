@@ -1,133 +1,133 @@
-public final class io/adar/capabilities/AgentExposure : java/lang/Enum {
-	public static final field HIDDEN Lio/adar/capabilities/AgentExposure;
-	public static final field PROPOSABLE Lio/adar/capabilities/AgentExposure;
+public final class io/github/achakri/adar/capabilities/AgentExposure : java/lang/Enum {
+	public static final field HIDDEN Lio/github/achakri/adar/capabilities/AgentExposure;
+	public static final field PROPOSABLE Lio/github/achakri/adar/capabilities/AgentExposure;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/adar/capabilities/AgentExposure;
-	public static fun values ()[Lio/adar/capabilities/AgentExposure;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/capabilities/AgentExposure;
+	public static fun values ()[Lio/github/achakri/adar/capabilities/AgentExposure;
 }
 
-public final class io/adar/capabilities/AuditPolicy : java/lang/Enum {
-	public static final field METADATA Lio/adar/capabilities/AuditPolicy;
-	public static final field METADATA_WITH_REDACTED_INPUT Lio/adar/capabilities/AuditPolicy;
-	public static final field NONE Lio/adar/capabilities/AuditPolicy;
+public final class io/github/achakri/adar/capabilities/AuditPolicy : java/lang/Enum {
+	public static final field METADATA Lio/github/achakri/adar/capabilities/AuditPolicy;
+	public static final field METADATA_WITH_REDACTED_INPUT Lio/github/achakri/adar/capabilities/AuditPolicy;
+	public static final field NONE Lio/github/achakri/adar/capabilities/AuditPolicy;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/adar/capabilities/AuditPolicy;
-	public static fun values ()[Lio/adar/capabilities/AuditPolicy;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/capabilities/AuditPolicy;
+	public static fun values ()[Lio/github/achakri/adar/capabilities/AuditPolicy;
 }
 
-public abstract interface class io/adar/capabilities/Capability {
+public abstract interface class io/github/achakri/adar/capabilities/Capability {
 	public fun confirmationSummary (Ljava/lang/Object;)Ljava/lang/String;
-	public abstract fun execute (Ljava/lang/Object;Lio/adar/capabilities/CapabilityContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun getDescriptor ()Lio/adar/capabilities/CapabilityDescriptor;
+	public abstract fun execute (Ljava/lang/Object;Lio/github/achakri/adar/capabilities/CapabilityContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getDescriptor ()Lio/github/achakri/adar/capabilities/CapabilityDescriptor;
 	public fun validate (Ljava/lang/Object;)Ljava/util/List;
 }
 
-public final class io/adar/capabilities/Capability$DefaultImpls {
-	public static fun confirmationSummary (Lio/adar/capabilities/Capability;Ljava/lang/Object;)Ljava/lang/String;
-	public static fun validate (Lio/adar/capabilities/Capability;Ljava/lang/Object;)Ljava/util/List;
+public final class io/github/achakri/adar/capabilities/Capability$DefaultImpls {
+	public static fun confirmationSummary (Lio/github/achakri/adar/capabilities/Capability;Ljava/lang/Object;)Ljava/lang/String;
+	public static fun validate (Lio/github/achakri/adar/capabilities/Capability;Ljava/lang/Object;)Ljava/util/List;
 }
 
-public abstract interface class io/adar/capabilities/CapabilityCatalog {
-	public abstract fun descriptor (Ljava/lang/String;)Lio/adar/capabilities/CapabilityDescriptor;
+public abstract interface class io/github/achakri/adar/capabilities/CapabilityCatalog {
+	public abstract fun descriptor (Ljava/lang/String;)Lio/github/achakri/adar/capabilities/CapabilityDescriptor;
 	public abstract fun getDescriptors ()Ljava/util/List;
 }
 
-public final class io/adar/capabilities/CapabilityContext {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/adar/capabilities/CommandOrigin;JI)V
+public final class io/github/achakri/adar/capabilities/CapabilityContext {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/capabilities/CommandOrigin;JI)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
-	public final fun component3 ()Lio/adar/capabilities/CommandOrigin;
+	public final fun component3 ()Lio/github/achakri/adar/capabilities/CommandOrigin;
 	public final fun component4 ()J
 	public final fun component5 ()I
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/adar/capabilities/CommandOrigin;JI)Lio/adar/capabilities/CapabilityContext;
-	public static synthetic fun copy$default (Lio/adar/capabilities/CapabilityContext;Ljava/lang/String;Ljava/lang/String;Lio/adar/capabilities/CommandOrigin;JIILjava/lang/Object;)Lio/adar/capabilities/CapabilityContext;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/capabilities/CommandOrigin;JI)Lio/github/achakri/adar/capabilities/CapabilityContext;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/capabilities/CapabilityContext;Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/capabilities/CommandOrigin;JIILjava/lang/Object;)Lio/github/achakri/adar/capabilities/CapabilityContext;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAttempt ()I
 	public final fun getCorrelationId ()Ljava/lang/String;
 	public final fun getIdempotencyKey ()Ljava/lang/String;
-	public final fun getOrigin ()Lio/adar/capabilities/CommandOrigin;
+	public final fun getOrigin ()Lio/github/achakri/adar/capabilities/CommandOrigin;
 	public final fun getSessionEpoch ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/capabilities/CapabilityDescriptor {
-	public synthetic fun <init> (Lio/adar/contracts/CapabilityKey;Ljava/lang/String;Lio/adar/contracts/SideEffect;Lio/adar/contracts/AccessRequirement;Lio/adar/capabilities/ConfirmationRequirement;JLio/adar/capabilities/RetryPolicy;Lio/adar/capabilities/AuditPolicy;Lio/adar/capabilities/AgentExposure;Lio/adar/contracts/SchemaMigration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Lio/adar/contracts/CapabilityKey;Ljava/lang/String;Lio/adar/contracts/SideEffect;Lio/adar/contracts/AccessRequirement;Lio/adar/capabilities/ConfirmationRequirement;JLio/adar/capabilities/RetryPolicy;Lio/adar/capabilities/AuditPolicy;Lio/adar/capabilities/AgentExposure;Lio/adar/contracts/SchemaMigration;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun getAccess ()Lio/adar/contracts/AccessRequirement;
-	public final fun getAgentExposure ()Lio/adar/capabilities/AgentExposure;
-	public final fun getAudit ()Lio/adar/capabilities/AuditPolicy;
-	public final fun getConfirmation ()Lio/adar/capabilities/ConfirmationRequirement;
+public final class io/github/achakri/adar/capabilities/CapabilityDescriptor {
+	public synthetic fun <init> (Lio/github/achakri/adar/contracts/CapabilityKey;Ljava/lang/String;Lio/github/achakri/adar/contracts/SideEffect;Lio/github/achakri/adar/contracts/AccessRequirement;Lio/github/achakri/adar/capabilities/ConfirmationRequirement;JLio/github/achakri/adar/capabilities/RetryPolicy;Lio/github/achakri/adar/capabilities/AuditPolicy;Lio/github/achakri/adar/capabilities/AgentExposure;Lio/github/achakri/adar/contracts/SchemaMigration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lio/github/achakri/adar/contracts/CapabilityKey;Ljava/lang/String;Lio/github/achakri/adar/contracts/SideEffect;Lio/github/achakri/adar/contracts/AccessRequirement;Lio/github/achakri/adar/capabilities/ConfirmationRequirement;JLio/github/achakri/adar/capabilities/RetryPolicy;Lio/github/achakri/adar/capabilities/AuditPolicy;Lio/github/achakri/adar/capabilities/AgentExposure;Lio/github/achakri/adar/contracts/SchemaMigration;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAccess ()Lio/github/achakri/adar/contracts/AccessRequirement;
+	public final fun getAgentExposure ()Lio/github/achakri/adar/capabilities/AgentExposure;
+	public final fun getAudit ()Lio/github/achakri/adar/capabilities/AuditPolicy;
+	public final fun getConfirmation ()Lio/github/achakri/adar/capabilities/ConfirmationRequirement;
 	public final fun getDescription ()Ljava/lang/String;
 	public final fun getId ()Ljava/lang/String;
-	public final fun getInputMigration ()Lio/adar/contracts/SchemaMigration;
+	public final fun getInputMigration ()Lio/github/achakri/adar/contracts/SchemaMigration;
 	public final fun getInputSchema ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun getKey ()Lio/adar/contracts/CapabilityKey;
+	public final fun getKey ()Lio/github/achakri/adar/contracts/CapabilityKey;
 	public final fun getOutputSchema ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun getRetry ()Lio/adar/capabilities/RetryPolicy;
-	public final fun getSideEffect ()Lio/adar/contracts/SideEffect;
+	public final fun getRetry ()Lio/github/achakri/adar/capabilities/RetryPolicy;
+	public final fun getSideEffect ()Lio/github/achakri/adar/contracts/SideEffect;
 	public final fun getTimeout-UwyO8pc ()J
 }
 
-public abstract interface class io/adar/capabilities/CapabilityProvider {
+public abstract interface class io/github/achakri/adar/capabilities/CapabilityProvider {
 	public abstract fun getCapabilities ()Ljava/util/List;
 }
 
-public final class io/adar/capabilities/CapabilityRegistry : io/adar/capabilities/CapabilityCatalog {
+public final class io/github/achakri/adar/capabilities/CapabilityRegistry : io/github/achakri/adar/capabilities/CapabilityCatalog {
 	public fun <init> (Ljava/util/Collection;)V
-	public final fun capability (Ljava/lang/String;)Lio/adar/capabilities/Capability;
-	public fun descriptor (Ljava/lang/String;)Lio/adar/capabilities/CapabilityDescriptor;
+	public final fun capability (Ljava/lang/String;)Lio/github/achakri/adar/capabilities/Capability;
+	public fun descriptor (Ljava/lang/String;)Lio/github/achakri/adar/capabilities/CapabilityDescriptor;
 	public fun getDescriptors ()Ljava/util/List;
 }
 
-public final class io/adar/capabilities/CommandOrigin : java/lang/Enum {
-	public static final field AGENT Lio/adar/capabilities/CommandOrigin;
-	public static final field REDUCER Lio/adar/capabilities/CommandOrigin;
+public final class io/github/achakri/adar/capabilities/CommandOrigin : java/lang/Enum {
+	public static final field AGENT Lio/github/achakri/adar/capabilities/CommandOrigin;
+	public static final field REDUCER Lio/github/achakri/adar/capabilities/CommandOrigin;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/adar/capabilities/CommandOrigin;
-	public static fun values ()[Lio/adar/capabilities/CommandOrigin;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/capabilities/CommandOrigin;
+	public static fun values ()[Lio/github/achakri/adar/capabilities/CommandOrigin;
 }
 
-public final class io/adar/capabilities/ConfirmationRequirement : java/lang/Enum {
-	public static final field ALWAYS Lio/adar/capabilities/ConfirmationRequirement;
-	public static final field NEVER Lio/adar/capabilities/ConfirmationRequirement;
-	public static final field WHEN_AGENT_INITIATED Lio/adar/capabilities/ConfirmationRequirement;
+public final class io/github/achakri/adar/capabilities/ConfirmationRequirement : java/lang/Enum {
+	public static final field ALWAYS Lio/github/achakri/adar/capabilities/ConfirmationRequirement;
+	public static final field NEVER Lio/github/achakri/adar/capabilities/ConfirmationRequirement;
+	public static final field WHEN_AGENT_INITIATED Lio/github/achakri/adar/capabilities/ConfirmationRequirement;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/adar/capabilities/ConfirmationRequirement;
-	public static fun values ()[Lio/adar/capabilities/ConfirmationRequirement;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/capabilities/ConfirmationRequirement;
+	public static fun values ()[Lio/github/achakri/adar/capabilities/ConfirmationRequirement;
 }
 
-public final class io/adar/capabilities/NativeStreamCapability : io/adar/capabilities/StreamCapability {
-	public fun <init> (Lio/adar/capabilities/CapabilityDescriptor;Lio/adar/capabilities/NativeStreamSource;)V
-	public fun getDescriptor ()Lio/adar/capabilities/CapabilityDescriptor;
-	public fun open (Ljava/lang/Object;Lio/adar/capabilities/CapabilityContext;)Lkotlinx/coroutines/flow/Flow;
+public final class io/github/achakri/adar/capabilities/NativeStreamCapability : io/github/achakri/adar/capabilities/StreamCapability {
+	public fun <init> (Lio/github/achakri/adar/capabilities/CapabilityDescriptor;Lio/github/achakri/adar/capabilities/NativeStreamSource;)V
+	public fun getDescriptor ()Lio/github/achakri/adar/capabilities/CapabilityDescriptor;
+	public fun open (Ljava/lang/Object;Lio/github/achakri/adar/capabilities/CapabilityContext;)Lkotlinx/coroutines/flow/Flow;
 	public fun validate (Ljava/lang/Object;)Ljava/util/List;
 }
 
-public abstract interface class io/adar/capabilities/NativeStreamHandle {
+public abstract interface class io/github/achakri/adar/capabilities/NativeStreamHandle {
 	public abstract fun close ()V
 }
 
-public abstract interface class io/adar/capabilities/NativeStreamSink {
+public abstract interface class io/github/achakri/adar/capabilities/NativeStreamSink {
 	public abstract fun completed ()V
 	public abstract fun failed (Ljava/lang/String;Z)V
 	public abstract fun next (Ljava/lang/String;)V
 }
 
-public abstract interface class io/adar/capabilities/NativeStreamSource {
-	public abstract fun open (Ljava/lang/String;Lio/adar/capabilities/NativeStreamSink;)Lio/adar/capabilities/NativeStreamHandle;
+public abstract interface class io/github/achakri/adar/capabilities/NativeStreamSource {
+	public abstract fun open (Ljava/lang/String;Lio/github/achakri/adar/capabilities/NativeStreamSink;)Lio/github/achakri/adar/capabilities/NativeStreamHandle;
 }
 
-public final class io/adar/capabilities/RetryPolicy {
-	public static final field Companion Lio/adar/capabilities/RetryPolicy$Companion;
+public final class io/github/achakri/adar/capabilities/RetryPolicy {
+	public static final field Companion Lio/github/achakri/adar/capabilities/RetryPolicy$Companion;
 	public fun <init> ()V
 	public synthetic fun <init> (IJDILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (IJDLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()I
 	public final fun component2-UwyO8pc ()J
 	public final fun component3 ()D
-	public final fun copy-8Mi8wO0 (IJD)Lio/adar/capabilities/RetryPolicy;
-	public static synthetic fun copy-8Mi8wO0$default (Lio/adar/capabilities/RetryPolicy;IJDILjava/lang/Object;)Lio/adar/capabilities/RetryPolicy;
+	public final fun copy-8Mi8wO0 (IJD)Lio/github/achakri/adar/capabilities/RetryPolicy;
+	public static synthetic fun copy-8Mi8wO0$default (Lio/github/achakri/adar/capabilities/RetryPolicy;IJDILjava/lang/Object;)Lio/github/achakri/adar/capabilities/RetryPolicy;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getInitialDelay-UwyO8pc ()J
 	public final fun getMaxAttempts ()I
@@ -136,17 +136,17 @@ public final class io/adar/capabilities/RetryPolicy {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/capabilities/RetryPolicy$Companion {
-	public final fun getNone ()Lio/adar/capabilities/RetryPolicy;
+public final class io/github/achakri/adar/capabilities/RetryPolicy$Companion {
+	public final fun getNone ()Lio/github/achakri/adar/capabilities/RetryPolicy;
 }
 
-public abstract interface class io/adar/capabilities/StreamCapability {
-	public abstract fun getDescriptor ()Lio/adar/capabilities/CapabilityDescriptor;
-	public abstract fun open (Ljava/lang/Object;Lio/adar/capabilities/CapabilityContext;)Lkotlinx/coroutines/flow/Flow;
+public abstract interface class io/github/achakri/adar/capabilities/StreamCapability {
+	public abstract fun getDescriptor ()Lio/github/achakri/adar/capabilities/CapabilityDescriptor;
+	public abstract fun open (Ljava/lang/Object;Lio/github/achakri/adar/capabilities/CapabilityContext;)Lkotlinx/coroutines/flow/Flow;
 	public fun validate (Ljava/lang/Object;)Ljava/util/List;
 }
 
-public final class io/adar/capabilities/StreamCapability$DefaultImpls {
-	public static fun validate (Lio/adar/capabilities/StreamCapability;Ljava/lang/Object;)Ljava/util/List;
+public final class io/github/achakri/adar/capabilities/StreamCapability$DefaultImpls {
+	public static fun validate (Lio/github/achakri/adar/capabilities/StreamCapability;Ljava/lang/Object;)Ljava/util/List;
 }
 

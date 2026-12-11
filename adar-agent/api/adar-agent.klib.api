@@ -5,290 +5,290 @@
 // - Show manifest properties: true
 // - Show declarations: true
 
-// Library unique name: <io.adar:adar-agent>
-final enum class io.adar.agent/Behavior : kotlin/Enum<io.adar.agent/Behavior> { // io.adar.agent/Behavior|null[0]
-    enum entry REACTIVE // io.adar.agent/Behavior.REACTIVE|null[0]
+// Library unique name: <io.github.achakri:adar-agent>
+final enum class io.github.achakri.adar.agent/Behavior : kotlin/Enum<io.github.achakri.adar.agent/Behavior> { // io.github.achakri.adar.agent/Behavior|null[0]
+    enum entry REACTIVE // io.github.achakri.adar.agent/Behavior.REACTIVE|null[0]
 
-    final val entries // io.adar.agent/Behavior.entries|#static{}entries[0]
-        final fun <get-entries>(): kotlin.enums/EnumEntries<io.adar.agent/Behavior> // io.adar.agent/Behavior.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val entries // io.github.achakri.adar.agent/Behavior.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.achakri.adar.agent/Behavior> // io.github.achakri.adar.agent/Behavior.entries.<get-entries>|<get-entries>#static(){}[0]
 
-    final fun valueOf(kotlin/String): io.adar.agent/Behavior // io.adar.agent/Behavior.valueOf|valueOf#static(kotlin.String){}[0]
-    final fun values(): kotlin/Array<io.adar.agent/Behavior> // io.adar.agent/Behavior.values|values#static(){}[0]
+    final fun valueOf(kotlin/String): io.github.achakri.adar.agent/Behavior // io.github.achakri.adar.agent/Behavior.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.achakri.adar.agent/Behavior> // io.github.achakri.adar.agent/Behavior.values|values#static(){}[0]
 }
 
-final enum class io.adar.agent/ExecutionMode : kotlin/Enum<io.adar.agent/ExecutionMode> { // io.adar.agent/ExecutionMode|null[0]
-    enum entry CLOUD // io.adar.agent/ExecutionMode.CLOUD|null[0]
-    enum entry DETERMINISTIC // io.adar.agent/ExecutionMode.DETERMINISTIC|null[0]
-    enum entry HYBRID // io.adar.agent/ExecutionMode.HYBRID|null[0]
-    enum entry LOCAL // io.adar.agent/ExecutionMode.LOCAL|null[0]
+final enum class io.github.achakri.adar.agent/ExecutionMode : kotlin/Enum<io.github.achakri.adar.agent/ExecutionMode> { // io.github.achakri.adar.agent/ExecutionMode|null[0]
+    enum entry CLOUD // io.github.achakri.adar.agent/ExecutionMode.CLOUD|null[0]
+    enum entry DETERMINISTIC // io.github.achakri.adar.agent/ExecutionMode.DETERMINISTIC|null[0]
+    enum entry HYBRID // io.github.achakri.adar.agent/ExecutionMode.HYBRID|null[0]
+    enum entry LOCAL // io.github.achakri.adar.agent/ExecutionMode.LOCAL|null[0]
 
-    final val entries // io.adar.agent/ExecutionMode.entries|#static{}entries[0]
-        final fun <get-entries>(): kotlin.enums/EnumEntries<io.adar.agent/ExecutionMode> // io.adar.agent/ExecutionMode.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val entries // io.github.achakri.adar.agent/ExecutionMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.achakri.adar.agent/ExecutionMode> // io.github.achakri.adar.agent/ExecutionMode.entries.<get-entries>|<get-entries>#static(){}[0]
 
-    final fun valueOf(kotlin/String): io.adar.agent/ExecutionMode // io.adar.agent/ExecutionMode.valueOf|valueOf#static(kotlin.String){}[0]
-    final fun values(): kotlin/Array<io.adar.agent/ExecutionMode> // io.adar.agent/ExecutionMode.values|values#static(){}[0]
+    final fun valueOf(kotlin/String): io.github.achakri.adar.agent/ExecutionMode // io.github.achakri.adar.agent/ExecutionMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.achakri.adar.agent/ExecutionMode> // io.github.achakri.adar.agent/ExecutionMode.values|values#static(){}[0]
 }
 
-sealed interface io.adar.agent/ProposedAction { // io.adar.agent/ProposedAction|null[0]
-    final class EmitEvent : io.adar.agent/ProposedAction { // io.adar.agent/ProposedAction.EmitEvent|null[0]
-        constructor <init>(kotlin/String, kotlinx.serialization.json/JsonObject) // io.adar.agent/ProposedAction.EmitEvent.<init>|<init>(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
+sealed interface io.github.achakri.adar.agent/ProposedAction { // io.github.achakri.adar.agent/ProposedAction|null[0]
+    final class EmitEvent : io.github.achakri.adar.agent/ProposedAction { // io.github.achakri.adar.agent/ProposedAction.EmitEvent|null[0]
+        constructor <init>(kotlin/String, kotlinx.serialization.json/JsonObject) // io.github.achakri.adar.agent/ProposedAction.EmitEvent.<init>|<init>(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
 
-        final val eventType // io.adar.agent/ProposedAction.EmitEvent.eventType|{}eventType[0]
-            final fun <get-eventType>(): kotlin/String // io.adar.agent/ProposedAction.EmitEvent.eventType.<get-eventType>|<get-eventType>(){}[0]
-        final val payload // io.adar.agent/ProposedAction.EmitEvent.payload|{}payload[0]
-            final fun <get-payload>(): kotlinx.serialization.json/JsonObject // io.adar.agent/ProposedAction.EmitEvent.payload.<get-payload>|<get-payload>(){}[0]
+        final val eventType // io.github.achakri.adar.agent/ProposedAction.EmitEvent.eventType|{}eventType[0]
+            final fun <get-eventType>(): kotlin/String // io.github.achakri.adar.agent/ProposedAction.EmitEvent.eventType.<get-eventType>|<get-eventType>(){}[0]
+        final val payload // io.github.achakri.adar.agent/ProposedAction.EmitEvent.payload|{}payload[0]
+            final fun <get-payload>(): kotlinx.serialization.json/JsonObject // io.github.achakri.adar.agent/ProposedAction.EmitEvent.payload.<get-payload>|<get-payload>(){}[0]
 
-        final fun component1(): kotlin/String // io.adar.agent/ProposedAction.EmitEvent.component1|component1(){}[0]
-        final fun component2(): kotlinx.serialization.json/JsonObject // io.adar.agent/ProposedAction.EmitEvent.component2|component2(){}[0]
-        final fun copy(kotlin/String = ..., kotlinx.serialization.json/JsonObject = ...): io.adar.agent/ProposedAction.EmitEvent // io.adar.agent/ProposedAction.EmitEvent.copy|copy(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
-        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.agent/ProposedAction.EmitEvent.equals|equals(kotlin.Any?){}[0]
-        final fun hashCode(): kotlin/Int // io.adar.agent/ProposedAction.EmitEvent.hashCode|hashCode(){}[0]
-        final fun toString(): kotlin/String // io.adar.agent/ProposedAction.EmitEvent.toString|toString(){}[0]
+        final fun component1(): kotlin/String // io.github.achakri.adar.agent/ProposedAction.EmitEvent.component1|component1(){}[0]
+        final fun component2(): kotlinx.serialization.json/JsonObject // io.github.achakri.adar.agent/ProposedAction.EmitEvent.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlinx.serialization.json/JsonObject = ...): io.github.achakri.adar.agent/ProposedAction.EmitEvent // io.github.achakri.adar.agent/ProposedAction.EmitEvent.copy|copy(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.agent/ProposedAction.EmitEvent.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.achakri.adar.agent/ProposedAction.EmitEvent.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.achakri.adar.agent/ProposedAction.EmitEvent.toString|toString(){}[0]
 
-        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<io.adar.agent/ProposedAction.EmitEvent> { // io.adar.agent/ProposedAction.EmitEvent.$serializer|null[0]
-            final val descriptor // io.adar.agent/ProposedAction.EmitEvent.$serializer.descriptor|{}descriptor[0]
-                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.adar.agent/ProposedAction.EmitEvent.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<io.github.achakri.adar.agent/ProposedAction.EmitEvent> { // io.github.achakri.adar.agent/ProposedAction.EmitEvent.$serializer|null[0]
+            final val descriptor // io.github.achakri.adar.agent/ProposedAction.EmitEvent.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.github.achakri.adar.agent/ProposedAction.EmitEvent.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
 
-            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // io.adar.agent/ProposedAction.EmitEvent.$serializer.childSerializers|childSerializers(){}[0]
-            final fun deserialize(kotlinx.serialization.encoding/Decoder): io.adar.agent/ProposedAction.EmitEvent // io.adar.agent/ProposedAction.EmitEvent.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
-            final fun serialize(kotlinx.serialization.encoding/Encoder, io.adar.agent/ProposedAction.EmitEvent) // io.adar.agent/ProposedAction.EmitEvent.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.adar.agent.ProposedAction.EmitEvent){}[0]
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // io.github.achakri.adar.agent/ProposedAction.EmitEvent.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): io.github.achakri.adar.agent/ProposedAction.EmitEvent // io.github.achakri.adar.agent/ProposedAction.EmitEvent.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, io.github.achakri.adar.agent/ProposedAction.EmitEvent) // io.github.achakri.adar.agent/ProposedAction.EmitEvent.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.github.achakri.adar.agent.ProposedAction.EmitEvent){}[0]
         }
 
-        final object Companion { // io.adar.agent/ProposedAction.EmitEvent.Companion|null[0]
-            final fun serializer(): kotlinx.serialization/KSerializer<io.adar.agent/ProposedAction.EmitEvent> // io.adar.agent/ProposedAction.EmitEvent.Companion.serializer|serializer(){}[0]
-        }
-    }
-
-    final class InvokeCapability : io.adar.agent/ProposedAction { // io.adar.agent/ProposedAction.InvokeCapability|null[0]
-        constructor <init>(kotlin/String, kotlinx.serialization.json/JsonObject) // io.adar.agent/ProposedAction.InvokeCapability.<init>|<init>(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
-
-        final val arguments // io.adar.agent/ProposedAction.InvokeCapability.arguments|{}arguments[0]
-            final fun <get-arguments>(): kotlinx.serialization.json/JsonObject // io.adar.agent/ProposedAction.InvokeCapability.arguments.<get-arguments>|<get-arguments>(){}[0]
-        final val capabilityId // io.adar.agent/ProposedAction.InvokeCapability.capabilityId|{}capabilityId[0]
-            final fun <get-capabilityId>(): kotlin/String // io.adar.agent/ProposedAction.InvokeCapability.capabilityId.<get-capabilityId>|<get-capabilityId>(){}[0]
-
-        final fun component1(): kotlin/String // io.adar.agent/ProposedAction.InvokeCapability.component1|component1(){}[0]
-        final fun component2(): kotlinx.serialization.json/JsonObject // io.adar.agent/ProposedAction.InvokeCapability.component2|component2(){}[0]
-        final fun copy(kotlin/String = ..., kotlinx.serialization.json/JsonObject = ...): io.adar.agent/ProposedAction.InvokeCapability // io.adar.agent/ProposedAction.InvokeCapability.copy|copy(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
-        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.agent/ProposedAction.InvokeCapability.equals|equals(kotlin.Any?){}[0]
-        final fun hashCode(): kotlin/Int // io.adar.agent/ProposedAction.InvokeCapability.hashCode|hashCode(){}[0]
-        final fun toString(): kotlin/String // io.adar.agent/ProposedAction.InvokeCapability.toString|toString(){}[0]
-
-        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<io.adar.agent/ProposedAction.InvokeCapability> { // io.adar.agent/ProposedAction.InvokeCapability.$serializer|null[0]
-            final val descriptor // io.adar.agent/ProposedAction.InvokeCapability.$serializer.descriptor|{}descriptor[0]
-                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.adar.agent/ProposedAction.InvokeCapability.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
-
-            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // io.adar.agent/ProposedAction.InvokeCapability.$serializer.childSerializers|childSerializers(){}[0]
-            final fun deserialize(kotlinx.serialization.encoding/Decoder): io.adar.agent/ProposedAction.InvokeCapability // io.adar.agent/ProposedAction.InvokeCapability.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
-            final fun serialize(kotlinx.serialization.encoding/Encoder, io.adar.agent/ProposedAction.InvokeCapability) // io.adar.agent/ProposedAction.InvokeCapability.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.adar.agent.ProposedAction.InvokeCapability){}[0]
-        }
-
-        final object Companion { // io.adar.agent/ProposedAction.InvokeCapability.Companion|null[0]
-            final fun serializer(): kotlinx.serialization/KSerializer<io.adar.agent/ProposedAction.InvokeCapability> // io.adar.agent/ProposedAction.InvokeCapability.Companion.serializer|serializer(){}[0]
+        final object Companion { // io.github.achakri.adar.agent/ProposedAction.EmitEvent.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<io.github.achakri.adar.agent/ProposedAction.EmitEvent> // io.github.achakri.adar.agent/ProposedAction.EmitEvent.Companion.serializer|serializer(){}[0]
         }
     }
 
-    final class Navigate : io.adar.agent/ProposedAction { // io.adar.agent/ProposedAction.Navigate|null[0]
-        constructor <init>(kotlin/String, kotlinx.serialization.json/JsonObject) // io.adar.agent/ProposedAction.Navigate.<init>|<init>(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
+    final class InvokeCapability : io.github.achakri.adar.agent/ProposedAction { // io.github.achakri.adar.agent/ProposedAction.InvokeCapability|null[0]
+        constructor <init>(kotlin/String, kotlinx.serialization.json/JsonObject) // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.<init>|<init>(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
 
-        final val destinationId // io.adar.agent/ProposedAction.Navigate.destinationId|{}destinationId[0]
-            final fun <get-destinationId>(): kotlin/String // io.adar.agent/ProposedAction.Navigate.destinationId.<get-destinationId>|<get-destinationId>(){}[0]
-        final val params // io.adar.agent/ProposedAction.Navigate.params|{}params[0]
-            final fun <get-params>(): kotlinx.serialization.json/JsonObject // io.adar.agent/ProposedAction.Navigate.params.<get-params>|<get-params>(){}[0]
+        final val arguments // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.arguments|{}arguments[0]
+            final fun <get-arguments>(): kotlinx.serialization.json/JsonObject // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.arguments.<get-arguments>|<get-arguments>(){}[0]
+        final val capabilityId // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.capabilityId|{}capabilityId[0]
+            final fun <get-capabilityId>(): kotlin/String // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.capabilityId.<get-capabilityId>|<get-capabilityId>(){}[0]
 
-        final fun component1(): kotlin/String // io.adar.agent/ProposedAction.Navigate.component1|component1(){}[0]
-        final fun component2(): kotlinx.serialization.json/JsonObject // io.adar.agent/ProposedAction.Navigate.component2|component2(){}[0]
-        final fun copy(kotlin/String = ..., kotlinx.serialization.json/JsonObject = ...): io.adar.agent/ProposedAction.Navigate // io.adar.agent/ProposedAction.Navigate.copy|copy(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
-        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.agent/ProposedAction.Navigate.equals|equals(kotlin.Any?){}[0]
-        final fun hashCode(): kotlin/Int // io.adar.agent/ProposedAction.Navigate.hashCode|hashCode(){}[0]
-        final fun toString(): kotlin/String // io.adar.agent/ProposedAction.Navigate.toString|toString(){}[0]
+        final fun component1(): kotlin/String // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.component1|component1(){}[0]
+        final fun component2(): kotlinx.serialization.json/JsonObject // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlinx.serialization.json/JsonObject = ...): io.github.achakri.adar.agent/ProposedAction.InvokeCapability // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.copy|copy(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.toString|toString(){}[0]
 
-        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<io.adar.agent/ProposedAction.Navigate> { // io.adar.agent/ProposedAction.Navigate.$serializer|null[0]
-            final val descriptor // io.adar.agent/ProposedAction.Navigate.$serializer.descriptor|{}descriptor[0]
-                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.adar.agent/ProposedAction.Navigate.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<io.github.achakri.adar.agent/ProposedAction.InvokeCapability> { // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.$serializer|null[0]
+            final val descriptor // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
 
-            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // io.adar.agent/ProposedAction.Navigate.$serializer.childSerializers|childSerializers(){}[0]
-            final fun deserialize(kotlinx.serialization.encoding/Decoder): io.adar.agent/ProposedAction.Navigate // io.adar.agent/ProposedAction.Navigate.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
-            final fun serialize(kotlinx.serialization.encoding/Encoder, io.adar.agent/ProposedAction.Navigate) // io.adar.agent/ProposedAction.Navigate.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.adar.agent.ProposedAction.Navigate){}[0]
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): io.github.achakri.adar.agent/ProposedAction.InvokeCapability // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, io.github.achakri.adar.agent/ProposedAction.InvokeCapability) // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.github.achakri.adar.agent.ProposedAction.InvokeCapability){}[0]
         }
 
-        final object Companion { // io.adar.agent/ProposedAction.Navigate.Companion|null[0]
-            final fun serializer(): kotlinx.serialization/KSerializer<io.adar.agent/ProposedAction.Navigate> // io.adar.agent/ProposedAction.Navigate.Companion.serializer|serializer(){}[0]
+        final object Companion { // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<io.github.achakri.adar.agent/ProposedAction.InvokeCapability> // io.github.achakri.adar.agent/ProposedAction.InvokeCapability.Companion.serializer|serializer(){}[0]
         }
     }
 
-    final object Companion : kotlinx.serialization.internal/SerializerFactory { // io.adar.agent/ProposedAction.Companion|null[0]
-        final fun serializer(): kotlinx.serialization/KSerializer<io.adar.agent/ProposedAction> // io.adar.agent/ProposedAction.Companion.serializer|serializer(){}[0]
-        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // io.adar.agent/ProposedAction.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    final class Navigate : io.github.achakri.adar.agent/ProposedAction { // io.github.achakri.adar.agent/ProposedAction.Navigate|null[0]
+        constructor <init>(kotlin/String, kotlinx.serialization.json/JsonObject) // io.github.achakri.adar.agent/ProposedAction.Navigate.<init>|<init>(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
+
+        final val destinationId // io.github.achakri.adar.agent/ProposedAction.Navigate.destinationId|{}destinationId[0]
+            final fun <get-destinationId>(): kotlin/String // io.github.achakri.adar.agent/ProposedAction.Navigate.destinationId.<get-destinationId>|<get-destinationId>(){}[0]
+        final val params // io.github.achakri.adar.agent/ProposedAction.Navigate.params|{}params[0]
+            final fun <get-params>(): kotlinx.serialization.json/JsonObject // io.github.achakri.adar.agent/ProposedAction.Navigate.params.<get-params>|<get-params>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.achakri.adar.agent/ProposedAction.Navigate.component1|component1(){}[0]
+        final fun component2(): kotlinx.serialization.json/JsonObject // io.github.achakri.adar.agent/ProposedAction.Navigate.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlinx.serialization.json/JsonObject = ...): io.github.achakri.adar.agent/ProposedAction.Navigate // io.github.achakri.adar.agent/ProposedAction.Navigate.copy|copy(kotlin.String;kotlinx.serialization.json.JsonObject){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.agent/ProposedAction.Navigate.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.achakri.adar.agent/ProposedAction.Navigate.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.achakri.adar.agent/ProposedAction.Navigate.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<io.github.achakri.adar.agent/ProposedAction.Navigate> { // io.github.achakri.adar.agent/ProposedAction.Navigate.$serializer|null[0]
+            final val descriptor // io.github.achakri.adar.agent/ProposedAction.Navigate.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.github.achakri.adar.agent/ProposedAction.Navigate.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // io.github.achakri.adar.agent/ProposedAction.Navigate.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): io.github.achakri.adar.agent/ProposedAction.Navigate // io.github.achakri.adar.agent/ProposedAction.Navigate.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, io.github.achakri.adar.agent/ProposedAction.Navigate) // io.github.achakri.adar.agent/ProposedAction.Navigate.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.github.achakri.adar.agent.ProposedAction.Navigate){}[0]
+        }
+
+        final object Companion { // io.github.achakri.adar.agent/ProposedAction.Navigate.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<io.github.achakri.adar.agent/ProposedAction.Navigate> // io.github.achakri.adar.agent/ProposedAction.Navigate.Companion.serializer|serializer(){}[0]
+        }
+    }
+
+    final object Companion : kotlinx.serialization.internal/SerializerFactory { // io.github.achakri.adar.agent/ProposedAction.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<io.github.achakri.adar.agent/ProposedAction> // io.github.achakri.adar.agent/ProposedAction.Companion.serializer|serializer(){}[0]
+        final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // io.github.achakri.adar.agent/ProposedAction.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
     }
 }
 
-sealed interface io.adar.agent/ValidationOutcome { // io.adar.agent/ValidationOutcome|null[0]
-    final class Invalid : io.adar.agent/ValidationOutcome { // io.adar.agent/ValidationOutcome.Invalid|null[0]
-        constructor <init>(io.adar.contracts/ADARError.InvalidModelOutput) // io.adar.agent/ValidationOutcome.Invalid.<init>|<init>(io.adar.contracts.ADARError.InvalidModelOutput){}[0]
+sealed interface io.github.achakri.adar.agent/ValidationOutcome { // io.github.achakri.adar.agent/ValidationOutcome|null[0]
+    final class Invalid : io.github.achakri.adar.agent/ValidationOutcome { // io.github.achakri.adar.agent/ValidationOutcome.Invalid|null[0]
+        constructor <init>(io.github.achakri.adar.contracts/ADARError.InvalidModelOutput) // io.github.achakri.adar.agent/ValidationOutcome.Invalid.<init>|<init>(io.github.achakri.adar.contracts.ADARError.InvalidModelOutput){}[0]
 
-        final val error // io.adar.agent/ValidationOutcome.Invalid.error|{}error[0]
-            final fun <get-error>(): io.adar.contracts/ADARError.InvalidModelOutput // io.adar.agent/ValidationOutcome.Invalid.error.<get-error>|<get-error>(){}[0]
+        final val error // io.github.achakri.adar.agent/ValidationOutcome.Invalid.error|{}error[0]
+            final fun <get-error>(): io.github.achakri.adar.contracts/ADARError.InvalidModelOutput // io.github.achakri.adar.agent/ValidationOutcome.Invalid.error.<get-error>|<get-error>(){}[0]
 
-        final fun component1(): io.adar.contracts/ADARError.InvalidModelOutput // io.adar.agent/ValidationOutcome.Invalid.component1|component1(){}[0]
-        final fun copy(io.adar.contracts/ADARError.InvalidModelOutput = ...): io.adar.agent/ValidationOutcome.Invalid // io.adar.agent/ValidationOutcome.Invalid.copy|copy(io.adar.contracts.ADARError.InvalidModelOutput){}[0]
-        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.agent/ValidationOutcome.Invalid.equals|equals(kotlin.Any?){}[0]
-        final fun hashCode(): kotlin/Int // io.adar.agent/ValidationOutcome.Invalid.hashCode|hashCode(){}[0]
-        final fun toString(): kotlin/String // io.adar.agent/ValidationOutcome.Invalid.toString|toString(){}[0]
+        final fun component1(): io.github.achakri.adar.contracts/ADARError.InvalidModelOutput // io.github.achakri.adar.agent/ValidationOutcome.Invalid.component1|component1(){}[0]
+        final fun copy(io.github.achakri.adar.contracts/ADARError.InvalidModelOutput = ...): io.github.achakri.adar.agent/ValidationOutcome.Invalid // io.github.achakri.adar.agent/ValidationOutcome.Invalid.copy|copy(io.github.achakri.adar.contracts.ADARError.InvalidModelOutput){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.agent/ValidationOutcome.Invalid.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.achakri.adar.agent/ValidationOutcome.Invalid.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.achakri.adar.agent/ValidationOutcome.Invalid.toString|toString(){}[0]
     }
 
-    final class Valid : io.adar.agent/ValidationOutcome { // io.adar.agent/ValidationOutcome.Valid|null[0]
-        constructor <init>(kotlin.collections/List<io.adar.contracts/ADARCommand>, kotlin/Double) // io.adar.agent/ValidationOutcome.Valid.<init>|<init>(kotlin.collections.List<io.adar.contracts.ADARCommand>;kotlin.Double){}[0]
+    final class Valid : io.github.achakri.adar.agent/ValidationOutcome { // io.github.achakri.adar.agent/ValidationOutcome.Valid|null[0]
+        constructor <init>(kotlin.collections/List<io.github.achakri.adar.contracts/ADARCommand>, kotlin/Double) // io.github.achakri.adar.agent/ValidationOutcome.Valid.<init>|<init>(kotlin.collections.List<io.github.achakri.adar.contracts.ADARCommand>;kotlin.Double){}[0]
 
-        final val commands // io.adar.agent/ValidationOutcome.Valid.commands|{}commands[0]
-            final fun <get-commands>(): kotlin.collections/List<io.adar.contracts/ADARCommand> // io.adar.agent/ValidationOutcome.Valid.commands.<get-commands>|<get-commands>(){}[0]
-        final val confidence // io.adar.agent/ValidationOutcome.Valid.confidence|{}confidence[0]
-            final fun <get-confidence>(): kotlin/Double // io.adar.agent/ValidationOutcome.Valid.confidence.<get-confidence>|<get-confidence>(){}[0]
+        final val commands // io.github.achakri.adar.agent/ValidationOutcome.Valid.commands|{}commands[0]
+            final fun <get-commands>(): kotlin.collections/List<io.github.achakri.adar.contracts/ADARCommand> // io.github.achakri.adar.agent/ValidationOutcome.Valid.commands.<get-commands>|<get-commands>(){}[0]
+        final val confidence // io.github.achakri.adar.agent/ValidationOutcome.Valid.confidence|{}confidence[0]
+            final fun <get-confidence>(): kotlin/Double // io.github.achakri.adar.agent/ValidationOutcome.Valid.confidence.<get-confidence>|<get-confidence>(){}[0]
 
-        final fun component1(): kotlin.collections/List<io.adar.contracts/ADARCommand> // io.adar.agent/ValidationOutcome.Valid.component1|component1(){}[0]
-        final fun component2(): kotlin/Double // io.adar.agent/ValidationOutcome.Valid.component2|component2(){}[0]
-        final fun copy(kotlin.collections/List<io.adar.contracts/ADARCommand> = ..., kotlin/Double = ...): io.adar.agent/ValidationOutcome.Valid // io.adar.agent/ValidationOutcome.Valid.copy|copy(kotlin.collections.List<io.adar.contracts.ADARCommand>;kotlin.Double){}[0]
-        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.agent/ValidationOutcome.Valid.equals|equals(kotlin.Any?){}[0]
-        final fun hashCode(): kotlin/Int // io.adar.agent/ValidationOutcome.Valid.hashCode|hashCode(){}[0]
-        final fun toString(): kotlin/String // io.adar.agent/ValidationOutcome.Valid.toString|toString(){}[0]
-    }
-}
-
-final class io.adar.agent/AgentProposal { // io.adar.agent/AgentProposal|null[0]
-    constructor <init>(kotlin/Double, kotlin.collections/List<io.adar.agent/ProposedAction>) // io.adar.agent/AgentProposal.<init>|<init>(kotlin.Double;kotlin.collections.List<io.adar.agent.ProposedAction>){}[0]
-
-    final val actions // io.adar.agent/AgentProposal.actions|{}actions[0]
-        final fun <get-actions>(): kotlin.collections/List<io.adar.agent/ProposedAction> // io.adar.agent/AgentProposal.actions.<get-actions>|<get-actions>(){}[0]
-    final val confidence // io.adar.agent/AgentProposal.confidence|{}confidence[0]
-        final fun <get-confidence>(): kotlin/Double // io.adar.agent/AgentProposal.confidence.<get-confidence>|<get-confidence>(){}[0]
-
-    final fun component1(): kotlin/Double // io.adar.agent/AgentProposal.component1|component1(){}[0]
-    final fun component2(): kotlin.collections/List<io.adar.agent/ProposedAction> // io.adar.agent/AgentProposal.component2|component2(){}[0]
-    final fun copy(kotlin/Double = ..., kotlin.collections/List<io.adar.agent/ProposedAction> = ...): io.adar.agent/AgentProposal // io.adar.agent/AgentProposal.copy|copy(kotlin.Double;kotlin.collections.List<io.adar.agent.ProposedAction>){}[0]
-    final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.agent/AgentProposal.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // io.adar.agent/AgentProposal.hashCode|hashCode(){}[0]
-    final fun toString(): kotlin/String // io.adar.agent/AgentProposal.toString|toString(){}[0]
-
-    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<io.adar.agent/AgentProposal> { // io.adar.agent/AgentProposal.$serializer|null[0]
-        final val descriptor // io.adar.agent/AgentProposal.$serializer.descriptor|{}descriptor[0]
-            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.adar.agent/AgentProposal.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
-
-        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // io.adar.agent/AgentProposal.$serializer.childSerializers|childSerializers(){}[0]
-        final fun deserialize(kotlinx.serialization.encoding/Decoder): io.adar.agent/AgentProposal // io.adar.agent/AgentProposal.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
-        final fun serialize(kotlinx.serialization.encoding/Encoder, io.adar.agent/AgentProposal) // io.adar.agent/AgentProposal.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.adar.agent.AgentProposal){}[0]
-    }
-
-    final object Companion { // io.adar.agent/AgentProposal.Companion|null[0]
-        final val $childSerializers // io.adar.agent/AgentProposal.Companion.$childSerializers|{}$childSerializers[0]
-
-        final fun serializer(): kotlinx.serialization/KSerializer<io.adar.agent/AgentProposal> // io.adar.agent/AgentProposal.Companion.serializer|serializer(){}[0]
+        final fun component1(): kotlin.collections/List<io.github.achakri.adar.contracts/ADARCommand> // io.github.achakri.adar.agent/ValidationOutcome.Valid.component1|component1(){}[0]
+        final fun component2(): kotlin/Double // io.github.achakri.adar.agent/ValidationOutcome.Valid.component2|component2(){}[0]
+        final fun copy(kotlin.collections/List<io.github.achakri.adar.contracts/ADARCommand> = ..., kotlin/Double = ...): io.github.achakri.adar.agent/ValidationOutcome.Valid // io.github.achakri.adar.agent/ValidationOutcome.Valid.copy|copy(kotlin.collections.List<io.github.achakri.adar.contracts.ADARCommand>;kotlin.Double){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.agent/ValidationOutcome.Valid.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.achakri.adar.agent/ValidationOutcome.Valid.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.achakri.adar.agent/ValidationOutcome.Valid.toString|toString(){}[0]
     }
 }
 
-final class io.adar.agent/ApplicationAgent { // io.adar.agent/ApplicationAgent|null[0]
-    constructor <init>(io.adar.capabilities/CapabilityCatalog, io.adar.context/ContextManager, io.adar.agent/PromptTemplates, io.adar.agent/ProposalValidator, io.adar.contracts/ADARClock) // io.adar.agent/ApplicationAgent.<init>|<init>(io.adar.capabilities.CapabilityCatalog;io.adar.context.ContextManager;io.adar.agent.PromptTemplates;io.adar.agent.ProposalValidator;io.adar.contracts.ADARClock){}[0]
+final class io.github.achakri.adar.agent/AgentProposal { // io.github.achakri.adar.agent/AgentProposal|null[0]
+    constructor <init>(kotlin/Double, kotlin.collections/List<io.github.achakri.adar.agent/ProposedAction>) // io.github.achakri.adar.agent/AgentProposal.<init>|<init>(kotlin.Double;kotlin.collections.List<io.github.achakri.adar.agent.ProposedAction>){}[0]
 
-    final suspend fun propose(io.adar.contracts/ADAREventEnvelope, io.adar.contracts/ADARContext, io.adar.inference/InferenceProvider, io.adar.context/InferenceTarget, kotlin.time/Duration): io.adar.contracts/ExecutionResult // io.adar.agent/ApplicationAgent.propose|propose(io.adar.contracts.ADAREventEnvelope;io.adar.contracts.ADARContext;io.adar.inference.InferenceProvider;io.adar.context.InferenceTarget;kotlin.time.Duration){}[0]
-}
+    final val actions // io.github.achakri.adar.agent/AgentProposal.actions|{}actions[0]
+        final fun <get-actions>(): kotlin.collections/List<io.github.achakri.adar.agent/ProposedAction> // io.github.achakri.adar.agent/AgentProposal.actions.<get-actions>|<get-actions>(){}[0]
+    final val confidence // io.github.achakri.adar.agent/AgentProposal.confidence|{}confidence[0]
+        final fun <get-confidence>(): kotlin/Double // io.github.achakri.adar.agent/AgentProposal.confidence.<get-confidence>|<get-confidence>(){}[0]
 
-final class io.adar.agent/CloudAgentStrategy : io.adar.contracts/ExecutionStrategy { // io.adar.agent/CloudAgentStrategy|null[0]
-    constructor <init>(io.adar.agent/ApplicationAgent, io.adar.inference/CloudInferenceProvider, kotlin.time/Duration) // io.adar.agent/CloudAgentStrategy.<init>|<init>(io.adar.agent.ApplicationAgent;io.adar.inference.CloudInferenceProvider;kotlin.time.Duration){}[0]
+    final fun component1(): kotlin/Double // io.github.achakri.adar.agent/AgentProposal.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<io.github.achakri.adar.agent/ProposedAction> // io.github.achakri.adar.agent/AgentProposal.component2|component2(){}[0]
+    final fun copy(kotlin/Double = ..., kotlin.collections/List<io.github.achakri.adar.agent/ProposedAction> = ...): io.github.achakri.adar.agent/AgentProposal // io.github.achakri.adar.agent/AgentProposal.copy|copy(kotlin.Double;kotlin.collections.List<io.github.achakri.adar.agent.ProposedAction>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.agent/AgentProposal.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.achakri.adar.agent/AgentProposal.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.achakri.adar.agent/AgentProposal.toString|toString(){}[0]
 
-    final val kind // io.adar.agent/CloudAgentStrategy.kind|{}kind[0]
-        final fun <get-kind>(): io.adar.contracts/StrategyKind // io.adar.agent/CloudAgentStrategy.kind.<get-kind>|<get-kind>(){}[0]
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<io.github.achakri.adar.agent/AgentProposal> { // io.github.achakri.adar.agent/AgentProposal.$serializer|null[0]
+        final val descriptor // io.github.achakri.adar.agent/AgentProposal.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.github.achakri.adar.agent/AgentProposal.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
 
-    final suspend fun execute(io.adar.contracts/ADAREventEnvelope, io.adar.contracts/ADARContext): io.adar.contracts/ExecutionResult // io.adar.agent/CloudAgentStrategy.execute|execute(io.adar.contracts.ADAREventEnvelope;io.adar.contracts.ADARContext){}[0]
-    final suspend fun isAvailable(): kotlin/Boolean // io.adar.agent/CloudAgentStrategy.isAvailable|isAvailable(){}[0]
-}
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // io.github.achakri.adar.agent/AgentProposal.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): io.github.achakri.adar.agent/AgentProposal // io.github.achakri.adar.agent/AgentProposal.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, io.github.achakri.adar.agent/AgentProposal) // io.github.achakri.adar.agent/AgentProposal.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.github.achakri.adar.agent.AgentProposal){}[0]
+    }
 
-final class io.adar.agent/HybridAgentStrategy : io.adar.contracts/ExecutionStrategy { // io.adar.agent/HybridAgentStrategy|null[0]
-    constructor <init>(io.adar.agent/LocalAgentStrategy, io.adar.agent/CloudAgentStrategy, kotlin/Double = ...) // io.adar.agent/HybridAgentStrategy.<init>|<init>(io.adar.agent.LocalAgentStrategy;io.adar.agent.CloudAgentStrategy;kotlin.Double){}[0]
+    final object Companion { // io.github.achakri.adar.agent/AgentProposal.Companion|null[0]
+        final val $childSerializers // io.github.achakri.adar.agent/AgentProposal.Companion.$childSerializers|{}$childSerializers[0]
 
-    final val kind // io.adar.agent/HybridAgentStrategy.kind|{}kind[0]
-        final fun <get-kind>(): io.adar.contracts/StrategyKind // io.adar.agent/HybridAgentStrategy.kind.<get-kind>|<get-kind>(){}[0]
-
-    final suspend fun execute(io.adar.contracts/ADAREventEnvelope, io.adar.contracts/ADARContext): io.adar.contracts/ExecutionResult // io.adar.agent/HybridAgentStrategy.execute|execute(io.adar.contracts.ADAREventEnvelope;io.adar.contracts.ADARContext){}[0]
-    final suspend fun isAvailable(): kotlin/Boolean // io.adar.agent/HybridAgentStrategy.isAvailable|isAvailable(){}[0]
-}
-
-final class io.adar.agent/IntelligenceBuilder { // io.adar.agent/IntelligenceBuilder|null[0]
-    final var behavior // io.adar.agent/IntelligenceBuilder.behavior|{}behavior[0]
-        final fun <get-behavior>(): io.adar.agent/Behavior // io.adar.agent/IntelligenceBuilder.behavior.<get-behavior>|<get-behavior>(){}[0]
-        final fun <set-behavior>(io.adar.agent/Behavior) // io.adar.agent/IntelligenceBuilder.behavior.<set-behavior>|<set-behavior>(io.adar.agent.Behavior){}[0]
-    final var cloudPolicy // io.adar.agent/IntelligenceBuilder.cloudPolicy|{}cloudPolicy[0]
-        final fun <get-cloudPolicy>(): io.adar.contracts/CloudPolicy // io.adar.agent/IntelligenceBuilder.cloudPolicy.<get-cloudPolicy>|<get-cloudPolicy>(){}[0]
-        final fun <set-cloudPolicy>(io.adar.contracts/CloudPolicy) // io.adar.agent/IntelligenceBuilder.cloudPolicy.<set-cloudPolicy>|<set-cloudPolicy>(io.adar.contracts.CloudPolicy){}[0]
-    final var cloudProvider // io.adar.agent/IntelligenceBuilder.cloudProvider|{}cloudProvider[0]
-        final fun <get-cloudProvider>(): io.adar.inference/CloudInferenceProvider? // io.adar.agent/IntelligenceBuilder.cloudProvider.<get-cloudProvider>|<get-cloudProvider>(){}[0]
-        final fun <set-cloudProvider>(io.adar.inference/CloudInferenceProvider?) // io.adar.agent/IntelligenceBuilder.cloudProvider.<set-cloudProvider>|<set-cloudProvider>(io.adar.inference.CloudInferenceProvider?){}[0]
-    final var contextBudget // io.adar.agent/IntelligenceBuilder.contextBudget|{}contextBudget[0]
-        final fun <get-contextBudget>(): io.adar.context/ContextBudget // io.adar.agent/IntelligenceBuilder.contextBudget.<get-contextBudget>|<get-contextBudget>(){}[0]
-        final fun <set-contextBudget>(io.adar.context/ContextBudget) // io.adar.agent/IntelligenceBuilder.contextBudget.<set-contextBudget>|<set-contextBudget>(io.adar.context.ContextBudget){}[0]
-    final var escalationThreshold // io.adar.agent/IntelligenceBuilder.escalationThreshold|{}escalationThreshold[0]
-        final fun <get-escalationThreshold>(): kotlin/Double // io.adar.agent/IntelligenceBuilder.escalationThreshold.<get-escalationThreshold>|<get-escalationThreshold>(){}[0]
-        final fun <set-escalationThreshold>(kotlin/Double) // io.adar.agent/IntelligenceBuilder.escalationThreshold.<set-escalationThreshold>|<set-escalationThreshold>(kotlin.Double){}[0]
-    final var executionMode // io.adar.agent/IntelligenceBuilder.executionMode|{}executionMode[0]
-        final fun <get-executionMode>(): io.adar.agent/ExecutionMode // io.adar.agent/IntelligenceBuilder.executionMode.<get-executionMode>|<get-executionMode>(){}[0]
-        final fun <set-executionMode>(io.adar.agent/ExecutionMode) // io.adar.agent/IntelligenceBuilder.executionMode.<set-executionMode>|<set-executionMode>(io.adar.agent.ExecutionMode){}[0]
-    final var localProvider // io.adar.agent/IntelligenceBuilder.localProvider|{}localProvider[0]
-        final fun <get-localProvider>(): io.adar.inference/LocalInferenceProvider? // io.adar.agent/IntelligenceBuilder.localProvider.<get-localProvider>|<get-localProvider>(){}[0]
-        final fun <set-localProvider>(io.adar.inference/LocalInferenceProvider?) // io.adar.agent/IntelligenceBuilder.localProvider.<set-localProvider>|<set-localProvider>(io.adar.inference.LocalInferenceProvider?){}[0]
-    final var localTimeout // io.adar.agent/IntelligenceBuilder.localTimeout|{}localTimeout[0]
-        final fun <get-localTimeout>(): kotlin.time/Duration? // io.adar.agent/IntelligenceBuilder.localTimeout.<get-localTimeout>|<get-localTimeout>(){}[0]
-        final fun <set-localTimeout>(kotlin.time/Duration?) // io.adar.agent/IntelligenceBuilder.localTimeout.<set-localTimeout>|<set-localTimeout>(kotlin.time.Duration?){}[0]
-    final var templates // io.adar.agent/IntelligenceBuilder.templates|{}templates[0]
-        final fun <get-templates>(): io.adar.agent/PromptTemplates // io.adar.agent/IntelligenceBuilder.templates.<get-templates>|<get-templates>(){}[0]
-        final fun <set-templates>(io.adar.agent/PromptTemplates) // io.adar.agent/IntelligenceBuilder.templates.<set-templates>|<set-templates>(io.adar.agent.PromptTemplates){}[0]
-}
-
-final class io.adar.agent/LocalAgentStrategy : io.adar.contracts/ExecutionStrategy { // io.adar.agent/LocalAgentStrategy|null[0]
-    constructor <init>(io.adar.agent/ApplicationAgent, io.adar.inference/LocalInferenceProvider, kotlin.time/Duration) // io.adar.agent/LocalAgentStrategy.<init>|<init>(io.adar.agent.ApplicationAgent;io.adar.inference.LocalInferenceProvider;kotlin.time.Duration){}[0]
-
-    final val kind // io.adar.agent/LocalAgentStrategy.kind|{}kind[0]
-        final fun <get-kind>(): io.adar.contracts/StrategyKind // io.adar.agent/LocalAgentStrategy.kind.<get-kind>|<get-kind>(){}[0]
-
-    final suspend fun execute(io.adar.contracts/ADAREventEnvelope, io.adar.contracts/ADARContext): io.adar.contracts/ExecutionResult // io.adar.agent/LocalAgentStrategy.execute|execute(io.adar.contracts.ADAREventEnvelope;io.adar.contracts.ADARContext){}[0]
-    final suspend fun isAvailable(): kotlin/Boolean // io.adar.agent/LocalAgentStrategy.isAvailable|isAvailable(){}[0]
-}
-
-final class io.adar.agent/PromptTemplate { // io.adar.agent/PromptTemplate|null[0]
-    constructor <init>(kotlin/String, kotlin/Int, io.adar.inference/InferenceTask, kotlin/String) // io.adar.agent/PromptTemplate.<init>|<init>(kotlin.String;kotlin.Int;io.adar.inference.InferenceTask;kotlin.String){}[0]
-
-    final val id // io.adar.agent/PromptTemplate.id|{}id[0]
-        final fun <get-id>(): kotlin/String // io.adar.agent/PromptTemplate.id.<get-id>|<get-id>(){}[0]
-    final val instructions // io.adar.agent/PromptTemplate.instructions|{}instructions[0]
-        final fun <get-instructions>(): kotlin/String // io.adar.agent/PromptTemplate.instructions.<get-instructions>|<get-instructions>(){}[0]
-    final val task // io.adar.agent/PromptTemplate.task|{}task[0]
-        final fun <get-task>(): io.adar.inference/InferenceTask // io.adar.agent/PromptTemplate.task.<get-task>|<get-task>(){}[0]
-    final val version // io.adar.agent/PromptTemplate.version|{}version[0]
-        final fun <get-version>(): kotlin/Int // io.adar.agent/PromptTemplate.version.<get-version>|<get-version>(){}[0]
-
-    final fun component1(): kotlin/String // io.adar.agent/PromptTemplate.component1|component1(){}[0]
-    final fun component2(): kotlin/Int // io.adar.agent/PromptTemplate.component2|component2(){}[0]
-    final fun component3(): io.adar.inference/InferenceTask // io.adar.agent/PromptTemplate.component3|component3(){}[0]
-    final fun component4(): kotlin/String // io.adar.agent/PromptTemplate.component4|component4(){}[0]
-    final fun copy(kotlin/String = ..., kotlin/Int = ..., io.adar.inference/InferenceTask = ..., kotlin/String = ...): io.adar.agent/PromptTemplate // io.adar.agent/PromptTemplate.copy|copy(kotlin.String;kotlin.Int;io.adar.inference.InferenceTask;kotlin.String){}[0]
-    final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.agent/PromptTemplate.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // io.adar.agent/PromptTemplate.hashCode|hashCode(){}[0]
-    final fun toString(): kotlin/String // io.adar.agent/PromptTemplate.toString|toString(){}[0]
-}
-
-final class io.adar.agent/PromptTemplates { // io.adar.agent/PromptTemplates|null[0]
-    constructor <init>(io.adar.agent/PromptTemplate) // io.adar.agent/PromptTemplates.<init>|<init>(io.adar.agent.PromptTemplate){}[0]
-
-    final val plan // io.adar.agent/PromptTemplates.plan|{}plan[0]
-        final fun <get-plan>(): io.adar.agent/PromptTemplate // io.adar.agent/PromptTemplates.plan.<get-plan>|<get-plan>(){}[0]
-
-    final object Companion { // io.adar.agent/PromptTemplates.Companion|null[0]
-        final val Default // io.adar.agent/PromptTemplates.Companion.Default|{}Default[0]
-            final fun <get-Default>(): io.adar.agent/PromptTemplates // io.adar.agent/PromptTemplates.Companion.Default.<get-Default>|<get-Default>(){}[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<io.github.achakri.adar.agent/AgentProposal> // io.github.achakri.adar.agent/AgentProposal.Companion.serializer|serializer(){}[0]
     }
 }
 
-final class io.adar.agent/ProposalValidator { // io.adar.agent/ProposalValidator|null[0]
-    constructor <init>(io.adar.capabilities/CapabilityCatalog, kotlin/Int = ...) // io.adar.agent/ProposalValidator.<init>|<init>(io.adar.capabilities.CapabilityCatalog;kotlin.Int){}[0]
+final class io.github.achakri.adar.agent/ApplicationAgent { // io.github.achakri.adar.agent/ApplicationAgent|null[0]
+    constructor <init>(io.github.achakri.adar.capabilities/CapabilityCatalog, io.github.achakri.adar.context/ContextManager, io.github.achakri.adar.agent/PromptTemplates, io.github.achakri.adar.agent/ProposalValidator, io.github.achakri.adar.contracts/ADARClock) // io.github.achakri.adar.agent/ApplicationAgent.<init>|<init>(io.github.achakri.adar.capabilities.CapabilityCatalog;io.github.achakri.adar.context.ContextManager;io.github.achakri.adar.agent.PromptTemplates;io.github.achakri.adar.agent.ProposalValidator;io.github.achakri.adar.contracts.ADARClock){}[0]
 
-    final fun validate(io.adar.agent/AgentProposal, io.adar.contracts/ADARContext): io.adar.agent/ValidationOutcome // io.adar.agent/ProposalValidator.validate|validate(io.adar.agent.AgentProposal;io.adar.contracts.ADARContext){}[0]
+    final suspend fun propose(io.github.achakri.adar.contracts/ADAREventEnvelope, io.github.achakri.adar.contracts/ADARContext, io.github.achakri.adar.inference/InferenceProvider, io.github.achakri.adar.context/InferenceTarget, kotlin.time/Duration): io.github.achakri.adar.contracts/ExecutionResult // io.github.achakri.adar.agent/ApplicationAgent.propose|propose(io.github.achakri.adar.contracts.ADAREventEnvelope;io.github.achakri.adar.contracts.ADARContext;io.github.achakri.adar.inference.InferenceProvider;io.github.achakri.adar.context.InferenceTarget;kotlin.time.Duration){}[0]
 }
 
-final fun (io.adar.runtime/ADARConfigBuilder).io.adar.agent/intelligence(kotlin/Function1<io.adar.agent/IntelligenceBuilder, kotlin/Unit>) // io.adar.agent/intelligence|intelligence@io.adar.runtime.ADARConfigBuilder(kotlin.Function1<io.adar.agent.IntelligenceBuilder,kotlin.Unit>){}[0]
+final class io.github.achakri.adar.agent/CloudAgentStrategy : io.github.achakri.adar.contracts/ExecutionStrategy { // io.github.achakri.adar.agent/CloudAgentStrategy|null[0]
+    constructor <init>(io.github.achakri.adar.agent/ApplicationAgent, io.github.achakri.adar.inference/CloudInferenceProvider, kotlin.time/Duration) // io.github.achakri.adar.agent/CloudAgentStrategy.<init>|<init>(io.github.achakri.adar.agent.ApplicationAgent;io.github.achakri.adar.inference.CloudInferenceProvider;kotlin.time.Duration){}[0]
+
+    final val kind // io.github.achakri.adar.agent/CloudAgentStrategy.kind|{}kind[0]
+        final fun <get-kind>(): io.github.achakri.adar.contracts/StrategyKind // io.github.achakri.adar.agent/CloudAgentStrategy.kind.<get-kind>|<get-kind>(){}[0]
+
+    final suspend fun execute(io.github.achakri.adar.contracts/ADAREventEnvelope, io.github.achakri.adar.contracts/ADARContext): io.github.achakri.adar.contracts/ExecutionResult // io.github.achakri.adar.agent/CloudAgentStrategy.execute|execute(io.github.achakri.adar.contracts.ADAREventEnvelope;io.github.achakri.adar.contracts.ADARContext){}[0]
+    final suspend fun isAvailable(): kotlin/Boolean // io.github.achakri.adar.agent/CloudAgentStrategy.isAvailable|isAvailable(){}[0]
+}
+
+final class io.github.achakri.adar.agent/HybridAgentStrategy : io.github.achakri.adar.contracts/ExecutionStrategy { // io.github.achakri.adar.agent/HybridAgentStrategy|null[0]
+    constructor <init>(io.github.achakri.adar.agent/LocalAgentStrategy, io.github.achakri.adar.agent/CloudAgentStrategy, kotlin/Double = ...) // io.github.achakri.adar.agent/HybridAgentStrategy.<init>|<init>(io.github.achakri.adar.agent.LocalAgentStrategy;io.github.achakri.adar.agent.CloudAgentStrategy;kotlin.Double){}[0]
+
+    final val kind // io.github.achakri.adar.agent/HybridAgentStrategy.kind|{}kind[0]
+        final fun <get-kind>(): io.github.achakri.adar.contracts/StrategyKind // io.github.achakri.adar.agent/HybridAgentStrategy.kind.<get-kind>|<get-kind>(){}[0]
+
+    final suspend fun execute(io.github.achakri.adar.contracts/ADAREventEnvelope, io.github.achakri.adar.contracts/ADARContext): io.github.achakri.adar.contracts/ExecutionResult // io.github.achakri.adar.agent/HybridAgentStrategy.execute|execute(io.github.achakri.adar.contracts.ADAREventEnvelope;io.github.achakri.adar.contracts.ADARContext){}[0]
+    final suspend fun isAvailable(): kotlin/Boolean // io.github.achakri.adar.agent/HybridAgentStrategy.isAvailable|isAvailable(){}[0]
+}
+
+final class io.github.achakri.adar.agent/IntelligenceBuilder { // io.github.achakri.adar.agent/IntelligenceBuilder|null[0]
+    final var behavior // io.github.achakri.adar.agent/IntelligenceBuilder.behavior|{}behavior[0]
+        final fun <get-behavior>(): io.github.achakri.adar.agent/Behavior // io.github.achakri.adar.agent/IntelligenceBuilder.behavior.<get-behavior>|<get-behavior>(){}[0]
+        final fun <set-behavior>(io.github.achakri.adar.agent/Behavior) // io.github.achakri.adar.agent/IntelligenceBuilder.behavior.<set-behavior>|<set-behavior>(io.github.achakri.adar.agent.Behavior){}[0]
+    final var cloudPolicy // io.github.achakri.adar.agent/IntelligenceBuilder.cloudPolicy|{}cloudPolicy[0]
+        final fun <get-cloudPolicy>(): io.github.achakri.adar.contracts/CloudPolicy // io.github.achakri.adar.agent/IntelligenceBuilder.cloudPolicy.<get-cloudPolicy>|<get-cloudPolicy>(){}[0]
+        final fun <set-cloudPolicy>(io.github.achakri.adar.contracts/CloudPolicy) // io.github.achakri.adar.agent/IntelligenceBuilder.cloudPolicy.<set-cloudPolicy>|<set-cloudPolicy>(io.github.achakri.adar.contracts.CloudPolicy){}[0]
+    final var cloudProvider // io.github.achakri.adar.agent/IntelligenceBuilder.cloudProvider|{}cloudProvider[0]
+        final fun <get-cloudProvider>(): io.github.achakri.adar.inference/CloudInferenceProvider? // io.github.achakri.adar.agent/IntelligenceBuilder.cloudProvider.<get-cloudProvider>|<get-cloudProvider>(){}[0]
+        final fun <set-cloudProvider>(io.github.achakri.adar.inference/CloudInferenceProvider?) // io.github.achakri.adar.agent/IntelligenceBuilder.cloudProvider.<set-cloudProvider>|<set-cloudProvider>(io.github.achakri.adar.inference.CloudInferenceProvider?){}[0]
+    final var contextBudget // io.github.achakri.adar.agent/IntelligenceBuilder.contextBudget|{}contextBudget[0]
+        final fun <get-contextBudget>(): io.github.achakri.adar.context/ContextBudget // io.github.achakri.adar.agent/IntelligenceBuilder.contextBudget.<get-contextBudget>|<get-contextBudget>(){}[0]
+        final fun <set-contextBudget>(io.github.achakri.adar.context/ContextBudget) // io.github.achakri.adar.agent/IntelligenceBuilder.contextBudget.<set-contextBudget>|<set-contextBudget>(io.github.achakri.adar.context.ContextBudget){}[0]
+    final var escalationThreshold // io.github.achakri.adar.agent/IntelligenceBuilder.escalationThreshold|{}escalationThreshold[0]
+        final fun <get-escalationThreshold>(): kotlin/Double // io.github.achakri.adar.agent/IntelligenceBuilder.escalationThreshold.<get-escalationThreshold>|<get-escalationThreshold>(){}[0]
+        final fun <set-escalationThreshold>(kotlin/Double) // io.github.achakri.adar.agent/IntelligenceBuilder.escalationThreshold.<set-escalationThreshold>|<set-escalationThreshold>(kotlin.Double){}[0]
+    final var executionMode // io.github.achakri.adar.agent/IntelligenceBuilder.executionMode|{}executionMode[0]
+        final fun <get-executionMode>(): io.github.achakri.adar.agent/ExecutionMode // io.github.achakri.adar.agent/IntelligenceBuilder.executionMode.<get-executionMode>|<get-executionMode>(){}[0]
+        final fun <set-executionMode>(io.github.achakri.adar.agent/ExecutionMode) // io.github.achakri.adar.agent/IntelligenceBuilder.executionMode.<set-executionMode>|<set-executionMode>(io.github.achakri.adar.agent.ExecutionMode){}[0]
+    final var localProvider // io.github.achakri.adar.agent/IntelligenceBuilder.localProvider|{}localProvider[0]
+        final fun <get-localProvider>(): io.github.achakri.adar.inference/LocalInferenceProvider? // io.github.achakri.adar.agent/IntelligenceBuilder.localProvider.<get-localProvider>|<get-localProvider>(){}[0]
+        final fun <set-localProvider>(io.github.achakri.adar.inference/LocalInferenceProvider?) // io.github.achakri.adar.agent/IntelligenceBuilder.localProvider.<set-localProvider>|<set-localProvider>(io.github.achakri.adar.inference.LocalInferenceProvider?){}[0]
+    final var localTimeout // io.github.achakri.adar.agent/IntelligenceBuilder.localTimeout|{}localTimeout[0]
+        final fun <get-localTimeout>(): kotlin.time/Duration? // io.github.achakri.adar.agent/IntelligenceBuilder.localTimeout.<get-localTimeout>|<get-localTimeout>(){}[0]
+        final fun <set-localTimeout>(kotlin.time/Duration?) // io.github.achakri.adar.agent/IntelligenceBuilder.localTimeout.<set-localTimeout>|<set-localTimeout>(kotlin.time.Duration?){}[0]
+    final var templates // io.github.achakri.adar.agent/IntelligenceBuilder.templates|{}templates[0]
+        final fun <get-templates>(): io.github.achakri.adar.agent/PromptTemplates // io.github.achakri.adar.agent/IntelligenceBuilder.templates.<get-templates>|<get-templates>(){}[0]
+        final fun <set-templates>(io.github.achakri.adar.agent/PromptTemplates) // io.github.achakri.adar.agent/IntelligenceBuilder.templates.<set-templates>|<set-templates>(io.github.achakri.adar.agent.PromptTemplates){}[0]
+}
+
+final class io.github.achakri.adar.agent/LocalAgentStrategy : io.github.achakri.adar.contracts/ExecutionStrategy { // io.github.achakri.adar.agent/LocalAgentStrategy|null[0]
+    constructor <init>(io.github.achakri.adar.agent/ApplicationAgent, io.github.achakri.adar.inference/LocalInferenceProvider, kotlin.time/Duration) // io.github.achakri.adar.agent/LocalAgentStrategy.<init>|<init>(io.github.achakri.adar.agent.ApplicationAgent;io.github.achakri.adar.inference.LocalInferenceProvider;kotlin.time.Duration){}[0]
+
+    final val kind // io.github.achakri.adar.agent/LocalAgentStrategy.kind|{}kind[0]
+        final fun <get-kind>(): io.github.achakri.adar.contracts/StrategyKind // io.github.achakri.adar.agent/LocalAgentStrategy.kind.<get-kind>|<get-kind>(){}[0]
+
+    final suspend fun execute(io.github.achakri.adar.contracts/ADAREventEnvelope, io.github.achakri.adar.contracts/ADARContext): io.github.achakri.adar.contracts/ExecutionResult // io.github.achakri.adar.agent/LocalAgentStrategy.execute|execute(io.github.achakri.adar.contracts.ADAREventEnvelope;io.github.achakri.adar.contracts.ADARContext){}[0]
+    final suspend fun isAvailable(): kotlin/Boolean // io.github.achakri.adar.agent/LocalAgentStrategy.isAvailable|isAvailable(){}[0]
+}
+
+final class io.github.achakri.adar.agent/PromptTemplate { // io.github.achakri.adar.agent/PromptTemplate|null[0]
+    constructor <init>(kotlin/String, kotlin/Int, io.github.achakri.adar.inference/InferenceTask, kotlin/String) // io.github.achakri.adar.agent/PromptTemplate.<init>|<init>(kotlin.String;kotlin.Int;io.github.achakri.adar.inference.InferenceTask;kotlin.String){}[0]
+
+    final val id // io.github.achakri.adar.agent/PromptTemplate.id|{}id[0]
+        final fun <get-id>(): kotlin/String // io.github.achakri.adar.agent/PromptTemplate.id.<get-id>|<get-id>(){}[0]
+    final val instructions // io.github.achakri.adar.agent/PromptTemplate.instructions|{}instructions[0]
+        final fun <get-instructions>(): kotlin/String // io.github.achakri.adar.agent/PromptTemplate.instructions.<get-instructions>|<get-instructions>(){}[0]
+    final val task // io.github.achakri.adar.agent/PromptTemplate.task|{}task[0]
+        final fun <get-task>(): io.github.achakri.adar.inference/InferenceTask // io.github.achakri.adar.agent/PromptTemplate.task.<get-task>|<get-task>(){}[0]
+    final val version // io.github.achakri.adar.agent/PromptTemplate.version|{}version[0]
+        final fun <get-version>(): kotlin/Int // io.github.achakri.adar.agent/PromptTemplate.version.<get-version>|<get-version>(){}[0]
+
+    final fun component1(): kotlin/String // io.github.achakri.adar.agent/PromptTemplate.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // io.github.achakri.adar.agent/PromptTemplate.component2|component2(){}[0]
+    final fun component3(): io.github.achakri.adar.inference/InferenceTask // io.github.achakri.adar.agent/PromptTemplate.component3|component3(){}[0]
+    final fun component4(): kotlin/String // io.github.achakri.adar.agent/PromptTemplate.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Int = ..., io.github.achakri.adar.inference/InferenceTask = ..., kotlin/String = ...): io.github.achakri.adar.agent/PromptTemplate // io.github.achakri.adar.agent/PromptTemplate.copy|copy(kotlin.String;kotlin.Int;io.github.achakri.adar.inference.InferenceTask;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.agent/PromptTemplate.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.achakri.adar.agent/PromptTemplate.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.achakri.adar.agent/PromptTemplate.toString|toString(){}[0]
+}
+
+final class io.github.achakri.adar.agent/PromptTemplates { // io.github.achakri.adar.agent/PromptTemplates|null[0]
+    constructor <init>(io.github.achakri.adar.agent/PromptTemplate) // io.github.achakri.adar.agent/PromptTemplates.<init>|<init>(io.github.achakri.adar.agent.PromptTemplate){}[0]
+
+    final val plan // io.github.achakri.adar.agent/PromptTemplates.plan|{}plan[0]
+        final fun <get-plan>(): io.github.achakri.adar.agent/PromptTemplate // io.github.achakri.adar.agent/PromptTemplates.plan.<get-plan>|<get-plan>(){}[0]
+
+    final object Companion { // io.github.achakri.adar.agent/PromptTemplates.Companion|null[0]
+        final val Default // io.github.achakri.adar.agent/PromptTemplates.Companion.Default|{}Default[0]
+            final fun <get-Default>(): io.github.achakri.adar.agent/PromptTemplates // io.github.achakri.adar.agent/PromptTemplates.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class io.github.achakri.adar.agent/ProposalValidator { // io.github.achakri.adar.agent/ProposalValidator|null[0]
+    constructor <init>(io.github.achakri.adar.capabilities/CapabilityCatalog, kotlin/Int = ...) // io.github.achakri.adar.agent/ProposalValidator.<init>|<init>(io.github.achakri.adar.capabilities.CapabilityCatalog;kotlin.Int){}[0]
+
+    final fun validate(io.github.achakri.adar.agent/AgentProposal, io.github.achakri.adar.contracts/ADARContext): io.github.achakri.adar.agent/ValidationOutcome // io.github.achakri.adar.agent/ProposalValidator.validate|validate(io.github.achakri.adar.agent.AgentProposal;io.github.achakri.adar.contracts.ADARContext){}[0]
+}
+
+final fun (io.github.achakri.adar.runtime/ADARConfigBuilder).io.github.achakri.adar.agent/intelligence(kotlin/Function1<io.github.achakri.adar.agent/IntelligenceBuilder, kotlin/Unit>) // io.github.achakri.adar.agent/intelligence|intelligence@io.github.achakri.adar.runtime.ADARConfigBuilder(kotlin.Function1<io.github.achakri.adar.agent.IntelligenceBuilder,kotlin.Unit>){}[0]

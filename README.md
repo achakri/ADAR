@@ -6,7 +6,7 @@ ADAR takes over the job usually done by ViewModels: reacting to what the user do
 shows, calling your data layer, receiving live data and moving between screens. SwiftUI and Jetpack Compose
 only draw. AI is optional and off unless you add it.
 
-> **Status: early (version 0.1.1).** It works in two sample apps and a [stand-alone to-do app][todo], and has
+> **Status: early (version 0.2.0).** It works in two sample apps and a [stand-alone to-do app][todo], and has
 > not been used in a real product. Interfaces may still change. Read [What is not proven yet](#what-is-not-proven-yet)
 > before relying on it.
 
@@ -116,11 +116,12 @@ The iPhone side also needs a short connecting file, copied from the sample; the
 
 ## Install
 
-ADAR is hosted **privately** on GitHub Packages, so you need access to this repository.
+**Version 0.2.0 is not uploaded yet.** Until it is, build the packages yourself, or include this folder in your
+build. Once uploaded to GitHub Packages, downloading needs a GitHub token.
 [docs/PUBLISHING.md](docs/PUBLISHING.md) has the exact lines to copy:
 
-- Kotlin and Android: `io.adar:adar-runtime:0.1.1`, `io.adar:adar-compose:0.1.1` and friends.
-- iPhone: add `https://github.com/achakri/ADAR` as a Swift package, version `0.1.1`.
+- Kotlin and Android: `io.github.achakri:adar-runtime:0.2.0`, `io.github.achakri:adar-compose:0.2.0` and friends.
+- iPhone: add `https://github.com/achakri/ADAR` as a Swift package, version `0.2.0` once that is tagged.
 
 ## Try the sample
 
@@ -146,6 +147,7 @@ open samples/ios-app/ADARSample.xcodeproj
 | [Moving from ViewModels](docs/MIGRATING_FROM_VIEWMODEL.md) | Migrate an app, and see what is not supported |
 | [Installing](docs/PUBLISHING.md) | Add ADAR to a project, or publish a new version |
 | [Security](docs/SECURITY.md) | Understand what is protected and what is not |
+| [Reporting a problem](SECURITY.md) | Report a security flaw privately |
 | [Versioning](docs/VERSIONING.md) | Change saved data and public interfaces safely |
 | [Performance](docs/benchmarks/runtime-device.md) | See what has been measured |
 | [Architecture](docs/ARCHITECTURE.md), [decisions](docs/adr/README.md) | Understand the design |

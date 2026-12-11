@@ -5,11 +5,11 @@ plugins {
 }
 
 // The same coordinates as the other modules, so that another build can depend on it.
-group = "io.adar"
+group = "io.github.achakri"
 version = libs.versions.adar.get()
 
 android {
-    namespace = "io.adar.compose"
+    namespace = "io.github.achakri.adar.compose"
     compileSdk = 36
     defaultConfig { minSdk = 26 }
     publishing { singleVariant("release") { withSourcesJar() } }

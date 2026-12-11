@@ -15,7 +15,7 @@ AGP 9 changes Android-in-KMP: libraries must use `com.android.kotlin.multiplatfo
 Add an Android target to the convention plugin through `com.android.kotlin.multiplatform.library`:
 
 ```kotlin
-kotlin { androidLibrary { namespace = "io.adar.<module>"; compileSdk = 36; minSdk = 26 } }
+kotlin { androidLibrary { namespace = "io.github.achakri.adar.<module>"; compileSdk = 36; minSdk = 26 } }
 ```
 
 and keep `jvm()` only as the test host. The public API does not change.

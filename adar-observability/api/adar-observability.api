@@ -1,38 +1,38 @@
-public abstract interface class io/adar/observability/ADARTelemetry {
-	public static final field Companion Lio/adar/observability/ADARTelemetry$Companion;
-	public abstract fun record (Lio/adar/observability/TelemetryEvent;)V
+public abstract interface class io/github/achakri/adar/observability/ADARTelemetry {
+	public static final field Companion Lio/github/achakri/adar/observability/ADARTelemetry$Companion;
+	public abstract fun record (Lio/github/achakri/adar/observability/TelemetryEvent;)V
 }
 
-public final class io/adar/observability/ADARTelemetry$Companion {
-	public final fun getNone ()Lio/adar/observability/ADARTelemetry;
+public final class io/github/achakri/adar/observability/ADARTelemetry$Companion {
+	public final fun getNone ()Lio/github/achakri/adar/observability/ADARTelemetry;
 }
 
-public final class io/adar/observability/DiagnosticLevel : java/lang/Enum {
-	public static final field ERRORS Lio/adar/observability/DiagnosticLevel;
-	public static final field OFF Lio/adar/observability/DiagnosticLevel;
-	public static final field STANDARD Lio/adar/observability/DiagnosticLevel;
-	public static final field VERBOSE Lio/adar/observability/DiagnosticLevel;
+public final class io/github/achakri/adar/observability/DiagnosticLevel : java/lang/Enum {
+	public static final field ERRORS Lio/github/achakri/adar/observability/DiagnosticLevel;
+	public static final field OFF Lio/github/achakri/adar/observability/DiagnosticLevel;
+	public static final field STANDARD Lio/github/achakri/adar/observability/DiagnosticLevel;
+	public static final field VERBOSE Lio/github/achakri/adar/observability/DiagnosticLevel;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/adar/observability/DiagnosticLevel;
-	public static fun values ()[Lio/adar/observability/DiagnosticLevel;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/observability/DiagnosticLevel;
+	public static fun values ()[Lio/github/achakri/adar/observability/DiagnosticLevel;
 }
 
-public abstract interface class io/adar/observability/EventRecorder {
-	public abstract fun record (Lio/adar/observability/RecordedEntry;)V
+public abstract interface class io/github/achakri/adar/observability/EventRecorder {
+	public abstract fun record (Lio/github/achakri/adar/observability/RecordedEntry;)V
 }
 
-public abstract interface class io/adar/observability/RecordedEntry {
-	public static final field Companion Lio/adar/observability/RecordedEntry$Companion;
+public abstract interface class io/github/achakri/adar/observability/RecordedEntry {
+	public static final field Companion Lio/github/achakri/adar/observability/RecordedEntry$Companion;
 }
 
-public final class io/adar/observability/RecordedEntry$Commit : io/adar/observability/RecordedEntry {
-	public static final field Companion Lio/adar/observability/RecordedEntry$Commit$Companion;
+public final class io/github/achakri/adar/observability/RecordedEntry$Commit : io/github/achakri/adar/observability/RecordedEntry {
+	public static final field Companion Lio/github/achakri/adar/observability/RecordedEntry$Commit$Companion;
 	public fun <init> (Ljava/lang/String;JLjava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()J
 	public final fun component3 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;JLjava/lang/String;)Lio/adar/observability/RecordedEntry$Commit;
-	public static synthetic fun copy$default (Lio/adar/observability/RecordedEntry$Commit;Ljava/lang/String;JLjava/lang/String;ILjava/lang/Object;)Lio/adar/observability/RecordedEntry$Commit;
+	public final fun copy (Ljava/lang/String;JLjava/lang/String;)Lio/github/achakri/adar/observability/RecordedEntry$Commit;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/RecordedEntry$Commit;Ljava/lang/String;JLjava/lang/String;ILjava/lang/Object;)Lio/github/achakri/adar/observability/RecordedEntry$Commit;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getInstanceId ()Ljava/lang/String;
 	public final fun getRevision ()J
@@ -41,90 +41,90 @@ public final class io/adar/observability/RecordedEntry$Commit : io/adar/observab
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/adar/observability/RecordedEntry$Commit$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/adar/observability/RecordedEntry$Commit$$serializer;
+public final synthetic class io/github/achakri/adar/observability/RecordedEntry$Commit$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/achakri/adar/observability/RecordedEntry$Commit$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/observability/RecordedEntry$Commit;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/achakri/adar/observability/RecordedEntry$Commit;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/observability/RecordedEntry$Commit;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/achakri/adar/observability/RecordedEntry$Commit;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Commit$Companion {
+public final class io/github/achakri/adar/observability/RecordedEntry$Commit$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Companion {
+public final class io/github/achakri/adar/observability/RecordedEntry$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Confirmation : io/adar/observability/RecordedEntry {
-	public static final field Companion Lio/adar/observability/RecordedEntry$Confirmation$Companion;
+public final class io/github/achakri/adar/observability/RecordedEntry$Confirmation : io/github/achakri/adar/observability/RecordedEntry {
+	public static final field Companion Lio/github/achakri/adar/observability/RecordedEntry$Confirmation$Companion;
 	public fun <init> (Z)V
 	public final fun component1 ()Z
-	public final fun copy (Z)Lio/adar/observability/RecordedEntry$Confirmation;
-	public static synthetic fun copy$default (Lio/adar/observability/RecordedEntry$Confirmation;ZILjava/lang/Object;)Lio/adar/observability/RecordedEntry$Confirmation;
+	public final fun copy (Z)Lio/github/achakri/adar/observability/RecordedEntry$Confirmation;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/RecordedEntry$Confirmation;ZILjava/lang/Object;)Lio/github/achakri/adar/observability/RecordedEntry$Confirmation;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getApproved ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/adar/observability/RecordedEntry$Confirmation$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/adar/observability/RecordedEntry$Confirmation$$serializer;
+public final synthetic class io/github/achakri/adar/observability/RecordedEntry$Confirmation$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/achakri/adar/observability/RecordedEntry$Confirmation$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/observability/RecordedEntry$Confirmation;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/achakri/adar/observability/RecordedEntry$Confirmation;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/observability/RecordedEntry$Confirmation;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/achakri/adar/observability/RecordedEntry$Confirmation;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Confirmation$Companion {
+public final class io/github/achakri/adar/observability/RecordedEntry$Confirmation$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Decision : io/adar/observability/RecordedEntry {
-	public static final field Companion Lio/adar/observability/RecordedEntry$Decision$Companion;
-	public fun <init> (Ljava/lang/String;Lio/adar/contracts/StrategyKind;Ljava/util/List;)V
+public final class io/github/achakri/adar/observability/RecordedEntry$Decision : io/github/achakri/adar/observability/RecordedEntry {
+	public static final field Companion Lio/github/achakri/adar/observability/RecordedEntry$Decision$Companion;
+	public fun <init> (Ljava/lang/String;Lio/github/achakri/adar/contracts/StrategyKind;Ljava/util/List;)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Lio/adar/contracts/StrategyKind;
+	public final fun component2 ()Lio/github/achakri/adar/contracts/StrategyKind;
 	public final fun component3 ()Ljava/util/List;
-	public final fun copy (Ljava/lang/String;Lio/adar/contracts/StrategyKind;Ljava/util/List;)Lio/adar/observability/RecordedEntry$Decision;
-	public static synthetic fun copy$default (Lio/adar/observability/RecordedEntry$Decision;Ljava/lang/String;Lio/adar/contracts/StrategyKind;Ljava/util/List;ILjava/lang/Object;)Lio/adar/observability/RecordedEntry$Decision;
+	public final fun copy (Ljava/lang/String;Lio/github/achakri/adar/contracts/StrategyKind;Ljava/util/List;)Lio/github/achakri/adar/observability/RecordedEntry$Decision;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/RecordedEntry$Decision;Ljava/lang/String;Lio/github/achakri/adar/contracts/StrategyKind;Ljava/util/List;ILjava/lang/Object;)Lio/github/achakri/adar/observability/RecordedEntry$Decision;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCommands ()Ljava/util/List;
 	public final fun getCorrelationId ()Ljava/lang/String;
-	public final fun getStrategy ()Lio/adar/contracts/StrategyKind;
+	public final fun getStrategy ()Lio/github/achakri/adar/contracts/StrategyKind;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/adar/observability/RecordedEntry$Decision$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/adar/observability/RecordedEntry$Decision$$serializer;
+public final synthetic class io/github/achakri/adar/observability/RecordedEntry$Decision$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/achakri/adar/observability/RecordedEntry$Decision$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/observability/RecordedEntry$Decision;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/achakri/adar/observability/RecordedEntry$Decision;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/observability/RecordedEntry$Decision;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/achakri/adar/observability/RecordedEntry$Decision;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Decision$Companion {
+public final class io/github/achakri/adar/observability/RecordedEntry$Decision$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Header : io/adar/observability/RecordedEntry {
-	public static final field Companion Lio/adar/observability/RecordedEntry$Header$Companion;
+public final class io/github/achakri/adar/observability/RecordedEntry$Header : io/github/achakri/adar/observability/RecordedEntry {
+	public static final field Companion Lio/github/achakri/adar/observability/RecordedEntry$Header$Companion;
 	public fun <init> (ILjava/lang/String;)V
 	public final fun component1 ()I
 	public final fun component2 ()Ljava/lang/String;
-	public final fun copy (ILjava/lang/String;)Lio/adar/observability/RecordedEntry$Header;
-	public static synthetic fun copy$default (Lio/adar/observability/RecordedEntry$Header;ILjava/lang/String;ILjava/lang/Object;)Lio/adar/observability/RecordedEntry$Header;
+	public final fun copy (ILjava/lang/String;)Lio/github/achakri/adar/observability/RecordedEntry$Header;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/RecordedEntry$Header;ILjava/lang/String;ILjava/lang/Object;)Lio/github/achakri/adar/observability/RecordedEntry$Header;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getApplicationId ()Ljava/lang/String;
 	public final fun getProtocol ()I
@@ -132,115 +132,115 @@ public final class io/adar/observability/RecordedEntry$Header : io/adar/observab
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/adar/observability/RecordedEntry$Header$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/adar/observability/RecordedEntry$Header$$serializer;
+public final synthetic class io/github/achakri/adar/observability/RecordedEntry$Header$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/achakri/adar/observability/RecordedEntry$Header$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/observability/RecordedEntry$Header;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/achakri/adar/observability/RecordedEntry$Header;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/observability/RecordedEntry$Header;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/achakri/adar/observability/RecordedEntry$Header;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Header$Companion {
+public final class io/github/achakri/adar/observability/RecordedEntry$Header$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Input : io/adar/observability/RecordedEntry {
-	public static final field Companion Lio/adar/observability/RecordedEntry$Input$Companion;
-	public fun <init> (Lio/adar/contracts/ADAREventEnvelope;)V
-	public final fun component1 ()Lio/adar/contracts/ADAREventEnvelope;
-	public final fun copy (Lio/adar/contracts/ADAREventEnvelope;)Lio/adar/observability/RecordedEntry$Input;
-	public static synthetic fun copy$default (Lio/adar/observability/RecordedEntry$Input;Lio/adar/contracts/ADAREventEnvelope;ILjava/lang/Object;)Lio/adar/observability/RecordedEntry$Input;
+public final class io/github/achakri/adar/observability/RecordedEntry$Input : io/github/achakri/adar/observability/RecordedEntry {
+	public static final field Companion Lio/github/achakri/adar/observability/RecordedEntry$Input$Companion;
+	public fun <init> (Lio/github/achakri/adar/contracts/ADAREventEnvelope;)V
+	public final fun component1 ()Lio/github/achakri/adar/contracts/ADAREventEnvelope;
+	public final fun copy (Lio/github/achakri/adar/contracts/ADAREventEnvelope;)Lio/github/achakri/adar/observability/RecordedEntry$Input;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/RecordedEntry$Input;Lio/github/achakri/adar/contracts/ADAREventEnvelope;ILjava/lang/Object;)Lio/github/achakri/adar/observability/RecordedEntry$Input;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getEnvelope ()Lio/adar/contracts/ADAREventEnvelope;
+	public final fun getEnvelope ()Lio/github/achakri/adar/contracts/ADAREventEnvelope;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/adar/observability/RecordedEntry$Input$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/adar/observability/RecordedEntry$Input$$serializer;
+public final synthetic class io/github/achakri/adar/observability/RecordedEntry$Input$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/achakri/adar/observability/RecordedEntry$Input$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/observability/RecordedEntry$Input;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/achakri/adar/observability/RecordedEntry$Input;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/observability/RecordedEntry$Input;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/achakri/adar/observability/RecordedEntry$Input;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Input$Companion {
+public final class io/github/achakri/adar/observability/RecordedEntry$Input$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Navigation : io/adar/observability/RecordedEntry {
-	public static final field Companion Lio/adar/observability/RecordedEntry$Navigation$Companion;
-	public fun <init> (Lio/adar/contracts/NavigationRequest;)V
-	public final fun component1 ()Lio/adar/contracts/NavigationRequest;
-	public final fun copy (Lio/adar/contracts/NavigationRequest;)Lio/adar/observability/RecordedEntry$Navigation;
-	public static synthetic fun copy$default (Lio/adar/observability/RecordedEntry$Navigation;Lio/adar/contracts/NavigationRequest;ILjava/lang/Object;)Lio/adar/observability/RecordedEntry$Navigation;
+public final class io/github/achakri/adar/observability/RecordedEntry$Navigation : io/github/achakri/adar/observability/RecordedEntry {
+	public static final field Companion Lio/github/achakri/adar/observability/RecordedEntry$Navigation$Companion;
+	public fun <init> (Lio/github/achakri/adar/contracts/NavigationRequest;)V
+	public final fun component1 ()Lio/github/achakri/adar/contracts/NavigationRequest;
+	public final fun copy (Lio/github/achakri/adar/contracts/NavigationRequest;)Lio/github/achakri/adar/observability/RecordedEntry$Navigation;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/RecordedEntry$Navigation;Lio/github/achakri/adar/contracts/NavigationRequest;ILjava/lang/Object;)Lio/github/achakri/adar/observability/RecordedEntry$Navigation;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getRequest ()Lio/adar/contracts/NavigationRequest;
+	public final fun getRequest ()Lio/github/achakri/adar/contracts/NavigationRequest;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/adar/observability/RecordedEntry$Navigation$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/adar/observability/RecordedEntry$Navigation$$serializer;
+public final synthetic class io/github/achakri/adar/observability/RecordedEntry$Navigation$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/achakri/adar/observability/RecordedEntry$Navigation$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/observability/RecordedEntry$Navigation;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/achakri/adar/observability/RecordedEntry$Navigation;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/observability/RecordedEntry$Navigation;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/achakri/adar/observability/RecordedEntry$Navigation;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Navigation$Companion {
+public final class io/github/achakri/adar/observability/RecordedEntry$Navigation$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Result : io/adar/observability/RecordedEntry {
-	public static final field Companion Lio/adar/observability/RecordedEntry$Result$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lio/adar/contracts/ADARError;)V
+public final class io/github/achakri/adar/observability/RecordedEntry$Result : io/github/achakri/adar/observability/RecordedEntry {
+	public static final field Companion Lio/github/achakri/adar/observability/RecordedEntry$Result$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lio/github/achakri/adar/contracts/ADARError;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Lkotlinx/serialization/json/JsonElement;
-	public final fun component4 ()Lio/adar/contracts/ADARError;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lio/adar/contracts/ADARError;)Lio/adar/observability/RecordedEntry$Result;
-	public static synthetic fun copy$default (Lio/adar/observability/RecordedEntry$Result;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lio/adar/contracts/ADARError;ILjava/lang/Object;)Lio/adar/observability/RecordedEntry$Result;
+	public final fun component4 ()Lio/github/achakri/adar/contracts/ADARError;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lio/github/achakri/adar/contracts/ADARError;)Lio/github/achakri/adar/observability/RecordedEntry$Result;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/RecordedEntry$Result;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lio/github/achakri/adar/contracts/ADARError;ILjava/lang/Object;)Lio/github/achakri/adar/observability/RecordedEntry$Result;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCapabilityId ()Ljava/lang/String;
 	public final fun getCorrelationId ()Ljava/lang/String;
-	public final fun getError ()Lio/adar/contracts/ADARError;
+	public final fun getError ()Lio/github/achakri/adar/contracts/ADARError;
 	public final fun getValue ()Lkotlinx/serialization/json/JsonElement;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/adar/observability/RecordedEntry$Result$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/adar/observability/RecordedEntry$Result$$serializer;
+public final synthetic class io/github/achakri/adar/observability/RecordedEntry$Result$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/achakri/adar/observability/RecordedEntry$Result$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/observability/RecordedEntry$Result;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/achakri/adar/observability/RecordedEntry$Result;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/observability/RecordedEntry$Result;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/achakri/adar/observability/RecordedEntry$Result;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Result$Companion {
+public final class io/github/achakri/adar/observability/RecordedEntry$Result$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Screen : io/adar/observability/RecordedEntry {
-	public static final field Companion Lio/adar/observability/RecordedEntry$Screen$Companion;
+public final class io/github/achakri/adar/observability/RecordedEntry$Screen : io/github/achakri/adar/observability/RecordedEntry {
+	public static final field Companion Lio/github/achakri/adar/observability/RecordedEntry$Screen$Companion;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/adar/observability/RecordedEntry$Screen;
-	public static synthetic fun copy$default (Lio/adar/observability/RecordedEntry$Screen;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/adar/observability/RecordedEntry$Screen;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lio/github/achakri/adar/observability/RecordedEntry$Screen;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/RecordedEntry$Screen;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/achakri/adar/observability/RecordedEntry$Screen;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getInstanceId ()Ljava/lang/String;
 	public final fun getScreenId ()Ljava/lang/String;
@@ -248,221 +248,221 @@ public final class io/adar/observability/RecordedEntry$Screen : io/adar/observab
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/adar/observability/RecordedEntry$Screen$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/adar/observability/RecordedEntry$Screen$$serializer;
+public final synthetic class io/github/achakri/adar/observability/RecordedEntry$Screen$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/achakri/adar/observability/RecordedEntry$Screen$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/observability/RecordedEntry$Screen;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/achakri/adar/observability/RecordedEntry$Screen;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/observability/RecordedEntry$Screen;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/achakri/adar/observability/RecordedEntry$Screen;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$Screen$Companion {
+public final class io/github/achakri/adar/observability/RecordedEntry$Screen$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$StreamValue : io/adar/observability/RecordedEntry {
-	public static final field Companion Lio/adar/observability/RecordedEntry$StreamValue$Companion;
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lio/adar/contracts/ADARError;Z)V
+public final class io/github/achakri/adar/observability/RecordedEntry$StreamValue : io/github/achakri/adar/observability/RecordedEntry {
+	public static final field Companion Lio/github/achakri/adar/observability/RecordedEntry$StreamValue$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lio/github/achakri/adar/contracts/ADARError;Z)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Lkotlinx/serialization/json/JsonElement;
-	public final fun component4 ()Lio/adar/contracts/ADARError;
+	public final fun component4 ()Lio/github/achakri/adar/contracts/ADARError;
 	public final fun component5 ()Z
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lio/adar/contracts/ADARError;Z)Lio/adar/observability/RecordedEntry$StreamValue;
-	public static synthetic fun copy$default (Lio/adar/observability/RecordedEntry$StreamValue;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lio/adar/contracts/ADARError;ZILjava/lang/Object;)Lio/adar/observability/RecordedEntry$StreamValue;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lio/github/achakri/adar/contracts/ADARError;Z)Lio/github/achakri/adar/observability/RecordedEntry$StreamValue;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/RecordedEntry$StreamValue;Ljava/lang/String;Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;Lio/github/achakri/adar/contracts/ADARError;ZILjava/lang/Object;)Lio/github/achakri/adar/observability/RecordedEntry$StreamValue;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCorrelationId ()Ljava/lang/String;
 	public final fun getEnd ()Z
-	public final fun getError ()Lio/adar/contracts/ADARError;
+	public final fun getError ()Lio/github/achakri/adar/contracts/ADARError;
 	public final fun getStreamId ()Ljava/lang/String;
 	public final fun getValue ()Lkotlinx/serialization/json/JsonElement;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final synthetic class io/adar/observability/RecordedEntry$StreamValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
-	public static final field INSTANCE Lio/adar/observability/RecordedEntry$StreamValue$$serializer;
+public final synthetic class io/github/achakri/adar/observability/RecordedEntry$StreamValue$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/achakri/adar/observability/RecordedEntry$StreamValue$$serializer;
 	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
-	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/adar/observability/RecordedEntry$StreamValue;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/achakri/adar/observability/RecordedEntry$StreamValue;
 	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
 	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
-	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/adar/observability/RecordedEntry$StreamValue;)V
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/achakri/adar/observability/RecordedEntry$StreamValue;)V
 	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
 	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordedEntry$StreamValue$Companion {
+public final class io/github/achakri/adar/observability/RecordedEntry$StreamValue$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
-public final class io/adar/observability/RecordingKt {
+public final class io/github/achakri/adar/observability/RecordingKt {
 	public static final fun parseRecording (Ljava/lang/String;)Ljava/util/List;
 	public static final fun toJsonLines (Ljava/util/List;)Ljava/lang/String;
 }
 
-public final class io/adar/observability/StreamStopReason : java/lang/Enum {
-	public static final field COMPLETED Lio/adar/observability/StreamStopReason;
-	public static final field DISPOSED Lio/adar/observability/StreamStopReason;
-	public static final field FAILED Lio/adar/observability/StreamStopReason;
-	public static final field LIMIT Lio/adar/observability/StreamStopReason;
-	public static final field REPLACED Lio/adar/observability/StreamStopReason;
-	public static final field SESSION Lio/adar/observability/StreamStopReason;
-	public static final field STOPPED Lio/adar/observability/StreamStopReason;
+public final class io/github/achakri/adar/observability/StreamStopReason : java/lang/Enum {
+	public static final field COMPLETED Lio/github/achakri/adar/observability/StreamStopReason;
+	public static final field DISPOSED Lio/github/achakri/adar/observability/StreamStopReason;
+	public static final field FAILED Lio/github/achakri/adar/observability/StreamStopReason;
+	public static final field LIMIT Lio/github/achakri/adar/observability/StreamStopReason;
+	public static final field REPLACED Lio/github/achakri/adar/observability/StreamStopReason;
+	public static final field SESSION Lio/github/achakri/adar/observability/StreamStopReason;
+	public static final field STOPPED Lio/github/achakri/adar/observability/StreamStopReason;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/adar/observability/StreamStopReason;
-	public static fun values ()[Lio/adar/observability/StreamStopReason;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/observability/StreamStopReason;
+	public static fun values ()[Lio/github/achakri/adar/observability/StreamStopReason;
 }
 
-public abstract interface class io/adar/observability/TelemetryEvent {
+public abstract interface class io/github/achakri/adar/observability/TelemetryEvent {
 	public abstract fun getCorrelationId ()Ljava/lang/String;
-	public abstract fun getLevel ()Lio/adar/observability/DiagnosticLevel;
+	public abstract fun getLevel ()Lio/github/achakri/adar/observability/DiagnosticLevel;
 	public abstract fun getTimestampMillis ()J
 }
 
-public final class io/adar/observability/TelemetryEvent$AuthorizationDecided : io/adar/observability/TelemetryEvent {
-	public fun <init> (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLio/adar/contracts/DenialReason;)V
+public final class io/github/achakri/adar/observability/TelemetryEvent$AuthorizationDecided : io/github/achakri/adar/observability/TelemetryEvent {
+	public fun <init> (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLio/github/achakri/adar/contracts/DenialReason;)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
 	public final fun component5 ()Z
-	public final fun component6 ()Lio/adar/contracts/DenialReason;
-	public final fun copy (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLio/adar/contracts/DenialReason;)Lio/adar/observability/TelemetryEvent$AuthorizationDecided;
-	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$AuthorizationDecided;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLio/adar/contracts/DenialReason;ILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$AuthorizationDecided;
+	public final fun component6 ()Lio/github/achakri/adar/contracts/DenialReason;
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLio/github/achakri/adar/contracts/DenialReason;)Lio/github/achakri/adar/observability/TelemetryEvent$AuthorizationDecided;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/TelemetryEvent$AuthorizationDecided;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLio/github/achakri/adar/contracts/DenialReason;ILjava/lang/Object;)Lio/github/achakri/adar/observability/TelemetryEvent$AuthorizationDecided;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAllowed ()Z
 	public fun getCorrelationId ()Ljava/lang/String;
-	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
+	public fun getLevel ()Lio/github/achakri/adar/observability/DiagnosticLevel;
 	public final fun getOrigin ()Ljava/lang/String;
-	public final fun getReason ()Lio/adar/contracts/DenialReason;
+	public final fun getReason ()Lio/github/achakri/adar/contracts/DenialReason;
 	public final fun getSubject ()Ljava/lang/String;
 	public fun getTimestampMillis ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/observability/TelemetryEvent$Cancelled : io/adar/observability/TelemetryEvent {
-	public fun <init> (JLjava/lang/String;Lio/adar/contracts/CancellationScope;)V
+public final class io/github/achakri/adar/observability/TelemetryEvent$Cancelled : io/github/achakri/adar/observability/TelemetryEvent {
+	public fun <init> (JLjava/lang/String;Lio/github/achakri/adar/contracts/CancellationScope;)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/lang/String;
-	public final fun component3 ()Lio/adar/contracts/CancellationScope;
-	public final fun copy (JLjava/lang/String;Lio/adar/contracts/CancellationScope;)Lio/adar/observability/TelemetryEvent$Cancelled;
-	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$Cancelled;JLjava/lang/String;Lio/adar/contracts/CancellationScope;ILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$Cancelled;
+	public final fun component3 ()Lio/github/achakri/adar/contracts/CancellationScope;
+	public final fun copy (JLjava/lang/String;Lio/github/achakri/adar/contracts/CancellationScope;)Lio/github/achakri/adar/observability/TelemetryEvent$Cancelled;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/TelemetryEvent$Cancelled;JLjava/lang/String;Lio/github/achakri/adar/contracts/CancellationScope;ILjava/lang/Object;)Lio/github/achakri/adar/observability/TelemetryEvent$Cancelled;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getCorrelationId ()Ljava/lang/String;
-	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
-	public final fun getScope ()Lio/adar/contracts/CancellationScope;
+	public fun getLevel ()Lio/github/achakri/adar/observability/DiagnosticLevel;
+	public final fun getScope ()Lio/github/achakri/adar/contracts/CancellationScope;
 	public fun getTimestampMillis ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/observability/TelemetryEvent$CapabilityCompleted : io/adar/observability/TelemetryEvent {
-	public fun <init> (JLjava/lang/String;Ljava/lang/String;IJZLio/adar/contracts/SideEffect;)V
+public final class io/github/achakri/adar/observability/TelemetryEvent$CapabilityCompleted : io/github/achakri/adar/observability/TelemetryEvent {
+	public fun <init> (JLjava/lang/String;Ljava/lang/String;IJZLio/github/achakri/adar/contracts/SideEffect;)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()I
 	public final fun component5 ()J
 	public final fun component6 ()Z
-	public final fun component7 ()Lio/adar/contracts/SideEffect;
-	public final fun copy (JLjava/lang/String;Ljava/lang/String;IJZLio/adar/contracts/SideEffect;)Lio/adar/observability/TelemetryEvent$CapabilityCompleted;
-	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$CapabilityCompleted;JLjava/lang/String;Ljava/lang/String;IJZLio/adar/contracts/SideEffect;ILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$CapabilityCompleted;
+	public final fun component7 ()Lio/github/achakri/adar/contracts/SideEffect;
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;IJZLio/github/achakri/adar/contracts/SideEffect;)Lio/github/achakri/adar/observability/TelemetryEvent$CapabilityCompleted;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/TelemetryEvent$CapabilityCompleted;JLjava/lang/String;Ljava/lang/String;IJZLio/github/achakri/adar/contracts/SideEffect;ILjava/lang/Object;)Lio/github/achakri/adar/observability/TelemetryEvent$CapabilityCompleted;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAttempt ()I
 	public final fun getCapabilityId ()Ljava/lang/String;
 	public fun getCorrelationId ()Ljava/lang/String;
 	public final fun getLatencyMillis ()J
-	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
-	public final fun getSideEffect ()Lio/adar/contracts/SideEffect;
+	public fun getLevel ()Lio/github/achakri/adar/observability/DiagnosticLevel;
+	public final fun getSideEffect ()Lio/github/achakri/adar/contracts/SideEffect;
 	public final fun getSuccess ()Z
 	public fun getTimestampMillis ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/observability/TelemetryEvent$EventAccepted : io/adar/observability/TelemetryEvent {
-	public fun <init> (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/adar/contracts/EventSource;Ljava/lang/String;)V
+public final class io/github/achakri/adar/observability/TelemetryEvent$EventAccepted : io/github/achakri/adar/observability/TelemetryEvent {
+	public fun <init> (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/contracts/EventSource;Ljava/lang/String;)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
-	public final fun component5 ()Lio/adar/contracts/EventSource;
+	public final fun component5 ()Lio/github/achakri/adar/contracts/EventSource;
 	public final fun component6 ()Ljava/lang/String;
-	public final fun copy (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/adar/contracts/EventSource;Ljava/lang/String;)Lio/adar/observability/TelemetryEvent$EventAccepted;
-	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$EventAccepted;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/adar/contracts/EventSource;Ljava/lang/String;ILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$EventAccepted;
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/contracts/EventSource;Ljava/lang/String;)Lio/github/achakri/adar/observability/TelemetryEvent$EventAccepted;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/TelemetryEvent$EventAccepted;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/contracts/EventSource;Ljava/lang/String;ILjava/lang/Object;)Lio/github/achakri/adar/observability/TelemetryEvent$EventAccepted;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getCorrelationId ()Ljava/lang/String;
 	public final fun getEventId ()Ljava/lang/String;
 	public final fun getEventType ()Ljava/lang/String;
-	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
+	public fun getLevel ()Lio/github/achakri/adar/observability/DiagnosticLevel;
 	public final fun getRoute ()Ljava/lang/String;
-	public final fun getSource ()Lio/adar/contracts/EventSource;
+	public final fun getSource ()Lio/github/achakri/adar/contracts/EventSource;
 	public fun getTimestampMillis ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/observability/TelemetryEvent$EventRejected : io/adar/observability/TelemetryEvent {
-	public fun <init> (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/adar/contracts/ADARError;)V
+public final class io/github/achakri/adar/observability/TelemetryEvent$EventRejected : io/github/achakri/adar/observability/TelemetryEvent {
+	public fun <init> (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/contracts/ADARError;)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
-	public final fun component5 ()Lio/adar/contracts/ADARError;
-	public final fun copy (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/adar/contracts/ADARError;)Lio/adar/observability/TelemetryEvent$EventRejected;
-	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$EventRejected;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/adar/contracts/ADARError;ILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$EventRejected;
+	public final fun component5 ()Lio/github/achakri/adar/contracts/ADARError;
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/contracts/ADARError;)Lio/github/achakri/adar/observability/TelemetryEvent$EventRejected;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/TelemetryEvent$EventRejected;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/contracts/ADARError;ILjava/lang/Object;)Lio/github/achakri/adar/observability/TelemetryEvent$EventRejected;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getCorrelationId ()Ljava/lang/String;
-	public final fun getError ()Lio/adar/contracts/ADARError;
+	public final fun getError ()Lio/github/achakri/adar/contracts/ADARError;
 	public final fun getEventId ()Ljava/lang/String;
 	public final fun getEventType ()Ljava/lang/String;
-	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
+	public fun getLevel ()Lio/github/achakri/adar/observability/DiagnosticLevel;
 	public fun getTimestampMillis ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/observability/TelemetryEvent$ExecutionFailed : io/adar/observability/TelemetryEvent {
-	public fun <init> (JLjava/lang/String;Lio/adar/contracts/ADARError;)V
+public final class io/github/achakri/adar/observability/TelemetryEvent$ExecutionFailed : io/github/achakri/adar/observability/TelemetryEvent {
+	public fun <init> (JLjava/lang/String;Lio/github/achakri/adar/contracts/ADARError;)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/lang/String;
-	public final fun component3 ()Lio/adar/contracts/ADARError;
-	public final fun copy (JLjava/lang/String;Lio/adar/contracts/ADARError;)Lio/adar/observability/TelemetryEvent$ExecutionFailed;
-	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$ExecutionFailed;JLjava/lang/String;Lio/adar/contracts/ADARError;ILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$ExecutionFailed;
+	public final fun component3 ()Lio/github/achakri/adar/contracts/ADARError;
+	public final fun copy (JLjava/lang/String;Lio/github/achakri/adar/contracts/ADARError;)Lio/github/achakri/adar/observability/TelemetryEvent$ExecutionFailed;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/TelemetryEvent$ExecutionFailed;JLjava/lang/String;Lio/github/achakri/adar/contracts/ADARError;ILjava/lang/Object;)Lio/github/achakri/adar/observability/TelemetryEvent$ExecutionFailed;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getCorrelationId ()Ljava/lang/String;
-	public final fun getError ()Lio/adar/contracts/ADARError;
-	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
+	public final fun getError ()Lio/github/achakri/adar/contracts/ADARError;
+	public fun getLevel ()Lio/github/achakri/adar/observability/DiagnosticLevel;
 	public fun getTimestampMillis ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/observability/TelemetryEvent$FallbackUsed : io/adar/observability/TelemetryEvent {
-	public fun <init> (JLjava/lang/String;Lio/adar/contracts/StrategyKind;Lio/adar/contracts/StrategyKind;Lio/adar/contracts/ADARError;)V
+public final class io/github/achakri/adar/observability/TelemetryEvent$FallbackUsed : io/github/achakri/adar/observability/TelemetryEvent {
+	public fun <init> (JLjava/lang/String;Lio/github/achakri/adar/contracts/StrategyKind;Lio/github/achakri/adar/contracts/StrategyKind;Lio/github/achakri/adar/contracts/ADARError;)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/lang/String;
-	public final fun component3 ()Lio/adar/contracts/StrategyKind;
-	public final fun component4 ()Lio/adar/contracts/StrategyKind;
-	public final fun component5 ()Lio/adar/contracts/ADARError;
-	public final fun copy (JLjava/lang/String;Lio/adar/contracts/StrategyKind;Lio/adar/contracts/StrategyKind;Lio/adar/contracts/ADARError;)Lio/adar/observability/TelemetryEvent$FallbackUsed;
-	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$FallbackUsed;JLjava/lang/String;Lio/adar/contracts/StrategyKind;Lio/adar/contracts/StrategyKind;Lio/adar/contracts/ADARError;ILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$FallbackUsed;
+	public final fun component3 ()Lio/github/achakri/adar/contracts/StrategyKind;
+	public final fun component4 ()Lio/github/achakri/adar/contracts/StrategyKind;
+	public final fun component5 ()Lio/github/achakri/adar/contracts/ADARError;
+	public final fun copy (JLjava/lang/String;Lio/github/achakri/adar/contracts/StrategyKind;Lio/github/achakri/adar/contracts/StrategyKind;Lio/github/achakri/adar/contracts/ADARError;)Lio/github/achakri/adar/observability/TelemetryEvent$FallbackUsed;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/TelemetryEvent$FallbackUsed;JLjava/lang/String;Lio/github/achakri/adar/contracts/StrategyKind;Lio/github/achakri/adar/contracts/StrategyKind;Lio/github/achakri/adar/contracts/ADARError;ILjava/lang/Object;)Lio/github/achakri/adar/observability/TelemetryEvent$FallbackUsed;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getCorrelationId ()Ljava/lang/String;
-	public final fun getError ()Lio/adar/contracts/ADARError;
-	public final fun getFrom ()Lio/adar/contracts/StrategyKind;
-	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
+	public final fun getError ()Lio/github/achakri/adar/contracts/ADARError;
+	public final fun getFrom ()Lio/github/achakri/adar/contracts/StrategyKind;
+	public fun getLevel ()Lio/github/achakri/adar/observability/DiagnosticLevel;
 	public fun getTimestampMillis ()J
-	public final fun getTo ()Lio/adar/contracts/StrategyKind;
+	public final fun getTo ()Lio/github/achakri/adar/contracts/StrategyKind;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/observability/TelemetryEvent$InferenceCompleted : io/adar/observability/TelemetryEvent {
+public final class io/github/achakri/adar/observability/TelemetryEvent$InferenceCompleted : io/github/achakri/adar/observability/TelemetryEvent {
 	public fun <init> (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;JZ)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/lang/String;
@@ -470,12 +470,12 @@ public final class io/adar/observability/TelemetryEvent$InferenceCompleted : io/
 	public final fun component4 ()Ljava/lang/String;
 	public final fun component5 ()J
 	public final fun component6 ()Z
-	public final fun copy (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;JZ)Lio/adar/observability/TelemetryEvent$InferenceCompleted;
-	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$InferenceCompleted;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;JZILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$InferenceCompleted;
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;JZ)Lio/github/achakri/adar/observability/TelemetryEvent$InferenceCompleted;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/TelemetryEvent$InferenceCompleted;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;JZILjava/lang/Object;)Lio/github/achakri/adar/observability/TelemetryEvent$InferenceCompleted;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getCorrelationId ()Ljava/lang/String;
 	public final fun getLatencyMillis ()J
-	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
+	public fun getLevel ()Lio/github/achakri/adar/observability/DiagnosticLevel;
 	public final fun getModelVersion ()Ljava/lang/String;
 	public final fun getProviderId ()Ljava/lang/String;
 	public final fun getSuccess ()Z
@@ -484,117 +484,117 @@ public final class io/adar/observability/TelemetryEvent$InferenceCompleted : io/
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/observability/TelemetryEvent$InteractionCompleted : io/adar/observability/TelemetryEvent {
-	public fun <init> (JLjava/lang/String;Lio/adar/contracts/ADARExecutionResult;)V
+public final class io/github/achakri/adar/observability/TelemetryEvent$InteractionCompleted : io/github/achakri/adar/observability/TelemetryEvent {
+	public fun <init> (JLjava/lang/String;Lio/github/achakri/adar/contracts/ADARExecutionResult;)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/lang/String;
-	public final fun component3 ()Lio/adar/contracts/ADARExecutionResult;
-	public final fun copy (JLjava/lang/String;Lio/adar/contracts/ADARExecutionResult;)Lio/adar/observability/TelemetryEvent$InteractionCompleted;
-	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$InteractionCompleted;JLjava/lang/String;Lio/adar/contracts/ADARExecutionResult;ILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$InteractionCompleted;
+	public final fun component3 ()Lio/github/achakri/adar/contracts/ADARExecutionResult;
+	public final fun copy (JLjava/lang/String;Lio/github/achakri/adar/contracts/ADARExecutionResult;)Lio/github/achakri/adar/observability/TelemetryEvent$InteractionCompleted;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/TelemetryEvent$InteractionCompleted;JLjava/lang/String;Lio/github/achakri/adar/contracts/ADARExecutionResult;ILjava/lang/Object;)Lio/github/achakri/adar/observability/TelemetryEvent$InteractionCompleted;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getCorrelationId ()Ljava/lang/String;
-	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
-	public final fun getResult ()Lio/adar/contracts/ADARExecutionResult;
+	public fun getLevel ()Lio/github/achakri/adar/observability/DiagnosticLevel;
+	public final fun getResult ()Lio/github/achakri/adar/contracts/ADARExecutionResult;
 	public fun getTimestampMillis ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/observability/TelemetryEvent$NavigationDecided : io/adar/observability/TelemetryEvent {
-	public fun <init> (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLio/adar/contracts/DenialReason;)V
+public final class io/github/achakri/adar/observability/TelemetryEvent$NavigationDecided : io/github/achakri/adar/observability/TelemetryEvent {
+	public fun <init> (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLio/github/achakri/adar/contracts/DenialReason;)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
 	public final fun component5 ()Z
-	public final fun component6 ()Lio/adar/contracts/DenialReason;
-	public final fun copy (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLio/adar/contracts/DenialReason;)Lio/adar/observability/TelemetryEvent$NavigationDecided;
-	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$NavigationDecided;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLio/adar/contracts/DenialReason;ILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$NavigationDecided;
+	public final fun component6 ()Lio/github/achakri/adar/contracts/DenialReason;
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLio/github/achakri/adar/contracts/DenialReason;)Lio/github/achakri/adar/observability/TelemetryEvent$NavigationDecided;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/TelemetryEvent$NavigationDecided;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLio/github/achakri/adar/contracts/DenialReason;ILjava/lang/Object;)Lio/github/achakri/adar/observability/TelemetryEvent$NavigationDecided;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAccepted ()Z
 	public fun getCorrelationId ()Ljava/lang/String;
 	public final fun getDestinationId ()Ljava/lang/String;
-	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
-	public final fun getReason ()Lio/adar/contracts/DenialReason;
+	public fun getLevel ()Lio/github/achakri/adar/observability/DiagnosticLevel;
+	public final fun getReason ()Lio/github/achakri/adar/contracts/DenialReason;
 	public final fun getRequest ()Ljava/lang/String;
 	public fun getTimestampMillis ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/observability/TelemetryEvent$StateCommitted : io/adar/observability/TelemetryEvent {
-	public fun <init> (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;JLio/adar/contracts/UpdateSource;J)V
+public final class io/github/achakri/adar/observability/TelemetryEvent$StateCommitted : io/github/achakri/adar/observability/TelemetryEvent {
+	public fun <init> (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;JLio/github/achakri/adar/contracts/UpdateSource;J)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/lang/String;
 	public final fun component5 ()J
-	public final fun component6 ()Lio/adar/contracts/UpdateSource;
+	public final fun component6 ()Lio/github/achakri/adar/contracts/UpdateSource;
 	public final fun component7 ()J
-	public final fun copy (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;JLio/adar/contracts/UpdateSource;J)Lio/adar/observability/TelemetryEvent$StateCommitted;
-	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$StateCommitted;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;JLio/adar/contracts/UpdateSource;JILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$StateCommitted;
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;JLio/github/achakri/adar/contracts/UpdateSource;J)Lio/github/achakri/adar/observability/TelemetryEvent$StateCommitted;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/TelemetryEvent$StateCommitted;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;JLio/github/achakri/adar/contracts/UpdateSource;JILjava/lang/Object;)Lio/github/achakri/adar/observability/TelemetryEvent$StateCommitted;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getCorrelationId ()Ljava/lang/String;
 	public final fun getInstanceId ()Ljava/lang/String;
-	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
+	public fun getLevel ()Lio/github/achakri/adar/observability/DiagnosticLevel;
 	public final fun getReduceNanos ()J
 	public final fun getRevision ()J
 	public final fun getScreenId ()Ljava/lang/String;
-	public final fun getSource ()Lio/adar/contracts/UpdateSource;
+	public final fun getSource ()Lio/github/achakri/adar/contracts/UpdateSource;
 	public fun getTimestampMillis ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/observability/TelemetryEvent$StrategySelected : io/adar/observability/TelemetryEvent {
+public final class io/github/achakri/adar/observability/TelemetryEvent$StrategySelected : io/github/achakri/adar/observability/TelemetryEvent {
 	public fun <init> (JLjava/lang/String;Ljava/lang/String;Ljava/util/List;)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Ljava/util/List;
-	public final fun copy (JLjava/lang/String;Ljava/lang/String;Ljava/util/List;)Lio/adar/observability/TelemetryEvent$StrategySelected;
-	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$StrategySelected;JLjava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$StrategySelected;
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;Ljava/util/List;)Lio/github/achakri/adar/observability/TelemetryEvent$StrategySelected;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/TelemetryEvent$StrategySelected;JLjava/lang/String;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lio/github/achakri/adar/observability/TelemetryEvent$StrategySelected;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getChain ()Ljava/util/List;
 	public fun getCorrelationId ()Ljava/lang/String;
 	public final fun getEventType ()Ljava/lang/String;
-	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
+	public fun getLevel ()Lio/github/achakri/adar/observability/DiagnosticLevel;
 	public fun getTimestampMillis ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/observability/TelemetryEvent$StreamStarted : io/adar/observability/TelemetryEvent {
+public final class io/github/achakri/adar/observability/TelemetryEvent$StreamStarted : io/github/achakri/adar/observability/TelemetryEvent {
 	public fun <init> (JLjava/lang/String;Ljava/lang/String;)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
-	public final fun copy (JLjava/lang/String;Ljava/lang/String;)Lio/adar/observability/TelemetryEvent$StreamStarted;
-	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$StreamStarted;JLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$StreamStarted;
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;)Lio/github/achakri/adar/observability/TelemetryEvent$StreamStarted;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/TelemetryEvent$StreamStarted;JLjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lio/github/achakri/adar/observability/TelemetryEvent$StreamStarted;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getCorrelationId ()Ljava/lang/String;
-	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
+	public fun getLevel ()Lio/github/achakri/adar/observability/DiagnosticLevel;
 	public final fun getStreamId ()Ljava/lang/String;
 	public fun getTimestampMillis ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/observability/TelemetryEvent$StreamStopped : io/adar/observability/TelemetryEvent {
-	public fun <init> (JLjava/lang/String;Ljava/lang/String;Lio/adar/observability/StreamStopReason;II)V
+public final class io/github/achakri/adar/observability/TelemetryEvent$StreamStopped : io/github/achakri/adar/observability/TelemetryEvent {
+	public fun <init> (JLjava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/observability/StreamStopReason;II)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Ljava/lang/String;
-	public final fun component4 ()Lio/adar/observability/StreamStopReason;
+	public final fun component4 ()Lio/github/achakri/adar/observability/StreamStopReason;
 	public final fun component5 ()I
 	public final fun component6 ()I
-	public final fun copy (JLjava/lang/String;Ljava/lang/String;Lio/adar/observability/StreamStopReason;II)Lio/adar/observability/TelemetryEvent$StreamStopped;
-	public static synthetic fun copy$default (Lio/adar/observability/TelemetryEvent$StreamStopped;JLjava/lang/String;Ljava/lang/String;Lio/adar/observability/StreamStopReason;IIILjava/lang/Object;)Lio/adar/observability/TelemetryEvent$StreamStopped;
+	public final fun copy (JLjava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/observability/StreamStopReason;II)Lio/github/achakri/adar/observability/TelemetryEvent$StreamStopped;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/TelemetryEvent$StreamStopped;JLjava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/observability/StreamStopReason;IIILjava/lang/Object;)Lio/github/achakri/adar/observability/TelemetryEvent$StreamStopped;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getCorrelationId ()Ljava/lang/String;
 	public final fun getDelivered ()I
-	public fun getLevel ()Lio/adar/observability/DiagnosticLevel;
-	public final fun getReason ()Lio/adar/observability/StreamStopReason;
+	public fun getLevel ()Lio/github/achakri/adar/observability/DiagnosticLevel;
+	public final fun getReason ()Lio/github/achakri/adar/observability/StreamStopReason;
 	public final fun getSkipped ()I
 	public final fun getStreamId ()Ljava/lang/String;
 	public fun getTimestampMillis ()J
@@ -602,7 +602,7 @@ public final class io/adar/observability/TelemetryEvent$StreamStopped : io/adar/
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/observability/TelemetryKt {
-	public static final fun filtered (Lio/adar/observability/ADARTelemetry;Lio/adar/observability/DiagnosticLevel;)Lio/adar/observability/ADARTelemetry;
+public final class io/github/achakri/adar/observability/TelemetryKt {
+	public static final fun filtered (Lio/github/achakri/adar/observability/ADARTelemetry;Lio/github/achakri/adar/observability/DiagnosticLevel;)Lio/github/achakri/adar/observability/ADARTelemetry;
 }
 

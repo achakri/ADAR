@@ -89,7 +89,7 @@ Run the `ADARScroll` scheme on a device.
 Build the sample for a device in the Release configuration, then launch it with `-benchmark YES`:
 
 ```bash
-xcrun devicectl device process launch --console --device <device> io.adar.ADARSample -benchmark YES
+xcrun devicectl device process launch --console --device <device> io.github.achakri.adar.ADARSample -benchmark YES
 ```
 
 This replaces the XCTest metrics planned in `ARCHITECTURE.md` section 14: the figures needed here are

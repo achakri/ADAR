@@ -5,85 +5,85 @@
 // - Show manifest properties: true
 // - Show declarations: true
 
-// Library unique name: <io.adar:adar-navigation>
-final enum class io.adar.navigation/NavigationOrigin : kotlin/Enum<io.adar.navigation/NavigationOrigin> { // io.adar.navigation/NavigationOrigin|null[0]
-    enum entry AGENT // io.adar.navigation/NavigationOrigin.AGENT|null[0]
-    enum entry DEEP_LINK // io.adar.navigation/NavigationOrigin.DEEP_LINK|null[0]
-    enum entry REDUCER // io.adar.navigation/NavigationOrigin.REDUCER|null[0]
-    enum entry SYSTEM // io.adar.navigation/NavigationOrigin.SYSTEM|null[0]
-    enum entry USER // io.adar.navigation/NavigationOrigin.USER|null[0]
+// Library unique name: <io.github.achakri:adar-navigation>
+final enum class io.github.achakri.adar.navigation/NavigationOrigin : kotlin/Enum<io.github.achakri.adar.navigation/NavigationOrigin> { // io.github.achakri.adar.navigation/NavigationOrigin|null[0]
+    enum entry AGENT // io.github.achakri.adar.navigation/NavigationOrigin.AGENT|null[0]
+    enum entry DEEP_LINK // io.github.achakri.adar.navigation/NavigationOrigin.DEEP_LINK|null[0]
+    enum entry REDUCER // io.github.achakri.adar.navigation/NavigationOrigin.REDUCER|null[0]
+    enum entry SYSTEM // io.github.achakri.adar.navigation/NavigationOrigin.SYSTEM|null[0]
+    enum entry USER // io.github.achakri.adar.navigation/NavigationOrigin.USER|null[0]
 
-    final val entries // io.adar.navigation/NavigationOrigin.entries|#static{}entries[0]
-        final fun <get-entries>(): kotlin.enums/EnumEntries<io.adar.navigation/NavigationOrigin> // io.adar.navigation/NavigationOrigin.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val entries // io.github.achakri.adar.navigation/NavigationOrigin.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.achakri.adar.navigation/NavigationOrigin> // io.github.achakri.adar.navigation/NavigationOrigin.entries.<get-entries>|<get-entries>#static(){}[0]
 
-    final fun valueOf(kotlin/String): io.adar.navigation/NavigationOrigin // io.adar.navigation/NavigationOrigin.valueOf|valueOf#static(kotlin.String){}[0]
-    final fun values(): kotlin/Array<io.adar.navigation/NavigationOrigin> // io.adar.navigation/NavigationOrigin.values|values#static(){}[0]
+    final fun valueOf(kotlin/String): io.github.achakri.adar.navigation/NavigationOrigin // io.github.achakri.adar.navigation/NavigationOrigin.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.achakri.adar.navigation/NavigationOrigin> // io.github.achakri.adar.navigation/NavigationOrigin.values|values#static(){}[0]
 }
 
-abstract fun interface io.adar.navigation/DeepLinkResolver { // io.adar.navigation/DeepLinkResolver|null[0]
-    abstract fun resolve(kotlin/String): io.adar.contracts/Destination? // io.adar.navigation/DeepLinkResolver.resolve|resolve(kotlin.String){}[0]
+abstract fun interface io.github.achakri.adar.navigation/DeepLinkResolver { // io.github.achakri.adar.navigation/DeepLinkResolver|null[0]
+    abstract fun resolve(kotlin/String): io.github.achakri.adar.contracts/Destination? // io.github.achakri.adar.navigation/DeepLinkResolver.resolve|resolve(kotlin.String){}[0]
 }
 
-abstract fun interface io.adar.navigation/NavigationGuard { // io.adar.navigation/NavigationGuard|null[0]
-    abstract fun check(io.adar.navigation/DestinationSpec, io.adar.navigation/NavigationOrigin, io.adar.contracts/ADARSession): io.adar.contracts/ADARError.UnauthorizedOperation? // io.adar.navigation/NavigationGuard.check|check(io.adar.navigation.DestinationSpec;io.adar.navigation.NavigationOrigin;io.adar.contracts.ADARSession){}[0]
+abstract fun interface io.github.achakri.adar.navigation/NavigationGuard { // io.github.achakri.adar.navigation/NavigationGuard|null[0]
+    abstract fun check(io.github.achakri.adar.navigation/DestinationSpec, io.github.achakri.adar.navigation/NavigationOrigin, io.github.achakri.adar.contracts/ADARSession): io.github.achakri.adar.contracts/ADARError.UnauthorizedOperation? // io.github.achakri.adar.navigation/NavigationGuard.check|check(io.github.achakri.adar.navigation.DestinationSpec;io.github.achakri.adar.navigation.NavigationOrigin;io.github.achakri.adar.contracts.ADARSession){}[0]
 }
 
-sealed interface io.adar.navigation/NavigationOutcome { // io.adar.navigation/NavigationOutcome|null[0]
-    final class Accepted : io.adar.navigation/NavigationOutcome { // io.adar.navigation/NavigationOutcome.Accepted|null[0]
-        constructor <init>(io.adar.contracts/NavigationState, kotlin.collections/List<io.adar.contracts/BackStackEntry>, kotlin.collections/List<io.adar.contracts/BackStackEntry>) // io.adar.navigation/NavigationOutcome.Accepted.<init>|<init>(io.adar.contracts.NavigationState;kotlin.collections.List<io.adar.contracts.BackStackEntry>;kotlin.collections.List<io.adar.contracts.BackStackEntry>){}[0]
+sealed interface io.github.achakri.adar.navigation/NavigationOutcome { // io.github.achakri.adar.navigation/NavigationOutcome|null[0]
+    final class Accepted : io.github.achakri.adar.navigation/NavigationOutcome { // io.github.achakri.adar.navigation/NavigationOutcome.Accepted|null[0]
+        constructor <init>(io.github.achakri.adar.contracts/NavigationState, kotlin.collections/List<io.github.achakri.adar.contracts/BackStackEntry>, kotlin.collections/List<io.github.achakri.adar.contracts/BackStackEntry>) // io.github.achakri.adar.navigation/NavigationOutcome.Accepted.<init>|<init>(io.github.achakri.adar.contracts.NavigationState;kotlin.collections.List<io.github.achakri.adar.contracts.BackStackEntry>;kotlin.collections.List<io.github.achakri.adar.contracts.BackStackEntry>){}[0]
 
-        final val added // io.adar.navigation/NavigationOutcome.Accepted.added|{}added[0]
-            final fun <get-added>(): kotlin.collections/List<io.adar.contracts/BackStackEntry> // io.adar.navigation/NavigationOutcome.Accepted.added.<get-added>|<get-added>(){}[0]
-        final val removed // io.adar.navigation/NavigationOutcome.Accepted.removed|{}removed[0]
-            final fun <get-removed>(): kotlin.collections/List<io.adar.contracts/BackStackEntry> // io.adar.navigation/NavigationOutcome.Accepted.removed.<get-removed>|<get-removed>(){}[0]
-        final val state // io.adar.navigation/NavigationOutcome.Accepted.state|{}state[0]
-            final fun <get-state>(): io.adar.contracts/NavigationState // io.adar.navigation/NavigationOutcome.Accepted.state.<get-state>|<get-state>(){}[0]
+        final val added // io.github.achakri.adar.navigation/NavigationOutcome.Accepted.added|{}added[0]
+            final fun <get-added>(): kotlin.collections/List<io.github.achakri.adar.contracts/BackStackEntry> // io.github.achakri.adar.navigation/NavigationOutcome.Accepted.added.<get-added>|<get-added>(){}[0]
+        final val removed // io.github.achakri.adar.navigation/NavigationOutcome.Accepted.removed|{}removed[0]
+            final fun <get-removed>(): kotlin.collections/List<io.github.achakri.adar.contracts/BackStackEntry> // io.github.achakri.adar.navigation/NavigationOutcome.Accepted.removed.<get-removed>|<get-removed>(){}[0]
+        final val state // io.github.achakri.adar.navigation/NavigationOutcome.Accepted.state|{}state[0]
+            final fun <get-state>(): io.github.achakri.adar.contracts/NavigationState // io.github.achakri.adar.navigation/NavigationOutcome.Accepted.state.<get-state>|<get-state>(){}[0]
 
-        final fun component1(): io.adar.contracts/NavigationState // io.adar.navigation/NavigationOutcome.Accepted.component1|component1(){}[0]
-        final fun component2(): kotlin.collections/List<io.adar.contracts/BackStackEntry> // io.adar.navigation/NavigationOutcome.Accepted.component2|component2(){}[0]
-        final fun component3(): kotlin.collections/List<io.adar.contracts/BackStackEntry> // io.adar.navigation/NavigationOutcome.Accepted.component3|component3(){}[0]
-        final fun copy(io.adar.contracts/NavigationState = ..., kotlin.collections/List<io.adar.contracts/BackStackEntry> = ..., kotlin.collections/List<io.adar.contracts/BackStackEntry> = ...): io.adar.navigation/NavigationOutcome.Accepted // io.adar.navigation/NavigationOutcome.Accepted.copy|copy(io.adar.contracts.NavigationState;kotlin.collections.List<io.adar.contracts.BackStackEntry>;kotlin.collections.List<io.adar.contracts.BackStackEntry>){}[0]
-        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.navigation/NavigationOutcome.Accepted.equals|equals(kotlin.Any?){}[0]
-        final fun hashCode(): kotlin/Int // io.adar.navigation/NavigationOutcome.Accepted.hashCode|hashCode(){}[0]
-        final fun toString(): kotlin/String // io.adar.navigation/NavigationOutcome.Accepted.toString|toString(){}[0]
+        final fun component1(): io.github.achakri.adar.contracts/NavigationState // io.github.achakri.adar.navigation/NavigationOutcome.Accepted.component1|component1(){}[0]
+        final fun component2(): kotlin.collections/List<io.github.achakri.adar.contracts/BackStackEntry> // io.github.achakri.adar.navigation/NavigationOutcome.Accepted.component2|component2(){}[0]
+        final fun component3(): kotlin.collections/List<io.github.achakri.adar.contracts/BackStackEntry> // io.github.achakri.adar.navigation/NavigationOutcome.Accepted.component3|component3(){}[0]
+        final fun copy(io.github.achakri.adar.contracts/NavigationState = ..., kotlin.collections/List<io.github.achakri.adar.contracts/BackStackEntry> = ..., kotlin.collections/List<io.github.achakri.adar.contracts/BackStackEntry> = ...): io.github.achakri.adar.navigation/NavigationOutcome.Accepted // io.github.achakri.adar.navigation/NavigationOutcome.Accepted.copy|copy(io.github.achakri.adar.contracts.NavigationState;kotlin.collections.List<io.github.achakri.adar.contracts.BackStackEntry>;kotlin.collections.List<io.github.achakri.adar.contracts.BackStackEntry>){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.navigation/NavigationOutcome.Accepted.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.achakri.adar.navigation/NavigationOutcome.Accepted.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.achakri.adar.navigation/NavigationOutcome.Accepted.toString|toString(){}[0]
     }
 
-    final class Rejected : io.adar.navigation/NavigationOutcome { // io.adar.navigation/NavigationOutcome.Rejected|null[0]
-        constructor <init>(io.adar.contracts/ADARError) // io.adar.navigation/NavigationOutcome.Rejected.<init>|<init>(io.adar.contracts.ADARError){}[0]
+    final class Rejected : io.github.achakri.adar.navigation/NavigationOutcome { // io.github.achakri.adar.navigation/NavigationOutcome.Rejected|null[0]
+        constructor <init>(io.github.achakri.adar.contracts/ADARError) // io.github.achakri.adar.navigation/NavigationOutcome.Rejected.<init>|<init>(io.github.achakri.adar.contracts.ADARError){}[0]
 
-        final val error // io.adar.navigation/NavigationOutcome.Rejected.error|{}error[0]
-            final fun <get-error>(): io.adar.contracts/ADARError // io.adar.navigation/NavigationOutcome.Rejected.error.<get-error>|<get-error>(){}[0]
+        final val error // io.github.achakri.adar.navigation/NavigationOutcome.Rejected.error|{}error[0]
+            final fun <get-error>(): io.github.achakri.adar.contracts/ADARError // io.github.achakri.adar.navigation/NavigationOutcome.Rejected.error.<get-error>|<get-error>(){}[0]
 
-        final fun component1(): io.adar.contracts/ADARError // io.adar.navigation/NavigationOutcome.Rejected.component1|component1(){}[0]
-        final fun copy(io.adar.contracts/ADARError = ...): io.adar.navigation/NavigationOutcome.Rejected // io.adar.navigation/NavigationOutcome.Rejected.copy|copy(io.adar.contracts.ADARError){}[0]
-        final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.navigation/NavigationOutcome.Rejected.equals|equals(kotlin.Any?){}[0]
-        final fun hashCode(): kotlin/Int // io.adar.navigation/NavigationOutcome.Rejected.hashCode|hashCode(){}[0]
-        final fun toString(): kotlin/String // io.adar.navigation/NavigationOutcome.Rejected.toString|toString(){}[0]
+        final fun component1(): io.github.achakri.adar.contracts/ADARError // io.github.achakri.adar.navigation/NavigationOutcome.Rejected.component1|component1(){}[0]
+        final fun copy(io.github.achakri.adar.contracts/ADARError = ...): io.github.achakri.adar.navigation/NavigationOutcome.Rejected // io.github.achakri.adar.navigation/NavigationOutcome.Rejected.copy|copy(io.github.achakri.adar.contracts.ADARError){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.navigation/NavigationOutcome.Rejected.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.achakri.adar.navigation/NavigationOutcome.Rejected.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.achakri.adar.navigation/NavigationOutcome.Rejected.toString|toString(){}[0]
     }
 }
 
-final class io.adar.navigation/DestinationSpec { // io.adar.navigation/DestinationSpec|null[0]
-    constructor <init>(io.adar.contracts/DestinationKey<*>, io.adar.contracts/AccessRequirement = ..., kotlin/Boolean = ...) // io.adar.navigation/DestinationSpec.<init>|<init>(io.adar.contracts.DestinationKey<*>;io.adar.contracts.AccessRequirement;kotlin.Boolean){}[0]
+final class io.github.achakri.adar.navigation/DestinationSpec { // io.github.achakri.adar.navigation/DestinationSpec|null[0]
+    constructor <init>(io.github.achakri.adar.contracts/DestinationKey<*>, io.github.achakri.adar.contracts/AccessRequirement = ..., kotlin/Boolean = ...) // io.github.achakri.adar.navigation/DestinationSpec.<init>|<init>(io.github.achakri.adar.contracts.DestinationKey<*>;io.github.achakri.adar.contracts.AccessRequirement;kotlin.Boolean){}[0]
 
-    final val access // io.adar.navigation/DestinationSpec.access|{}access[0]
-        final fun <get-access>(): io.adar.contracts/AccessRequirement // io.adar.navigation/DestinationSpec.access.<get-access>|<get-access>(){}[0]
-    final val agentExposed // io.adar.navigation/DestinationSpec.agentExposed|{}agentExposed[0]
-        final fun <get-agentExposed>(): kotlin/Boolean // io.adar.navigation/DestinationSpec.agentExposed.<get-agentExposed>|<get-agentExposed>(){}[0]
-    final val key // io.adar.navigation/DestinationSpec.key|{}key[0]
-        final fun <get-key>(): io.adar.contracts/DestinationKey<*> // io.adar.navigation/DestinationSpec.key.<get-key>|<get-key>(){}[0]
+    final val access // io.github.achakri.adar.navigation/DestinationSpec.access|{}access[0]
+        final fun <get-access>(): io.github.achakri.adar.contracts/AccessRequirement // io.github.achakri.adar.navigation/DestinationSpec.access.<get-access>|<get-access>(){}[0]
+    final val agentExposed // io.github.achakri.adar.navigation/DestinationSpec.agentExposed|{}agentExposed[0]
+        final fun <get-agentExposed>(): kotlin/Boolean // io.github.achakri.adar.navigation/DestinationSpec.agentExposed.<get-agentExposed>|<get-agentExposed>(){}[0]
+    final val key // io.github.achakri.adar.navigation/DestinationSpec.key|{}key[0]
+        final fun <get-key>(): io.github.achakri.adar.contracts/DestinationKey<*> // io.github.achakri.adar.navigation/DestinationSpec.key.<get-key>|<get-key>(){}[0]
 
-    final fun component1(): io.adar.contracts/DestinationKey<*> // io.adar.navigation/DestinationSpec.component1|component1(){}[0]
-    final fun component2(): io.adar.contracts/AccessRequirement // io.adar.navigation/DestinationSpec.component2|component2(){}[0]
-    final fun component3(): kotlin/Boolean // io.adar.navigation/DestinationSpec.component3|component3(){}[0]
-    final fun copy(io.adar.contracts/DestinationKey<*> = ..., io.adar.contracts/AccessRequirement = ..., kotlin/Boolean = ...): io.adar.navigation/DestinationSpec // io.adar.navigation/DestinationSpec.copy|copy(io.adar.contracts.DestinationKey<*>;io.adar.contracts.AccessRequirement;kotlin.Boolean){}[0]
-    final fun equals(kotlin/Any?): kotlin/Boolean // io.adar.navigation/DestinationSpec.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // io.adar.navigation/DestinationSpec.hashCode|hashCode(){}[0]
-    final fun toString(): kotlin/String // io.adar.navigation/DestinationSpec.toString|toString(){}[0]
+    final fun component1(): io.github.achakri.adar.contracts/DestinationKey<*> // io.github.achakri.adar.navigation/DestinationSpec.component1|component1(){}[0]
+    final fun component2(): io.github.achakri.adar.contracts/AccessRequirement // io.github.achakri.adar.navigation/DestinationSpec.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // io.github.achakri.adar.navigation/DestinationSpec.component3|component3(){}[0]
+    final fun copy(io.github.achakri.adar.contracts/DestinationKey<*> = ..., io.github.achakri.adar.contracts/AccessRequirement = ..., kotlin/Boolean = ...): io.github.achakri.adar.navigation/DestinationSpec // io.github.achakri.adar.navigation/DestinationSpec.copy|copy(io.github.achakri.adar.contracts.DestinationKey<*>;io.github.achakri.adar.contracts.AccessRequirement;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.navigation/DestinationSpec.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.achakri.adar.navigation/DestinationSpec.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.achakri.adar.navigation/DestinationSpec.toString|toString(){}[0]
 }
 
-final class io.adar.navigation/NavigationCoordinator { // io.adar.navigation/NavigationCoordinator|null[0]
-    constructor <init>(kotlin.collections/List<io.adar.navigation/DestinationSpec>, kotlin.collections/List<io.adar.navigation/NavigationGuard>, io.adar.contracts/IdGenerator) // io.adar.navigation/NavigationCoordinator.<init>|<init>(kotlin.collections.List<io.adar.navigation.DestinationSpec>;kotlin.collections.List<io.adar.navigation.NavigationGuard>;io.adar.contracts.IdGenerator){}[0]
+final class io.github.achakri.adar.navigation/NavigationCoordinator { // io.github.achakri.adar.navigation/NavigationCoordinator|null[0]
+    constructor <init>(kotlin.collections/List<io.github.achakri.adar.navigation/DestinationSpec>, kotlin.collections/List<io.github.achakri.adar.navigation/NavigationGuard>, io.github.achakri.adar.contracts/IdGenerator) // io.github.achakri.adar.navigation/NavigationCoordinator.<init>|<init>(kotlin.collections.List<io.github.achakri.adar.navigation.DestinationSpec>;kotlin.collections.List<io.github.achakri.adar.navigation.NavigationGuard>;io.github.achakri.adar.contracts.IdGenerator){}[0]
 
-    final fun reduce(io.adar.contracts/NavigationState, io.adar.contracts/NavigationRequest, io.adar.navigation/NavigationOrigin, io.adar.contracts/ADARSession): io.adar.navigation/NavigationOutcome // io.adar.navigation/NavigationCoordinator.reduce|reduce(io.adar.contracts.NavigationState;io.adar.contracts.NavigationRequest;io.adar.navigation.NavigationOrigin;io.adar.contracts.ADARSession){}[0]
-    final fun validate(io.adar.contracts/Destination, io.adar.navigation/NavigationOrigin, io.adar.contracts/ADARSession): io.adar.contracts/ADARError? // io.adar.navigation/NavigationCoordinator.validate|validate(io.adar.contracts.Destination;io.adar.navigation.NavigationOrigin;io.adar.contracts.ADARSession){}[0]
+    final fun reduce(io.github.achakri.adar.contracts/NavigationState, io.github.achakri.adar.contracts/NavigationRequest, io.github.achakri.adar.navigation/NavigationOrigin, io.github.achakri.adar.contracts/ADARSession): io.github.achakri.adar.navigation/NavigationOutcome // io.github.achakri.adar.navigation/NavigationCoordinator.reduce|reduce(io.github.achakri.adar.contracts.NavigationState;io.github.achakri.adar.contracts.NavigationRequest;io.github.achakri.adar.navigation.NavigationOrigin;io.github.achakri.adar.contracts.ADARSession){}[0]
+    final fun validate(io.github.achakri.adar.contracts/Destination, io.github.achakri.adar.navigation/NavigationOrigin, io.github.achakri.adar.contracts/ADARSession): io.github.achakri.adar.contracts/ADARError? // io.github.achakri.adar.navigation/NavigationCoordinator.validate|validate(io.github.achakri.adar.contracts.Destination;io.github.achakri.adar.navigation.NavigationOrigin;io.github.achakri.adar.contracts.ADARSession){}[0]
 }

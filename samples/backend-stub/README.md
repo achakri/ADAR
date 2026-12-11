@@ -11,7 +11,7 @@ Debug builds only, and off unless asked for. With the stub running:
 | Platform | Switch it on |
 |---|---|
 | iOS simulator | launch with `-cloudStub YES` |
-| Android emulator | `adb shell am start -n io.adar.sample.android/.MainActivity --ez cloudStub true` (stop the app first) |
+| Android emulator | `adb shell am start -n io.github.achakri.adar.sample.android/.MainActivity --ez cloudStub true` (stop the app first) |
 
 Then ask the assistant "where did my money go", a phrase only the stub understands. The apps use plain
 HTTP here, to this machine only. A real backend needs TLS and its own check of who is calling.

@@ -1,24 +1,24 @@
-public abstract interface class io/adar/inference/CloudInferenceProvider : io/adar/inference/InferenceProvider {
+public abstract interface class io/github/achakri/adar/inference/CloudInferenceProvider : io/github/achakri/adar/inference/InferenceProvider {
 }
 
-public final class io/adar/inference/FallbackInferenceProvider : io/adar/inference/InferenceProvider {
+public final class io/github/achakri/adar/inference/FallbackInferenceProvider : io/github/achakri/adar/inference/InferenceProvider {
 	public fun <init> (Ljava/util/List;)V
-	public fun generate (Lio/adar/inference/InferenceRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun getInfo ()Lio/adar/inference/ProviderInfo;
+	public fun generate (Lio/github/achakri/adar/inference/InferenceRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getInfo ()Lio/github/achakri/adar/inference/ProviderInfo;
 	public fun isAvailable (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public abstract interface class io/adar/inference/InferenceProvider {
-	public abstract fun generate (Lio/adar/inference/InferenceRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun getInfo ()Lio/adar/inference/ProviderInfo;
+public abstract interface class io/github/achakri/adar/inference/InferenceProvider {
+	public abstract fun generate (Lio/github/achakri/adar/inference/InferenceRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getInfo ()Lio/github/achakri/adar/inference/ProviderInfo;
 	public abstract fun isAvailable (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public final class io/adar/inference/InferenceRequest {
-	public synthetic fun <init> (Ljava/lang/String;Lio/adar/inference/InferenceTask;Ljava/lang/String;ILjava/lang/String;Lkotlinx/serialization/json/JsonObject;Lkotlinx/serialization/json/JsonObject;IJILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;Lio/adar/inference/InferenceTask;Ljava/lang/String;ILjava/lang/String;Lkotlinx/serialization/json/JsonObject;Lkotlinx/serialization/json/JsonObject;IJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+public final class io/github/achakri/adar/inference/InferenceRequest {
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/achakri/adar/inference/InferenceTask;Ljava/lang/String;ILjava/lang/String;Lkotlinx/serialization/json/JsonObject;Lkotlinx/serialization/json/JsonObject;IJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/achakri/adar/inference/InferenceTask;Ljava/lang/String;ILjava/lang/String;Lkotlinx/serialization/json/JsonObject;Lkotlinx/serialization/json/JsonObject;IJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Lio/adar/inference/InferenceTask;
+	public final fun component2 ()Lio/github/achakri/adar/inference/InferenceTask;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()I
 	public final fun component5 ()Ljava/lang/String;
@@ -26,15 +26,15 @@ public final class io/adar/inference/InferenceRequest {
 	public final fun component7 ()Lkotlinx/serialization/json/JsonObject;
 	public final fun component8 ()I
 	public final fun component9-UwyO8pc ()J
-	public final fun copy-oluzAQE (Ljava/lang/String;Lio/adar/inference/InferenceTask;Ljava/lang/String;ILjava/lang/String;Lkotlinx/serialization/json/JsonObject;Lkotlinx/serialization/json/JsonObject;IJ)Lio/adar/inference/InferenceRequest;
-	public static synthetic fun copy-oluzAQE$default (Lio/adar/inference/InferenceRequest;Ljava/lang/String;Lio/adar/inference/InferenceTask;Ljava/lang/String;ILjava/lang/String;Lkotlinx/serialization/json/JsonObject;Lkotlinx/serialization/json/JsonObject;IJILjava/lang/Object;)Lio/adar/inference/InferenceRequest;
+	public final fun copy-oluzAQE (Ljava/lang/String;Lio/github/achakri/adar/inference/InferenceTask;Ljava/lang/String;ILjava/lang/String;Lkotlinx/serialization/json/JsonObject;Lkotlinx/serialization/json/JsonObject;IJ)Lio/github/achakri/adar/inference/InferenceRequest;
+	public static synthetic fun copy-oluzAQE$default (Lio/github/achakri/adar/inference/InferenceRequest;Ljava/lang/String;Lio/github/achakri/adar/inference/InferenceTask;Ljava/lang/String;ILjava/lang/String;Lkotlinx/serialization/json/JsonObject;Lkotlinx/serialization/json/JsonObject;IJILjava/lang/Object;)Lio/github/achakri/adar/inference/InferenceRequest;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getInput ()Lkotlinx/serialization/json/JsonObject;
 	public final fun getInstructions ()Ljava/lang/String;
 	public final fun getMaxOutputTokens ()I
 	public final fun getOutputSchema ()Lkotlinx/serialization/json/JsonObject;
 	public final fun getRequestId ()Ljava/lang/String;
-	public final fun getTask ()Lio/adar/inference/InferenceTask;
+	public final fun getTask ()Lio/github/achakri/adar/inference/InferenceTask;
 	public final fun getTemplateId ()Ljava/lang/String;
 	public final fun getTemplateVersion ()I
 	public final fun getTimeout-UwyO8pc ()J
@@ -42,105 +42,105 @@ public final class io/adar/inference/InferenceRequest {
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface class io/adar/inference/InferenceResult {
+public abstract interface class io/github/achakri/adar/inference/InferenceResult {
 }
 
-public final class io/adar/inference/InferenceResult$Failure : io/adar/inference/InferenceResult {
-	public fun <init> (Lio/adar/contracts/ADARError;Lio/adar/inference/ProviderInfo;)V
-	public final fun component1 ()Lio/adar/contracts/ADARError;
-	public final fun component2 ()Lio/adar/inference/ProviderInfo;
-	public final fun copy (Lio/adar/contracts/ADARError;Lio/adar/inference/ProviderInfo;)Lio/adar/inference/InferenceResult$Failure;
-	public static synthetic fun copy$default (Lio/adar/inference/InferenceResult$Failure;Lio/adar/contracts/ADARError;Lio/adar/inference/ProviderInfo;ILjava/lang/Object;)Lio/adar/inference/InferenceResult$Failure;
+public final class io/github/achakri/adar/inference/InferenceResult$Failure : io/github/achakri/adar/inference/InferenceResult {
+	public fun <init> (Lio/github/achakri/adar/contracts/ADARError;Lio/github/achakri/adar/inference/ProviderInfo;)V
+	public final fun component1 ()Lio/github/achakri/adar/contracts/ADARError;
+	public final fun component2 ()Lio/github/achakri/adar/inference/ProviderInfo;
+	public final fun copy (Lio/github/achakri/adar/contracts/ADARError;Lio/github/achakri/adar/inference/ProviderInfo;)Lio/github/achakri/adar/inference/InferenceResult$Failure;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/inference/InferenceResult$Failure;Lio/github/achakri/adar/contracts/ADARError;Lio/github/achakri/adar/inference/ProviderInfo;ILjava/lang/Object;)Lio/github/achakri/adar/inference/InferenceResult$Failure;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getError ()Lio/adar/contracts/ADARError;
-	public final fun getInfo ()Lio/adar/inference/ProviderInfo;
+	public final fun getError ()Lio/github/achakri/adar/contracts/ADARError;
+	public final fun getInfo ()Lio/github/achakri/adar/inference/ProviderInfo;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/inference/InferenceResult$Success : io/adar/inference/InferenceResult {
-	public fun <init> (Lkotlinx/serialization/json/JsonElement;Lio/adar/inference/ProviderInfo;J)V
+public final class io/github/achakri/adar/inference/InferenceResult$Success : io/github/achakri/adar/inference/InferenceResult {
+	public fun <init> (Lkotlinx/serialization/json/JsonElement;Lio/github/achakri/adar/inference/ProviderInfo;J)V
 	public final fun component1 ()Lkotlinx/serialization/json/JsonElement;
-	public final fun component2 ()Lio/adar/inference/ProviderInfo;
+	public final fun component2 ()Lio/github/achakri/adar/inference/ProviderInfo;
 	public final fun component3 ()J
-	public final fun copy (Lkotlinx/serialization/json/JsonElement;Lio/adar/inference/ProviderInfo;J)Lio/adar/inference/InferenceResult$Success;
-	public static synthetic fun copy$default (Lio/adar/inference/InferenceResult$Success;Lkotlinx/serialization/json/JsonElement;Lio/adar/inference/ProviderInfo;JILjava/lang/Object;)Lio/adar/inference/InferenceResult$Success;
+	public final fun copy (Lkotlinx/serialization/json/JsonElement;Lio/github/achakri/adar/inference/ProviderInfo;J)Lio/github/achakri/adar/inference/InferenceResult$Success;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/inference/InferenceResult$Success;Lkotlinx/serialization/json/JsonElement;Lio/github/achakri/adar/inference/ProviderInfo;JILjava/lang/Object;)Lio/github/achakri/adar/inference/InferenceResult$Success;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getInfo ()Lio/adar/inference/ProviderInfo;
+	public final fun getInfo ()Lio/github/achakri/adar/inference/ProviderInfo;
 	public final fun getLatencyMillis ()J
 	public final fun getOutput ()Lkotlinx/serialization/json/JsonElement;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/inference/InferenceTask : java/lang/Enum {
-	public static final field CLASSIFY_INTENT Lio/adar/inference/InferenceTask;
-	public static final field EXTRACT Lio/adar/inference/InferenceTask;
-	public static final field PLAN Lio/adar/inference/InferenceTask;
+public final class io/github/achakri/adar/inference/InferenceTask : java/lang/Enum {
+	public static final field CLASSIFY_INTENT Lio/github/achakri/adar/inference/InferenceTask;
+	public static final field EXTRACT Lio/github/achakri/adar/inference/InferenceTask;
+	public static final field PLAN Lio/github/achakri/adar/inference/InferenceTask;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/adar/inference/InferenceTask;
-	public static fun values ()[Lio/adar/inference/InferenceTask;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/inference/InferenceTask;
+	public static fun values ()[Lio/github/achakri/adar/inference/InferenceTask;
 }
 
-public final class io/adar/inference/JsonSchemaKt {
+public final class io/github/achakri/adar/inference/JsonSchemaKt {
 	public static final fun toJsonSchema (Lkotlinx/serialization/descriptors/SerialDescriptor;)Lkotlinx/serialization/json/JsonObject;
 }
 
-public abstract interface class io/adar/inference/LocalInferenceProvider : io/adar/inference/InferenceProvider {
+public abstract interface class io/github/achakri/adar/inference/LocalInferenceProvider : io/github/achakri/adar/inference/InferenceProvider {
 }
 
-public final class io/adar/inference/MockInferenceProvider : io/adar/inference/CloudInferenceProvider, io/adar/inference/LocalInferenceProvider {
-	public fun <init> (Lio/adar/inference/ProviderInfo;Lkotlin/jvm/functions/Function2;)V
-	public synthetic fun <init> (Lio/adar/inference/ProviderInfo;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public fun generate (Lio/adar/inference/InferenceRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun getInfo ()Lio/adar/inference/ProviderInfo;
+public final class io/github/achakri/adar/inference/MockInferenceProvider : io/github/achakri/adar/inference/CloudInferenceProvider, io/github/achakri/adar/inference/LocalInferenceProvider {
+	public fun <init> (Lio/github/achakri/adar/inference/ProviderInfo;Lkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Lio/github/achakri/adar/inference/ProviderInfo;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun generate (Lio/github/achakri/adar/inference/InferenceRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getInfo ()Lio/github/achakri/adar/inference/ProviderInfo;
 	public final fun getRequests ()Ljava/util/List;
 	public fun isAvailable (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public abstract interface class io/adar/inference/NativeCancellable {
+public abstract interface class io/github/achakri/adar/inference/NativeCancellable {
 	public abstract fun cancel ()V
 }
 
-public abstract interface class io/adar/inference/NativeInferenceCallback {
+public abstract interface class io/github/achakri/adar/inference/NativeInferenceCallback {
 	public abstract fun onError (Ljava/lang/String;Ljava/lang/String;)V
 	public abstract fun onSuccess (Ljava/lang/String;)V
 }
 
-public abstract interface class io/adar/inference/NativeInferenceEngine {
-	public abstract fun generate (Ljava/lang/String;Lio/adar/inference/NativeInferenceCallback;)Lio/adar/inference/NativeCancellable;
-	public abstract fun getInfo ()Lio/adar/inference/ProviderInfo;
+public abstract interface class io/github/achakri/adar/inference/NativeInferenceEngine {
+	public abstract fun generate (Ljava/lang/String;Lio/github/achakri/adar/inference/NativeInferenceCallback;)Lio/github/achakri/adar/inference/NativeCancellable;
+	public abstract fun getInfo ()Lio/github/achakri/adar/inference/ProviderInfo;
 	public abstract fun isAvailable ()Z
 }
 
-public final class io/adar/inference/NativeLocalInferenceProvider : io/adar/inference/LocalInferenceProvider {
-	public fun <init> (Lio/adar/inference/NativeInferenceEngine;)V
-	public fun generate (Lio/adar/inference/InferenceRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun getInfo ()Lio/adar/inference/ProviderInfo;
+public final class io/github/achakri/adar/inference/NativeLocalInferenceProvider : io/github/achakri/adar/inference/LocalInferenceProvider {
+	public fun <init> (Lio/github/achakri/adar/inference/NativeInferenceEngine;)V
+	public fun generate (Lio/github/achakri/adar/inference/InferenceRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getInfo ()Lio/github/achakri/adar/inference/ProviderInfo;
 	public fun isAvailable (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public final class io/adar/inference/ProviderInfo {
-	public fun <init> (Ljava/lang/String;Lio/adar/inference/ProviderKind;Ljava/lang/String;)V
+public final class io/github/achakri/adar/inference/ProviderInfo {
+	public fun <init> (Ljava/lang/String;Lio/github/achakri/adar/inference/ProviderKind;Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Lio/adar/inference/ProviderKind;
+	public final fun component2 ()Lio/github/achakri/adar/inference/ProviderKind;
 	public final fun component3 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Lio/adar/inference/ProviderKind;Ljava/lang/String;)Lio/adar/inference/ProviderInfo;
-	public static synthetic fun copy$default (Lio/adar/inference/ProviderInfo;Ljava/lang/String;Lio/adar/inference/ProviderKind;Ljava/lang/String;ILjava/lang/Object;)Lio/adar/inference/ProviderInfo;
+	public final fun copy (Ljava/lang/String;Lio/github/achakri/adar/inference/ProviderKind;Ljava/lang/String;)Lio/github/achakri/adar/inference/ProviderInfo;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/inference/ProviderInfo;Ljava/lang/String;Lio/github/achakri/adar/inference/ProviderKind;Ljava/lang/String;ILjava/lang/Object;)Lio/github/achakri/adar/inference/ProviderInfo;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getId ()Ljava/lang/String;
-	public final fun getKind ()Lio/adar/inference/ProviderKind;
+	public final fun getKind ()Lio/github/achakri/adar/inference/ProviderKind;
 	public final fun getModelVersion ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/inference/ProviderKind : java/lang/Enum {
-	public static final field CLOUD Lio/adar/inference/ProviderKind;
-	public static final field LOCAL Lio/adar/inference/ProviderKind;
-	public static final field MOCK Lio/adar/inference/ProviderKind;
+public final class io/github/achakri/adar/inference/ProviderKind : java/lang/Enum {
+	public static final field CLOUD Lio/github/achakri/adar/inference/ProviderKind;
+	public static final field LOCAL Lio/github/achakri/adar/inference/ProviderKind;
+	public static final field MOCK Lio/github/achakri/adar/inference/ProviderKind;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/adar/inference/ProviderKind;
-	public static fun values ()[Lio/adar/inference/ProviderKind;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/inference/ProviderKind;
+	public static fun values ()[Lio/github/achakri/adar/inference/ProviderKind;
 }
 

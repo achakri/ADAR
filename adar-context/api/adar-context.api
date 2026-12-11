@@ -1,11 +1,11 @@
-public final class io/adar/context/AgentContext {
+public final class io/github/achakri/adar/context/AgentContext {
 	public fun <init> (Lkotlinx/serialization/json/JsonObject;Ljava/lang/String;IZ)V
 	public final fun component1 ()Lkotlinx/serialization/json/JsonObject;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()I
 	public final fun component4 ()Z
-	public final fun copy (Lkotlinx/serialization/json/JsonObject;Ljava/lang/String;IZ)Lio/adar/context/AgentContext;
-	public static synthetic fun copy$default (Lio/adar/context/AgentContext;Lkotlinx/serialization/json/JsonObject;Ljava/lang/String;IZILjava/lang/Object;)Lio/adar/context/AgentContext;
+	public final fun copy (Lkotlinx/serialization/json/JsonObject;Ljava/lang/String;IZ)Lio/github/achakri/adar/context/AgentContext;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/context/AgentContext;Lkotlinx/serialization/json/JsonObject;Ljava/lang/String;IZILjava/lang/Object;)Lio/github/achakri/adar/context/AgentContext;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getContextRef ()Ljava/lang/String;
 	public final fun getPayload ()Lkotlinx/serialization/json/JsonObject;
@@ -15,15 +15,15 @@ public final class io/adar/context/AgentContext {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/context/ContextBudget {
+public final class io/github/achakri/adar/context/ContextBudget {
 	public fun <init> ()V
 	public fun <init> (III)V
 	public synthetic fun <init> (IIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()I
 	public final fun component2 ()I
 	public final fun component3 ()I
-	public final fun copy (III)Lio/adar/context/ContextBudget;
-	public static synthetic fun copy$default (Lio/adar/context/ContextBudget;IIIILjava/lang/Object;)Lio/adar/context/ContextBudget;
+	public final fun copy (III)Lio/github/achakri/adar/context/ContextBudget;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/context/ContextBudget;IIIILjava/lang/Object;)Lio/github/achakri/adar/context/ContextBudget;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getMaxChars ()I
 	public final fun getMaxPriorSteps ()I
@@ -32,17 +32,17 @@ public final class io/adar/context/ContextBudget {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/context/ContextManager {
-	public fun <init> (Lio/adar/contracts/CloudPolicy;Lio/adar/context/ContextBudget;)V
-	public synthetic fun <init> (Lio/adar/contracts/CloudPolicy;Lio/adar/context/ContextBudget;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun build (Lio/adar/contracts/ADARContext;Lio/adar/context/InferenceTarget;)Lio/adar/context/AgentContext;
+public final class io/github/achakri/adar/context/ContextManager {
+	public fun <init> (Lio/github/achakri/adar/contracts/CloudPolicy;Lio/github/achakri/adar/context/ContextBudget;)V
+	public synthetic fun <init> (Lio/github/achakri/adar/contracts/CloudPolicy;Lio/github/achakri/adar/context/ContextBudget;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun build (Lio/github/achakri/adar/contracts/ADARContext;Lio/github/achakri/adar/context/InferenceTarget;)Lio/github/achakri/adar/context/AgentContext;
 }
 
-public final class io/adar/context/InferenceTarget : java/lang/Enum {
-	public static final field CLOUD Lio/adar/context/InferenceTarget;
-	public static final field LOCAL Lio/adar/context/InferenceTarget;
+public final class io/github/achakri/adar/context/InferenceTarget : java/lang/Enum {
+	public static final field CLOUD Lio/github/achakri/adar/context/InferenceTarget;
+	public static final field LOCAL Lio/github/achakri/adar/context/InferenceTarget;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lio/adar/context/InferenceTarget;
-	public static fun values ()[Lio/adar/context/InferenceTarget;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/context/InferenceTarget;
+	public static fun values ()[Lio/github/achakri/adar/context/InferenceTarget;
 }
 

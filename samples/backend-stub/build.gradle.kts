@@ -8,7 +8,7 @@ kotlin {
 }
 
 application {
-    mainClass = "io.adar.sample.backend.StubServerKt"
+    mainClass = "io.github.achakri.adar.sample.backend.StubServerKt"
 }
 
 dependencies {

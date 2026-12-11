@@ -1,13 +1,14 @@
 # Publishing and installing ADAR
 
-**Version 0.1.1 is hosted in GitHub Packages, privately,** and tagged `0.1.1` in this repository. Only
-accounts with access to the repository can download it.
+**Version 0.2.0 is not hosted yet.** It renamed the group and Kotlin packages from `io.adar` to
+`io.github.achakri` (source code: `io.github.achakri.adar`), so 0.1.1 code does not compile against it
+without changing its imports. Publish locally, or upload as below.
 
 ## What is published
 
 | Kind | Contents | Version comes from |
 |---|---|---|
-| Maven, group `io.adar` | The eleven Kotlin modules (JVM, iOS device, iOS simulator) and `adar-compose` for Android | `adar` in `gradle/libs.versions.toml` |
+| Maven, group `io.github.achakri` | The eleven Kotlin modules (JVM, iOS device, iOS simulator) and `adar-compose` for Android | `adar` in `gradle/libs.versions.toml` |
 | Swift package `ADAR` | Products `ADARSwiftUI` and `ADARNativeInference`, from the root `Package.swift` | A git tag or revision |
 
 Android apps use the JVM variant of the Kotlin modules.
@@ -42,15 +43,15 @@ dependencyResolutionManagement {
             name = "adar"
             url = uri("https://maven.pkg.github.com/achakri/ADAR")   // or a local folder
             credentials(PasswordCredentials::class)                  // not needed for a folder
-            content { includeGroup("io.adar") }
+            content { includeGroup("io.github.achakri") }
         }
     }
 }
 
 // the shared module
-commonMain.dependencies { api("io.adar:adar-runtime:0.1.1") }
+commonMain.dependencies { api("io.github.achakri:adar-runtime:0.2.0") }
 // the Android app
-implementation("io.adar:adar-compose:0.1.1")
+implementation("io.github.achakri:adar-compose:0.2.0")
 ```
 
 Each user creates a GitHub token (classic) with `read:packages` and puts it in **their own**
@@ -61,7 +62,7 @@ adarUsername=<github login>
 adarPassword=<token>
 ```
 
-For iOS, add the Swift package `https://github.com/achakri/ADAR` at version `0.1.1` and choose the
+For iOS, add the Swift package `https://github.com/achakri/ADAR` at version `0.2.0` (once tagged) and choose the
 products. Xcode needs to be signed in to GitHub, or use your git login with `-scmProvider system`. Export the ADAR
 modules from your own shared framework as `samples/shared` does, and copy
 `samples/ios-app/Sources/ADARBridge.swift`.
@@ -79,6 +80,5 @@ newer Kotlin.
 ## Before making it public
 
 - The license is Apache 2.0 (`LICENSE`, `NOTICE`).
-- `io.adar` is fine for a private repository. Maven Central requires a group you can prove you own, such as
-  `io.github.<account>`.
+- The group `io.github.achakri` is one Maven Central lets this account claim. Nothing has been sent there.
 - Version numbers promise nothing before 1.0; see [VERSIONING.md](VERSIONING.md).

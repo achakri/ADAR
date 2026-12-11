@@ -4,10 +4,10 @@ plugins {
 }
 
 android {
-    namespace = "io.adar.sample.android"
+    namespace = "io.github.achakri.adar.sample.android"
     compileSdk = 36
     defaultConfig {
-        applicationId = "io.adar.sample.android"
+        applicationId = "io.github.achakri.adar.sample.android"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

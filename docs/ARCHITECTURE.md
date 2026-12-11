@@ -96,7 +96,7 @@ Rules that the module graph enforces:
 | — | `samples/ios-app/` | XcodeGen-generated Xcode app | — | 1 |
 | — | `build-logic/` | Included build with a single convention plugin `adar.kmp` | — | 1 |
 
-Package root: `io.adar.<module>` (for example `io.adar.contracts` and `io.adar.runtime`). Group id: `io.adar` (needs approval; see the ROADMAP).
+Package root: `io.github.achakri.adar.<module>` (for example `io.github.achakri.adar.contracts` and `io.github.achakri.adar.runtime`). Group id: `io.github.achakri.adar` (needs approval; see the ROADMAP).
 
 All KMP SDK modules use `explicitApi()`, so every public symbol must be marked `public` on purpose, which keeps the API minimal. Cross-module plumbing that is not for app developers is `public` but annotated `@InternalADARApi`, a `@RequiresOptIn(level = ERROR)` annotation defined in `adar-contracts`. Extension points for SDK add-ons, such as `adar-agent` plugging strategies into the config builder, are annotated `@ADARExtensionApi` (opt-in, WARNING).
 
@@ -225,7 +225,7 @@ The numbered steps, which the implementer must follow in this order:
 
 These signatures are normative. Names, nullability and defaults are design decisions. Bodies and private and internal members are left to the implementer. `public` modifiers are omitted for brevity, but every symbol shown is public.
 
-### 4.1 adar-contracts (`io.adar.contracts`)
+### 4.1 adar-contracts (`io.github.achakri.adar.contracts`)
 
 ```kotlin
 // ---- markers ----
@@ -452,7 +452,7 @@ sealed interface ExecutionResult {
 )
 ```
 
-### 4.2 adar-observability (`io.adar.observability`)
+### 4.2 adar-observability (`io.github.achakri.adar.observability`)
 
 ```kotlin
 enum class DiagnosticLevel { OFF, ERRORS, STANDARD, VERBOSE }
@@ -491,7 +491,7 @@ fun interface EventRecorder { fun record(entry: RecordedEntry) }
 
 (`…` stands for the three common properties.)
 
-### 4.3 adar-state (`io.adar.state`)
+### 4.3 adar-state (`io.github.achakri.adar.state`)
 
 ```kotlin
 fun interface StateProjector<S, E> { fun reduce(current: S, event: E): StateTransition<S> }
@@ -522,7 +522,7 @@ sealed interface CommitResult<out S : ADARScreenState> {
 
 "Partial updates" are reducer `copy()` calls on immutable data classes. There is no JSON patch protocol, and nothing outside a reducer can write state.
 
-### 4.4 adar-navigation (`io.adar.navigation`)
+### 4.4 adar-navigation (`io.github.achakri.adar.navigation`)
 
 ```kotlin
 data class DestinationSpec(
@@ -555,7 +555,7 @@ Back-stack rules:
 - `ResetTo` clears the stack and leaves one entry.
 - Instance ids come from `IdGenerator`.
 
-### 4.5 adar-capabilities (`io.adar.capabilities`)
+### 4.5 adar-capabilities (`io.github.achakri.adar.capabilities`)
 
 ```kotlin
 enum class ConfirmationRequirement { NEVER, WHEN_AGENT_INITIATED, ALWAYS }
@@ -609,7 +609,7 @@ class CapabilityRegistry(capabilities: Collection<Capability<*, *>>) : Capabilit
 
 Capabilities get authentication through their own repositories in the domain and data layer. ADAR never handles tokens.
 
-### 4.6 adar-security (`io.adar.security`)
+### 4.6 adar-security (`io.github.achakri.adar.security`)
 
 ```kotlin
 sealed interface PolicyDecision {
@@ -649,7 +649,7 @@ AMBIGUOUS -> (localOk && cloudOk && HYBRID_AGENT in available) ? [HYBRID_AGENT, 
 COMPLEX   -> [CLOUD_AGENT if cloudOk] ++ [LOCAL_AGENT if localOk] ++ [DETERMINISTIC]
 ```
 
-### 4.7 adar-runtime (`io.adar.runtime`)
+### 4.7 adar-runtime (`io.github.achakri.adar.runtime`)
 
 ```kotlin
 interface ADARApplicationRuntime {
@@ -792,7 +792,7 @@ Internal classes in the runtime are not public API. Use these names so reviews s
 - `InteractionRunner` (Phase 3)
 - `LruSet`
 
-### 4.8 adar-context (`io.adar.context`) — Phase 3
+### 4.8 adar-context (`io.github.achakri.adar.context`) — Phase 3
 
 ```kotlin
 enum class InferenceTarget { LOCAL, CLOUD }
@@ -804,7 +804,7 @@ class ContextManager(cloudPolicy: CloudPolicy, budget: ContextBudget = ContextBu
     fun build(context: ADARContext, target: InferenceTarget): AgentContext
 }
 ```
-### 4.9 adar-inference (`io.adar.inference`) — interfaces and mock in Phase 3, providers in Phase 4
+### 4.9 adar-inference (`io.github.achakri.adar.inference`) — interfaces and mock in Phase 3, providers in Phase 4
 
 ```kotlin
 enum class ProviderKind { LOCAL, CLOUD, MOCK }
@@ -844,7 +844,7 @@ fun interface NativeCancellable { fun cancel() }
 class NativeLocalInferenceProvider(engine: NativeInferenceEngine) : LocalInferenceProvider
 ```
 
-### 4.10 adar-agent (`io.adar.agent`) — Phase 3
+### 4.10 adar-agent (`io.github.achakri.adar.agent`) — Phase 3
 
 ```kotlin
 @Serializable data class AgentProposal(val confidence: Double, val actions: List<ProposedAction>)   // model output schema
@@ -901,7 +901,7 @@ The DSL wiring works like this:
 
 A missing provider fails at `create` with `IllegalStateException`.
 
-### 4.11 adar-testing (`io.adar.testing`)
+### 4.11 adar-testing (`io.github.achakri.adar.testing`)
 
 ```kotlin
 fun runADARTest(configure: ADARConfigBuilder.() -> Unit, test: suspend ADARTestScope.() -> Unit)
@@ -1097,7 +1097,7 @@ Mandatory rules and where each is enforced:
 
 ## 10. Platform adapters
 
-### 10.1 Compose adapter (`:adar-compose`, package `io.adar.compose`)
+### 10.1 Compose adapter (`:adar-compose`, package `io.github.achakri.adar.compose`)
 
 ```kotlin
 val LocalADARRuntime: ProvidableCompositionLocal<ADARApplicationRuntime>

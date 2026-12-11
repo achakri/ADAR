@@ -1,47 +1,47 @@
-public abstract interface class io/adar/state/CommitResult {
+public abstract interface class io/github/achakri/adar/state/CommitResult {
 }
 
-public final class io/adar/state/CommitResult$Committed : io/adar/state/CommitResult {
-	public fun <init> (Lio/adar/contracts/ADARScreenSnapshot;)V
-	public final fun component1 ()Lio/adar/contracts/ADARScreenSnapshot;
-	public final fun copy (Lio/adar/contracts/ADARScreenSnapshot;)Lio/adar/state/CommitResult$Committed;
-	public static synthetic fun copy$default (Lio/adar/state/CommitResult$Committed;Lio/adar/contracts/ADARScreenSnapshot;ILjava/lang/Object;)Lio/adar/state/CommitResult$Committed;
+public final class io/github/achakri/adar/state/CommitResult$Committed : io/github/achakri/adar/state/CommitResult {
+	public fun <init> (Lio/github/achakri/adar/contracts/ADARScreenSnapshot;)V
+	public final fun component1 ()Lio/github/achakri/adar/contracts/ADARScreenSnapshot;
+	public final fun copy (Lio/github/achakri/adar/contracts/ADARScreenSnapshot;)Lio/github/achakri/adar/state/CommitResult$Committed;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/state/CommitResult$Committed;Lio/github/achakri/adar/contracts/ADARScreenSnapshot;ILjava/lang/Object;)Lio/github/achakri/adar/state/CommitResult$Committed;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getSnapshot ()Lio/adar/contracts/ADARScreenSnapshot;
+	public final fun getSnapshot ()Lio/github/achakri/adar/contracts/ADARScreenSnapshot;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/state/CommitResult$Rejected : io/adar/state/CommitResult {
-	public fun <init> (Lio/adar/contracts/ADARError;)V
-	public final fun component1 ()Lio/adar/contracts/ADARError;
-	public final fun copy (Lio/adar/contracts/ADARError;)Lio/adar/state/CommitResult$Rejected;
-	public static synthetic fun copy$default (Lio/adar/state/CommitResult$Rejected;Lio/adar/contracts/ADARError;ILjava/lang/Object;)Lio/adar/state/CommitResult$Rejected;
+public final class io/github/achakri/adar/state/CommitResult$Rejected : io/github/achakri/adar/state/CommitResult {
+	public fun <init> (Lio/github/achakri/adar/contracts/ADARError;)V
+	public final fun component1 ()Lio/github/achakri/adar/contracts/ADARError;
+	public final fun copy (Lio/github/achakri/adar/contracts/ADARError;)Lio/github/achakri/adar/state/CommitResult$Rejected;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/state/CommitResult$Rejected;Lio/github/achakri/adar/contracts/ADARError;ILjava/lang/Object;)Lio/github/achakri/adar/state/CommitResult$Rejected;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getError ()Lio/adar/contracts/ADARError;
+	public final fun getError ()Lio/github/achakri/adar/contracts/ADARError;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class io/adar/state/ScreenStateStore {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/adar/contracts/ADARScreenState;Lio/adar/state/StateValidator;)V
-	public final fun commit (Lio/adar/contracts/ADARStateUpdate;)Lio/adar/state/CommitResult;
+public final class io/github/achakri/adar/state/ScreenStateStore {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/contracts/ADARScreenState;Lio/github/achakri/adar/state/StateValidator;)V
+	public final fun commit (Lio/github/achakri/adar/contracts/ADARStateUpdate;)Lio/github/achakri/adar/state/CommitResult;
 	public final fun getSnapshot ()Lkotlinx/coroutines/flow/StateFlow;
 }
 
-public abstract interface class io/adar/state/StateProjector {
-	public abstract fun reduce (Ljava/lang/Object;Ljava/lang/Object;)Lio/adar/state/StateTransition;
+public abstract interface class io/github/achakri/adar/state/StateProjector {
+	public abstract fun reduce (Ljava/lang/Object;Ljava/lang/Object;)Lio/github/achakri/adar/state/StateTransition;
 }
 
-public final class io/adar/state/StateTransition {
+public final class io/github/achakri/adar/state/StateTransition {
 	public fun <init> (Ljava/lang/Object;Ljava/util/List;Ljava/util/List;Ljava/util/List;)V
 	public synthetic fun <init> (Ljava/lang/Object;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/Object;
 	public final fun component2 ()Ljava/util/List;
 	public final fun component3 ()Ljava/util/List;
 	public final fun component4 ()Ljava/util/List;
-	public final fun copy (Ljava/lang/Object;Ljava/util/List;Ljava/util/List;Ljava/util/List;)Lio/adar/state/StateTransition;
-	public static synthetic fun copy$default (Lio/adar/state/StateTransition;Ljava/lang/Object;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/adar/state/StateTransition;
+	public final fun copy (Ljava/lang/Object;Ljava/util/List;Ljava/util/List;Ljava/util/List;)Lio/github/achakri/adar/state/StateTransition;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/state/StateTransition;Ljava/lang/Object;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/achakri/adar/state/StateTransition;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCommands ()Ljava/util/List;
 	public final fun getEffects ()Ljava/util/List;
@@ -51,7 +51,7 @@ public final class io/adar/state/StateTransition {
 	public fun toString ()Ljava/lang/String;
 }
 
-public abstract interface class io/adar/state/StateValidator {
+public abstract interface class io/github/achakri/adar/state/StateValidator {
 	public abstract fun validate (Ljava/lang/Object;)Ljava/util/List;
 }
 

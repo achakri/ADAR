@@ -15,7 +15,7 @@ dependencyResolutionManagement {
 }
 ```
 
-Depend on modules as `io.adar:adar-runtime:0.1.1`, `io.adar:adar-compose:0.1.1` and so on. Use the same
+Depend on modules as `io.github.achakri:adar-runtime:0.2.0`, `io.github.achakri:adar-compose:0.2.0` and so on. Use the same
 Kotlin and Android Gradle plugin versions as ADAR, and Java 25. For iOS, add the Swift package by path.
 
 ## 1. Shared Kotlin

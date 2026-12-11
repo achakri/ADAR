@@ -1,6 +1,6 @@
 [versions]
 # The version every ADAR module is published as.
-adar = "0.1.1"
+adar = "0.2.0"
 kotlin = "2.4.21"
 agp = "9.5.3"
 coroutines = "1.11.0"

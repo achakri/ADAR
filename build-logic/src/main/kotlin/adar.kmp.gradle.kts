@@ -8,7 +8,7 @@ plugins {
 
 val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
-group = "io.adar"
+group = "io.github.achakri"
 version = catalog.findVersion("adar").get().requiredVersion
 
 // SDK modules are published; samples are not. See docs/PUBLISHING.md.
