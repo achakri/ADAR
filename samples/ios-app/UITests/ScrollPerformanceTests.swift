@@ -12,6 +12,14 @@ final class ScrollPerformanceTests: XCTestCase {
         try measureScrolling("converted")
     }
 
+    func testScrollingThroughADARIndexed() throws {
+        try measureScrolling("indexed")
+    }
+
+    func testScrollingThroughADARDetached() throws {
+        try measureScrolling("detached")
+    }
+
     func testScrollingInPlainSwiftUI() throws {
         try measureScrolling("plain")
     }
@@ -24,7 +32,7 @@ final class ScrollPerformanceTests: XCTestCase {
         let list = app.collectionViews.firstMatch
         XCTAssertTrue(list.waitForExistence(timeout: 20))
         let options = XCTMeasureOptions()
-        options.iterationCount = 5
+        options.iterationCount = 10
         options.invocationOptions = [.manuallyStop]
         measure(metrics: [XCTOSSignpostMetric.scrollingAndDecelerationMetric], options: options) {
             for _ in 0..<3 { list.swipeUp(velocity: .fast) }

@@ -44,23 +44,28 @@ Launch with `-renderBenchmark YES`.
 ## Scrolling a long list that is changing
 
 A list of 1,000 rows, updated every 100 ms while a UI test scrolls it. Same phone, release build,
-2026-12-11, five measured scrolls each. The hitch ratio is the time frames arrived late per second of
+2026-12-11, ten measured scrolls each. The hitch ratio is the time frames arrived late per second of
 scrolling; lower is better. Apple's guidance treats under 5 ms/s as good and over 10 ms/s as poor.
 
-| List | Hitch ratio, average | Range | Hitches per scroll | Frame rate |
+| List | Rows identified by | Hitch ratio, average | Range | Hitches per scroll |
 |---|---|---|---|---|
-| Plain SwiftUI | **0 ms/s** | 0 | 0 | 85 fps |
-| Through ADAR | **26.1 ms/s** | 20 to 37 | 5.4 | 81 fps |
-| Through ADAR, strings copied into Swift first | **10.7 ms/s** | 0 to 23 | 2.2 | 84 fps |
+| Plain SwiftUI | their text | 6.0 ms/s | 0 to 17 | 1.2 |
+| Through ADAR | their text, held in Kotlin | **24.4 ms/s** | 0 to 47 | 4.9 |
+| Through ADAR | their text, copied into Swift | 12.7 ms/s | 0 to 23 | 2.6 |
+| Through ADAR | **position** | **2.0 ms/s** | 0 to 13 | 0.3 |
+| Runtime updating, rows not read from it | their text | 12.4 ms/s | 0 to 20 | 2.4 |
 
-**A long, frequently changing list stutters through ADAR.** One cause is that state lives in Kotlin:
-the view receives every row across the language boundary on each update. Reading 1,000 rows and hashing
-them, as `List` does for identity, took 0.59 ms from Kotlin state against 0.02 ms for a Swift array.
-Copying them with `String.makeContiguousUTF8()` removed over half the stutter. The rest is unexplained;
-Kotlin memory collection and the reducer copying the list are candidates that have not been tested.
+**Do not identify SwiftUI rows by values that live in Kotlin** (`id: \.self` on a list from state).
+SwiftUI hashes and compares every identity on each update, and doing that across the language boundary
+is slow: reading and hashing 1,000 strings took 0.59 ms from Kotlin state against 0.02 ms natively. With
+rows identified by position, the same data through ADAR scrolled well, so the runtime and the crossing of
+the rows themselves are not what stutters.
 
-Until this is solved, keep large lists out of fast-changing state, or send the view only the rows it
-shows. Neither remedy has been measured.
+Readings are noisy: plain SwiftUI averaged 0 ms/s in an earlier run of five scrolls. Treat differences of
+about 6 ms/s as no difference, which includes the last row of the table.
+
+Position only suits lists whose rows do not move. For rows that are inserted or reordered, no good remedy
+has been measured: identifying by a field of a Kotlin object was not tested.
 
 Run the `ADARScroll` scheme on a device.
 

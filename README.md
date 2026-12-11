@@ -63,4 +63,4 @@ Android needs `local.properties` with `sdk.dir`.
 - Session expiry is checked when something is attempted, not by a timer.
 - `AuditPolicy.METADATA_WITH_REDACTED_INPUT` records metadata only.
 - `InteractionCompleted` telemetry is declared but not emitted.
-- Runtime overhead and screen updates are measured on one iPhone ([report](docs/benchmarks/runtime-device.md)). A long list that changes while it is scrolled stutters on iOS, where plain SwiftUI does not. Cold launch and battery are not measured. Android has only run on an emulator: it is assumed, not verified, to work on a phone.
+- Runtime overhead and screen updates are measured on one iPhone ([report](docs/benchmarks/runtime-device.md)). On iOS, a long changing list stutters if SwiftUI identifies its rows by values from Kotlin state; identifying them by position fixes it, and no remedy is measured for lists that reorder. Cold launch and battery are not measured. Android has only run on an emulator: it is assumed, not verified, to work on a phone.
