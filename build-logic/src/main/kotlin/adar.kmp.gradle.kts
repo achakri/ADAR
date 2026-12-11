@@ -6,10 +6,30 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-group = "io.adar"
-version = "0.1.0"
-
 val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
+
+group = "io.adar"
+version = catalog.findVersion("adar").get().requiredVersion
+
+// SDK modules are published; samples are not. See docs/PUBLISHING.md.
+if (project.name.startsWith("adar-")) {
+    apply(plugin = "maven-publish")
+    extensions.configure<PublishingExtension> {
+        repositories {
+            maven {
+                name = "build"
+                url = uri(rootProject.layout.buildDirectory.dir("repo"))
+            }
+        }
+        publications.withType<MavenPublication>().configureEach {
+            pom {
+                name.set(project.name)
+                description.set("Part of ADAR, the Agent-Driven Application Runtime")
+                url.set("https://github.com/achakri/ADAR")
+            }
+        }
+    }
+}
 
 kotlin {
     jvmToolchain(25)
