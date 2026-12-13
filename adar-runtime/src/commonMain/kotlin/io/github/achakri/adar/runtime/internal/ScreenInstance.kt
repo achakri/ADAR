@@ -557,6 +557,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         if (current.kind == StrategyKind.DETERMINISTIC) return
         // Nothing the loop asked is left waiting for an answer, and an old answer can no longer start work.
         operations.cancel(current.trigger.correlationId)
+        recorder.record { RecordedEntry.LoopEnded(current.trigger.correlationId, reason.name, current.step + 1) }
         environment.record {
             TelemetryEvent.AgentLoopEnded(it, current.trigger.correlationId, reason.name, current.step + 1, current.mutations)
         }

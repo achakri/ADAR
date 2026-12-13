@@ -199,6 +199,38 @@ sealed interface io.github.achakri.adar.observability/RecordedEntry { // io.gith
         }
     }
 
+    final class LoopEnded : io.github.achakri.adar.observability/RecordedEntry { // io.github.achakri.adar.observability/RecordedEntry.LoopEnded|null[0]
+        constructor <init>(kotlin/String, kotlin/String, kotlin/Int) // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.<init>|<init>(kotlin.String;kotlin.String;kotlin.Int){}[0]
+
+        final val correlationId // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.correlationId|{}correlationId[0]
+            final fun <get-correlationId>(): kotlin/String // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.correlationId.<get-correlationId>|<get-correlationId>(){}[0]
+        final val reason // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.reason.<get-reason>|<get-reason>(){}[0]
+        final val steps // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.steps|{}steps[0]
+            final fun <get-steps>(): kotlin/Int // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.steps.<get-steps>|<get-steps>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.component1|component1(){}[0]
+        final fun component2(): kotlin/String // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.component2|component2(){}[0]
+        final fun component3(): kotlin/Int // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.component3|component3(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/Int = ...): io.github.achakri.adar.observability/RecordedEntry.LoopEnded // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.copy|copy(kotlin.String;kotlin.String;kotlin.Int){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.toString|toString(){}[0]
+
+        final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<io.github.achakri.adar.observability/RecordedEntry.LoopEnded> { // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.$serializer|null[0]
+            final val descriptor // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.$serializer.descriptor|{}descriptor[0]
+                final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+            final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.$serializer.childSerializers|childSerializers(){}[0]
+            final fun deserialize(kotlinx.serialization.encoding/Decoder): io.github.achakri.adar.observability/RecordedEntry.LoopEnded // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+            final fun serialize(kotlinx.serialization.encoding/Encoder, io.github.achakri.adar.observability/RecordedEntry.LoopEnded) // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;io.github.achakri.adar.observability.RecordedEntry.LoopEnded){}[0]
+        }
+
+        final object Companion { // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.Companion|null[0]
+            final fun serializer(): kotlinx.serialization/KSerializer<io.github.achakri.adar.observability/RecordedEntry.LoopEnded> // io.github.achakri.adar.observability/RecordedEntry.LoopEnded.Companion.serializer|serializer(){}[0]
+        }
+    }
+
     final class Navigation : io.github.achakri.adar.observability/RecordedEntry { // io.github.achakri.adar.observability/RecordedEntry.Navigation|null[0]
         constructor <init>(io.github.achakri.adar.contracts/NavigationRequest) // io.github.achakri.adar.observability/RecordedEntry.Navigation.<init>|<init>(io.github.achakri.adar.contracts.NavigationRequest){}[0]
 

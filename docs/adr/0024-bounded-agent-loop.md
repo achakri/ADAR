@@ -446,3 +446,16 @@ Step 6 (the loop surface):
   Rules keep the old hooks.
 - Not covered by a test: the hybrid choice is tested through `HybridAgentStrategy` with mock providers, but
   no sample app runs a loop yet, so the SwiftUI and Compose progress UI is untested on a device.
+
+Step 7 (testing and replay):
+
+- `RecordedEntry.LoopEnded(correlationId, reason, steps)` is written when a model-driven interaction ends.
+  `Replay` compares the ends of the recording with the replayed ones and reports a difference, so a change
+  of limits or behaviour that makes a loop end differently shows up. A replay runs under the loop limits the
+  recording ran under (the device's if its recorded decisions came from the local model).
+- `adar-testing` gains `ScriptedAgentModel` (a script of actions per step, or a function of step and input),
+  `assertNeverSentToModel(canary)` for a provider or a scripted model, and `assertNeverRecorded(canary)` for a
+  recording. A failing check names the request, never the value it searched for.
+- Still open from the ADR's test plan: tests for each lifecycle phase (sign-out and screen popped mid-loop),
+  process death, origins other than a user event, and a live-model case in `LiveModelTests`. The reasons
+  `SCREEN_DISPOSED`, `SESSION_CHANGED` and `NAVIGATED` by sign-out are not reported yet (see step 2 notes).

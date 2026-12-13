@@ -804,6 +804,75 @@ class IntentTest {
         }
     }
 
+    // ---- recording and replay of a loop (ADR-0024, step 7) ----
+
+    private fun recordALoop(
+        limit: AgentLoopLimits,
+        strategy: Scripted,
+        confirms: Boolean = false,
+    ): List<io.github.achakri.adar.observability.RecordedEntry> {
+        val recorder = io.github.achakri.adar.testing.InMemoryRecorder()
+        runADARTest({
+            assistant(strategy); registerCapability(bump(auto = true)); limits = RuntimeLimits(agentLoop = limit)
+            recorder(recorder, DataClassification.SENSITIVE)
+        }) {
+            screen(Assistant).send(ListEvent.Add(-1))
+            if (confirms) runtime.resolveConfirmation(confirmation().confirmationId, true)
+            awaitIdle()
+        }
+        return recorder.entries
+    }
+
+    private fun replayALoop(
+        recording: List<io.github.achakri.adar.observability.RecordedEntry>,
+        limit: AgentLoopLimits,
+    ): io.github.achakri.adar.testing.ReplayReport {
+        val replay = io.github.achakri.adar.testing.Replay(recording, DataClassification.SENSITIVE)
+        lateinit var report: io.github.achakri.adar.testing.ReplayReport
+        runADARTest({
+            assistant(null); registerCapability(bump(auto = true)); limits = RuntimeLimits(agentLoop = limit)
+            replay.install(this)
+        }) { report = replay.run(this) }
+        return report
+    }
+
+    @Test
+    fun aRecordedLoopReplaysToTheSameEndAndTheSameStates() {
+        val strategy = Scripted { context ->
+            when (context.interaction.step) {
+                0 -> proposal(Fetch.command("look"))
+                1 -> proposal(Bump.command("go"))
+                else -> proposal()
+            }
+        }
+        val limit = AgentLoopLimits()
+        val recording = recordALoop(limit, strategy, confirms = true)
+        assertEquals(listOf("DONE"), recording.filterIsInstance<io.github.achakri.adar.observability.RecordedEntry.LoopEnded>().map { it.reason })
+        val report = replayALoop(recording, limit)
+        assertEquals(emptyList(), report.mismatches)
+        assertTrue(report.commitsCompared > 0)
+    }
+
+    @Test
+    fun aLoopThatEndedAtALimitReplaysToTheSameLimit() {
+        val strategy = Scripted { context -> proposal(Fetch.command("again${context.interaction.step}")) }
+        val limit = AgentLoopLimits(maxSteps = 2)
+        val recording = recordALoop(limit, strategy)
+        assertEquals(
+            listOf("STEP_LIMIT"),
+            recording.filterIsInstance<io.github.achakri.adar.observability.RecordedEntry.LoopEnded>().map { it.reason },
+        )
+        assertEquals(emptyList(), replayALoop(recording, limit).mismatches)
+    }
+
+    @Test
+    fun aReplayThatEndsDifferentlyIsReported() {
+        val strategy = Scripted { context -> proposal(Fetch.command("again${context.interaction.step}")) }
+        val recording = recordALoop(AgentLoopLimits(maxSteps = 3), strategy)
+        // The same recording under a tighter limit ends sooner, which a replay must say.
+        assertTrue(replayALoop(recording, AgentLoopLimits(maxSteps = 2)).mismatches.isNotEmpty())
+    }
+
     @Test
     fun noStrategyMayPoseAsTheDeterministicOne() {
         kotlin.test.assertFailsWith<IllegalStateException> {

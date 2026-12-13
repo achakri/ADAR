@@ -177,6 +177,37 @@ public final class io/github/achakri/adar/observability/RecordedEntry$Input$Comp
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class io/github/achakri/adar/observability/RecordedEntry$LoopEnded : io/github/achakri/adar/observability/RecordedEntry {
+	public static final field Companion Lio/github/achakri/adar/observability/RecordedEntry$LoopEnded$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;I)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()I
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;I)Lio/github/achakri/adar/observability/RecordedEntry$LoopEnded;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/RecordedEntry$LoopEnded;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Lio/github/achakri/adar/observability/RecordedEntry$LoopEnded;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCorrelationId ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getSteps ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class io/github/achakri/adar/observability/RecordedEntry$LoopEnded$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lio/github/achakri/adar/observability/RecordedEntry$LoopEnded$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lio/github/achakri/adar/observability/RecordedEntry$LoopEnded;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lio/github/achakri/adar/observability/RecordedEntry$LoopEnded;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/achakri/adar/observability/RecordedEntry$LoopEnded$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class io/github/achakri/adar/observability/RecordedEntry$Navigation : io/github/achakri/adar/observability/RecordedEntry {
 	public static final field Companion Lio/github/achakri/adar/observability/RecordedEntry$Navigation$Companion;
 	public fun <init> (Lio/github/achakri/adar/contracts/NavigationRequest;)V
