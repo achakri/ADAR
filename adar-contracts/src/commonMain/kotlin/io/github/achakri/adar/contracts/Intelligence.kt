@@ -70,6 +70,9 @@ public data class InteractionContext(
     val priorSteps: List<InteractionStep>,
 )
 
+/** How one capability call ended, as a closed set a model can be told without any message text (ADR-0024). */
+public enum class StepStatus { OK, DENIED, DECLINED, INVALID, FAILED, TIMED_OUT, CANCELLED, REFUSED_REPEAT }
+
 /** The outcome of one capability within an interaction. */
 public data class InteractionStep(
     val capabilityId: String,
@@ -77,6 +80,11 @@ public data class InteractionStep(
     val result: JsonElement?,
     val resultSchema: SerialDescriptor?,
     val error: ADARError?,
+    /** The proposal this call came from; 0 for the first. */
+    val step: Int = 0,
+    val status: StepStatus = if (succeeded) StepStatus.OK else StepStatus.FAILED,
+    /** A short code from a fixed list, never a message or any data. */
+    val code: String? = null,
 )
 
 /** A destination id or event serial name, with its shape and, for a model, what it is for. */

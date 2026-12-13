@@ -110,6 +110,78 @@ public abstract interface class io/github/achakri/adar/runtime/ADARSubscription 
 	public abstract fun close ()V
 }
 
+public final class io/github/achakri/adar/runtime/AgentActivity {
+	public fun <init> (Ljava/lang/String;IILio/github/achakri/adar/runtime/AgentActivity$Phase;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Lio/github/achakri/adar/runtime/AgentActivity$Phase;
+	public final fun copy (Ljava/lang/String;IILio/github/achakri/adar/runtime/AgentActivity$Phase;)Lio/github/achakri/adar/runtime/AgentActivity;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/runtime/AgentActivity;Ljava/lang/String;IILio/github/achakri/adar/runtime/AgentActivity$Phase;ILjava/lang/Object;)Lio/github/achakri/adar/runtime/AgentActivity;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCorrelationId ()Ljava/lang/String;
+	public final fun getMaxSteps ()I
+	public final fun getPhase ()Lio/github/achakri/adar/runtime/AgentActivity$Phase;
+	public final fun getStep ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/achakri/adar/runtime/AgentActivity$Phase : java/lang/Enum {
+	public static final field AWAITING_CONFIRMATION Lio/github/achakri/adar/runtime/AgentActivity$Phase;
+	public static final field RUNNING Lio/github/achakri/adar/runtime/AgentActivity$Phase;
+	public static final field THINKING Lio/github/achakri/adar/runtime/AgentActivity$Phase;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/runtime/AgentActivity$Phase;
+	public static fun values ()[Lio/github/achakri/adar/runtime/AgentActivity$Phase;
+}
+
+public final class io/github/achakri/adar/runtime/AgentLoopLimits {
+	public static final field Companion Lio/github/achakri/adar/runtime/AgentLoopLimits$Companion;
+	public static final field MAX_STEPS I
+	public fun <init> ()V
+	public synthetic fun <init> (IIIJJIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (IIIJJIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4-UwyO8pc ()J
+	public final fun component5-UwyO8pc ()J
+	public final fun component6 ()I
+	public final fun component7 ()I
+	public final fun copy-2AWqQcw (IIIJJII)Lio/github/achakri/adar/runtime/AgentLoopLimits;
+	public static synthetic fun copy-2AWqQcw$default (Lio/github/achakri/adar/runtime/AgentLoopLimits;IIIJJIIILjava/lang/Object;)Lio/github/achakri/adar/runtime/AgentLoopLimits;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getActiveBudget-UwyO8pc ()J
+	public final fun getMaxActionsPerStep ()I
+	public final fun getMaxConsecutiveFailures ()I
+	public final fun getMaxIdenticalReadCalls ()I
+	public final fun getMaxMutatingSteps ()I
+	public final fun getMaxSteps ()I
+	public final fun getTotalBudget-UwyO8pc ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/achakri/adar/runtime/AgentLoopLimits$Companion {
+	public final fun getOnDevice ()Lio/github/achakri/adar/runtime/AgentLoopLimits;
+}
+
+public final class io/github/achakri/adar/runtime/AgentLoopOutcome {
+	public fun <init> (Lio/github/achakri/adar/runtime/LoopEndReason;II)V
+	public final fun component1 ()Lio/github/achakri/adar/runtime/LoopEndReason;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun copy (Lio/github/achakri/adar/runtime/LoopEndReason;II)Lio/github/achakri/adar/runtime/AgentLoopOutcome;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/runtime/AgentLoopOutcome;Lio/github/achakri/adar/runtime/LoopEndReason;IIILjava/lang/Object;)Lio/github/achakri/adar/runtime/AgentLoopOutcome;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMutations ()I
+	public final fun getReason ()Lio/github/achakri/adar/runtime/LoopEndReason;
+	public final fun getSteps ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/github/achakri/adar/runtime/DeterministicStrategy : io/github/achakri/adar/contracts/ExecutionStrategy {
 	public fun <init> (Ljava/util/List;)V
 	public fun execute (Lio/github/achakri/adar/contracts/ADAREventEnvelope;Lio/github/achakri/adar/contracts/ADARContext;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -119,6 +191,27 @@ public final class io/github/achakri/adar/runtime/DeterministicStrategy : io/git
 
 public abstract interface class io/github/achakri/adar/runtime/IntentRule {
 	public abstract fun match (Lio/github/achakri/adar/contracts/ADAREventEnvelope;Lio/github/achakri/adar/contracts/ADARContext;)Ljava/util/List;
+}
+
+public final class io/github/achakri/adar/runtime/LoopEndReason : java/lang/Enum {
+	public static final field BACKGROUNDED Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static final field CANCELLED Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static final field DONE Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static final field FAILURE_LIMIT Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static final field MODEL_ERROR Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static final field MUTATION_LIMIT Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static final field NAVIGATED Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static final field PROPOSAL_REFUSED Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static final field REPEAT_LIMIT Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static final field SCREEN_DISPOSED Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static final field SESSION_CHANGED Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static final field STEP_LIMIT Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static final field SUPERSEDED Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static final field TIME_LIMIT Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static final field USER_DECLINED Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/runtime/LoopEndReason;
+	public static fun values ()[Lio/github/achakri/adar/runtime/LoopEndReason;
 }
 
 public final class io/github/achakri/adar/runtime/RoutingConfig {
@@ -144,8 +237,8 @@ public final class io/github/achakri/adar/runtime/RoutingConfig {
 
 public final class io/github/achakri/adar/runtime/RuntimeLimits {
 	public fun <init> ()V
-	public synthetic fun <init> (IIJIJJIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (IIJIJJIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (IIJIJJIILio/github/achakri/adar/runtime/AgentLoopLimits;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (IIJIJJIILio/github/achakri/adar/runtime/AgentLoopLimits;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()I
 	public final fun component2 ()I
 	public final fun component3-UwyO8pc ()J
@@ -154,9 +247,11 @@ public final class io/github/achakri/adar/runtime/RuntimeLimits {
 	public final fun component6-UwyO8pc ()J
 	public final fun component7 ()I
 	public final fun component8 ()I
-	public final fun copy-_IAwhJw (IIJIJJII)Lio/github/achakri/adar/runtime/RuntimeLimits;
-	public static synthetic fun copy-_IAwhJw$default (Lio/github/achakri/adar/runtime/RuntimeLimits;IIJIJJIIILjava/lang/Object;)Lio/github/achakri/adar/runtime/RuntimeLimits;
+	public final fun component9 ()Lio/github/achakri/adar/runtime/AgentLoopLimits;
+	public final fun copy-b6N_6ZE (IIJIJJIILio/github/achakri/adar/runtime/AgentLoopLimits;)Lio/github/achakri/adar/runtime/RuntimeLimits;
+	public static synthetic fun copy-b6N_6ZE$default (Lio/github/achakri/adar/runtime/RuntimeLimits;IIJIJJIILio/github/achakri/adar/runtime/AgentLoopLimits;ILjava/lang/Object;)Lio/github/achakri/adar/runtime/RuntimeLimits;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAgentLoop ()Lio/github/achakri/adar/runtime/AgentLoopLimits;
 	public final fun getConfirmationTimeout-UwyO8pc ()J
 	public final fun getDedupWindow ()I
 	public final fun getIdempotencyCacheTtl-UwyO8pc ()J

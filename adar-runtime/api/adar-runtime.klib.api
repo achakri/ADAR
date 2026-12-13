@@ -6,6 +6,30 @@
 // - Show declarations: true
 
 // Library unique name: <io.github.achakri:adar-runtime>
+final enum class io.github.achakri.adar.runtime/LoopEndReason : kotlin/Enum<io.github.achakri.adar.runtime/LoopEndReason> { // io.github.achakri.adar.runtime/LoopEndReason|null[0]
+    enum entry BACKGROUNDED // io.github.achakri.adar.runtime/LoopEndReason.BACKGROUNDED|null[0]
+    enum entry CANCELLED // io.github.achakri.adar.runtime/LoopEndReason.CANCELLED|null[0]
+    enum entry DONE // io.github.achakri.adar.runtime/LoopEndReason.DONE|null[0]
+    enum entry FAILURE_LIMIT // io.github.achakri.adar.runtime/LoopEndReason.FAILURE_LIMIT|null[0]
+    enum entry MODEL_ERROR // io.github.achakri.adar.runtime/LoopEndReason.MODEL_ERROR|null[0]
+    enum entry MUTATION_LIMIT // io.github.achakri.adar.runtime/LoopEndReason.MUTATION_LIMIT|null[0]
+    enum entry NAVIGATED // io.github.achakri.adar.runtime/LoopEndReason.NAVIGATED|null[0]
+    enum entry PROPOSAL_REFUSED // io.github.achakri.adar.runtime/LoopEndReason.PROPOSAL_REFUSED|null[0]
+    enum entry REPEAT_LIMIT // io.github.achakri.adar.runtime/LoopEndReason.REPEAT_LIMIT|null[0]
+    enum entry SCREEN_DISPOSED // io.github.achakri.adar.runtime/LoopEndReason.SCREEN_DISPOSED|null[0]
+    enum entry SESSION_CHANGED // io.github.achakri.adar.runtime/LoopEndReason.SESSION_CHANGED|null[0]
+    enum entry STEP_LIMIT // io.github.achakri.adar.runtime/LoopEndReason.STEP_LIMIT|null[0]
+    enum entry SUPERSEDED // io.github.achakri.adar.runtime/LoopEndReason.SUPERSEDED|null[0]
+    enum entry TIME_LIMIT // io.github.achakri.adar.runtime/LoopEndReason.TIME_LIMIT|null[0]
+    enum entry USER_DECLINED // io.github.achakri.adar.runtime/LoopEndReason.USER_DECLINED|null[0]
+
+    final val entries // io.github.achakri.adar.runtime/LoopEndReason.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.achakri.adar.runtime/LoopEndReason> // io.github.achakri.adar.runtime/LoopEndReason.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.achakri.adar.runtime/LoopEndReason // io.github.achakri.adar.runtime/LoopEndReason.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.achakri.adar.runtime/LoopEndReason> // io.github.achakri.adar.runtime/LoopEndReason.values|values#static(){}[0]
+}
+
 abstract fun interface io.github.achakri.adar.runtime/ADARSubscription { // io.github.achakri.adar.runtime/ADARSubscription|null[0]
     abstract fun close() // io.github.achakri.adar.runtime/ADARSubscription.close|close(){}[0]
 }
@@ -193,6 +217,98 @@ final class io.github.achakri.adar.runtime/ADARPlatformBridge { // io.github.ach
     final fun watchApplication(kotlin/Function1<io.github.achakri.adar.contracts/ADARApplicationState, kotlin/Unit>): io.github.achakri.adar.runtime/ADARSubscription // io.github.achakri.adar.runtime/ADARPlatformBridge.watchApplication|watchApplication(kotlin.Function1<io.github.achakri.adar.contracts.ADARApplicationState,kotlin.Unit>){}[0]
 }
 
+final class io.github.achakri.adar.runtime/AgentActivity { // io.github.achakri.adar.runtime/AgentActivity|null[0]
+    constructor <init>(kotlin/String, kotlin/Int, kotlin/Int, io.github.achakri.adar.runtime/AgentActivity.Phase) // io.github.achakri.adar.runtime/AgentActivity.<init>|<init>(kotlin.String;kotlin.Int;kotlin.Int;io.github.achakri.adar.runtime.AgentActivity.Phase){}[0]
+
+    final val correlationId // io.github.achakri.adar.runtime/AgentActivity.correlationId|{}correlationId[0]
+        final fun <get-correlationId>(): kotlin/String // io.github.achakri.adar.runtime/AgentActivity.correlationId.<get-correlationId>|<get-correlationId>(){}[0]
+    final val maxSteps // io.github.achakri.adar.runtime/AgentActivity.maxSteps|{}maxSteps[0]
+        final fun <get-maxSteps>(): kotlin/Int // io.github.achakri.adar.runtime/AgentActivity.maxSteps.<get-maxSteps>|<get-maxSteps>(){}[0]
+    final val phase // io.github.achakri.adar.runtime/AgentActivity.phase|{}phase[0]
+        final fun <get-phase>(): io.github.achakri.adar.runtime/AgentActivity.Phase // io.github.achakri.adar.runtime/AgentActivity.phase.<get-phase>|<get-phase>(){}[0]
+    final val step // io.github.achakri.adar.runtime/AgentActivity.step|{}step[0]
+        final fun <get-step>(): kotlin/Int // io.github.achakri.adar.runtime/AgentActivity.step.<get-step>|<get-step>(){}[0]
+
+    final fun component1(): kotlin/String // io.github.achakri.adar.runtime/AgentActivity.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // io.github.achakri.adar.runtime/AgentActivity.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // io.github.achakri.adar.runtime/AgentActivity.component3|component3(){}[0]
+    final fun component4(): io.github.achakri.adar.runtime/AgentActivity.Phase // io.github.achakri.adar.runtime/AgentActivity.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Int = ..., kotlin/Int = ..., io.github.achakri.adar.runtime/AgentActivity.Phase = ...): io.github.achakri.adar.runtime/AgentActivity // io.github.achakri.adar.runtime/AgentActivity.copy|copy(kotlin.String;kotlin.Int;kotlin.Int;io.github.achakri.adar.runtime.AgentActivity.Phase){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.runtime/AgentActivity.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.achakri.adar.runtime/AgentActivity.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.achakri.adar.runtime/AgentActivity.toString|toString(){}[0]
+
+    final enum class Phase : kotlin/Enum<io.github.achakri.adar.runtime/AgentActivity.Phase> { // io.github.achakri.adar.runtime/AgentActivity.Phase|null[0]
+        enum entry AWAITING_CONFIRMATION // io.github.achakri.adar.runtime/AgentActivity.Phase.AWAITING_CONFIRMATION|null[0]
+        enum entry RUNNING // io.github.achakri.adar.runtime/AgentActivity.Phase.RUNNING|null[0]
+        enum entry THINKING // io.github.achakri.adar.runtime/AgentActivity.Phase.THINKING|null[0]
+
+        final val entries // io.github.achakri.adar.runtime/AgentActivity.Phase.entries|#static{}entries[0]
+            final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.achakri.adar.runtime/AgentActivity.Phase> // io.github.achakri.adar.runtime/AgentActivity.Phase.entries.<get-entries>|<get-entries>#static(){}[0]
+
+        final fun valueOf(kotlin/String): io.github.achakri.adar.runtime/AgentActivity.Phase // io.github.achakri.adar.runtime/AgentActivity.Phase.valueOf|valueOf#static(kotlin.String){}[0]
+        final fun values(): kotlin/Array<io.github.achakri.adar.runtime/AgentActivity.Phase> // io.github.achakri.adar.runtime/AgentActivity.Phase.values|values#static(){}[0]
+    }
+}
+
+final class io.github.achakri.adar.runtime/AgentLoopLimits { // io.github.achakri.adar.runtime/AgentLoopLimits|null[0]
+    constructor <init>(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin/Int = ...) // io.github.achakri.adar.runtime/AgentLoopLimits.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int;kotlin.Int){}[0]
+
+    final val activeBudget // io.github.achakri.adar.runtime/AgentLoopLimits.activeBudget|{}activeBudget[0]
+        final fun <get-activeBudget>(): kotlin.time/Duration // io.github.achakri.adar.runtime/AgentLoopLimits.activeBudget.<get-activeBudget>|<get-activeBudget>(){}[0]
+    final val maxActionsPerStep // io.github.achakri.adar.runtime/AgentLoopLimits.maxActionsPerStep|{}maxActionsPerStep[0]
+        final fun <get-maxActionsPerStep>(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopLimits.maxActionsPerStep.<get-maxActionsPerStep>|<get-maxActionsPerStep>(){}[0]
+    final val maxConsecutiveFailures // io.github.achakri.adar.runtime/AgentLoopLimits.maxConsecutiveFailures|{}maxConsecutiveFailures[0]
+        final fun <get-maxConsecutiveFailures>(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopLimits.maxConsecutiveFailures.<get-maxConsecutiveFailures>|<get-maxConsecutiveFailures>(){}[0]
+    final val maxIdenticalReadCalls // io.github.achakri.adar.runtime/AgentLoopLimits.maxIdenticalReadCalls|{}maxIdenticalReadCalls[0]
+        final fun <get-maxIdenticalReadCalls>(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopLimits.maxIdenticalReadCalls.<get-maxIdenticalReadCalls>|<get-maxIdenticalReadCalls>(){}[0]
+    final val maxMutatingSteps // io.github.achakri.adar.runtime/AgentLoopLimits.maxMutatingSteps|{}maxMutatingSteps[0]
+        final fun <get-maxMutatingSteps>(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopLimits.maxMutatingSteps.<get-maxMutatingSteps>|<get-maxMutatingSteps>(){}[0]
+    final val maxSteps // io.github.achakri.adar.runtime/AgentLoopLimits.maxSteps|{}maxSteps[0]
+        final fun <get-maxSteps>(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopLimits.maxSteps.<get-maxSteps>|<get-maxSteps>(){}[0]
+    final val totalBudget // io.github.achakri.adar.runtime/AgentLoopLimits.totalBudget|{}totalBudget[0]
+        final fun <get-totalBudget>(): kotlin.time/Duration // io.github.achakri.adar.runtime/AgentLoopLimits.totalBudget.<get-totalBudget>|<get-totalBudget>(){}[0]
+
+    final fun component1(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopLimits.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopLimits.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopLimits.component3|component3(){}[0]
+    final fun component4(): kotlin.time/Duration // io.github.achakri.adar.runtime/AgentLoopLimits.component4|component4(){}[0]
+    final fun component5(): kotlin.time/Duration // io.github.achakri.adar.runtime/AgentLoopLimits.component5|component5(){}[0]
+    final fun component6(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopLimits.component6|component6(){}[0]
+    final fun component7(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopLimits.component7|component7(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin/Int = ...): io.github.achakri.adar.runtime/AgentLoopLimits // io.github.achakri.adar.runtime/AgentLoopLimits.copy|copy(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.runtime/AgentLoopLimits.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopLimits.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.achakri.adar.runtime/AgentLoopLimits.toString|toString(){}[0]
+
+    final object Companion { // io.github.achakri.adar.runtime/AgentLoopLimits.Companion|null[0]
+        final const val MAX_STEPS // io.github.achakri.adar.runtime/AgentLoopLimits.Companion.MAX_STEPS|{}MAX_STEPS[0]
+            final fun <get-MAX_STEPS>(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopLimits.Companion.MAX_STEPS.<get-MAX_STEPS>|<get-MAX_STEPS>(){}[0]
+
+        final val OnDevice // io.github.achakri.adar.runtime/AgentLoopLimits.Companion.OnDevice|{}OnDevice[0]
+            final fun <get-OnDevice>(): io.github.achakri.adar.runtime/AgentLoopLimits // io.github.achakri.adar.runtime/AgentLoopLimits.Companion.OnDevice.<get-OnDevice>|<get-OnDevice>(){}[0]
+    }
+}
+
+final class io.github.achakri.adar.runtime/AgentLoopOutcome { // io.github.achakri.adar.runtime/AgentLoopOutcome|null[0]
+    constructor <init>(io.github.achakri.adar.runtime/LoopEndReason, kotlin/Int, kotlin/Int) // io.github.achakri.adar.runtime/AgentLoopOutcome.<init>|<init>(io.github.achakri.adar.runtime.LoopEndReason;kotlin.Int;kotlin.Int){}[0]
+
+    final val mutations // io.github.achakri.adar.runtime/AgentLoopOutcome.mutations|{}mutations[0]
+        final fun <get-mutations>(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopOutcome.mutations.<get-mutations>|<get-mutations>(){}[0]
+    final val reason // io.github.achakri.adar.runtime/AgentLoopOutcome.reason|{}reason[0]
+        final fun <get-reason>(): io.github.achakri.adar.runtime/LoopEndReason // io.github.achakri.adar.runtime/AgentLoopOutcome.reason.<get-reason>|<get-reason>(){}[0]
+    final val steps // io.github.achakri.adar.runtime/AgentLoopOutcome.steps|{}steps[0]
+        final fun <get-steps>(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopOutcome.steps.<get-steps>|<get-steps>(){}[0]
+
+    final fun component1(): io.github.achakri.adar.runtime/LoopEndReason // io.github.achakri.adar.runtime/AgentLoopOutcome.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopOutcome.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopOutcome.component3|component3(){}[0]
+    final fun copy(io.github.achakri.adar.runtime/LoopEndReason = ..., kotlin/Int = ..., kotlin/Int = ...): io.github.achakri.adar.runtime/AgentLoopOutcome // io.github.achakri.adar.runtime/AgentLoopOutcome.copy|copy(io.github.achakri.adar.runtime.LoopEndReason;kotlin.Int;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.runtime/AgentLoopOutcome.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.achakri.adar.runtime/AgentLoopOutcome.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.achakri.adar.runtime/AgentLoopOutcome.toString|toString(){}[0]
+}
+
 final class io.github.achakri.adar.runtime/DeterministicStrategy : io.github.achakri.adar.contracts/ExecutionStrategy { // io.github.achakri.adar.runtime/DeterministicStrategy|null[0]
     constructor <init>(kotlin.collections/List<io.github.achakri.adar.runtime/IntentRule>) // io.github.achakri.adar.runtime/DeterministicStrategy.<init>|<init>(kotlin.collections.List<io.github.achakri.adar.runtime.IntentRule>){}[0]
 
@@ -228,8 +344,10 @@ final class io.github.achakri.adar.runtime/RoutingConfig { // io.github.achakri.
 }
 
 final class io.github.achakri.adar.runtime/RuntimeLimits { // io.github.achakri.adar.runtime/RuntimeLimits|null[0]
-    constructor <init>(kotlin/Int = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin/Int = ...) // io.github.achakri.adar.runtime/RuntimeLimits.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.time.Duration;kotlin.Int;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int;kotlin.Int){}[0]
+    constructor <init>(kotlin/Int = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin/Int = ..., io.github.achakri.adar.runtime/AgentLoopLimits? = ...) // io.github.achakri.adar.runtime/RuntimeLimits.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.time.Duration;kotlin.Int;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int;kotlin.Int;io.github.achakri.adar.runtime.AgentLoopLimits?){}[0]
 
+    final val agentLoop // io.github.achakri.adar.runtime/RuntimeLimits.agentLoop|{}agentLoop[0]
+        final fun <get-agentLoop>(): io.github.achakri.adar.runtime/AgentLoopLimits? // io.github.achakri.adar.runtime/RuntimeLimits.agentLoop.<get-agentLoop>|<get-agentLoop>(){}[0]
     final val confirmationTimeout // io.github.achakri.adar.runtime/RuntimeLimits.confirmationTimeout|{}confirmationTimeout[0]
         final fun <get-confirmationTimeout>(): kotlin.time/Duration // io.github.achakri.adar.runtime/RuntimeLimits.confirmationTimeout.<get-confirmationTimeout>|<get-confirmationTimeout>(){}[0]
     final val dedupWindow // io.github.achakri.adar.runtime/RuntimeLimits.dedupWindow|{}dedupWindow[0]
@@ -255,7 +373,8 @@ final class io.github.achakri.adar.runtime/RuntimeLimits { // io.github.achakri.
     final fun component6(): kotlin.time/Duration // io.github.achakri.adar.runtime/RuntimeLimits.component6|component6(){}[0]
     final fun component7(): kotlin/Int // io.github.achakri.adar.runtime/RuntimeLimits.component7|component7(){}[0]
     final fun component8(): kotlin/Int // io.github.achakri.adar.runtime/RuntimeLimits.component8|component8(){}[0]
-    final fun copy(kotlin/Int = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin/Int = ...): io.github.achakri.adar.runtime/RuntimeLimits // io.github.achakri.adar.runtime/RuntimeLimits.copy|copy(kotlin.Int;kotlin.Int;kotlin.time.Duration;kotlin.Int;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int;kotlin.Int){}[0]
+    final fun component9(): io.github.achakri.adar.runtime/AgentLoopLimits? // io.github.achakri.adar.runtime/RuntimeLimits.component9|component9(){}[0]
+    final fun copy(kotlin/Int = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Int = ..., kotlin/Int = ..., io.github.achakri.adar.runtime/AgentLoopLimits? = ...): io.github.achakri.adar.runtime/RuntimeLimits // io.github.achakri.adar.runtime/RuntimeLimits.copy|copy(kotlin.Int;kotlin.Int;kotlin.time.Duration;kotlin.Int;kotlin.time.Duration;kotlin.time.Duration;kotlin.Int;kotlin.Int;io.github.achakri.adar.runtime.AgentLoopLimits?){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.runtime/RuntimeLimits.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.github.achakri.adar.runtime/RuntimeLimits.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // io.github.achakri.adar.runtime/RuntimeLimits.toString|toString(){}[0]

@@ -17,6 +17,10 @@ open annotation class io.github.achakri.adar.contracts/Classified : kotlin/Annot
         final fun <get-level>(): io.github.achakri.adar.contracts/DataClassification // io.github.achakri.adar.contracts/Classified.level.<get-level>|<get-level>(){}[0]
 }
 
+open annotation class io.github.achakri.adar.contracts/ExperimentalADARLoop : kotlin/Annotation { // io.github.achakri.adar.contracts/ExperimentalADARLoop|null[0]
+    constructor <init>() // io.github.achakri.adar.contracts/ExperimentalADARLoop.<init>|<init>(){}[0]
+}
+
 open annotation class io.github.achakri.adar.contracts/InternalADARApi : kotlin/Annotation { // io.github.achakri.adar.contracts/InternalADARApi|null[0]
     constructor <init>() // io.github.achakri.adar.contracts/InternalADARApi.<init>|<init>(){}[0]
 }
@@ -231,6 +235,23 @@ final enum class io.github.achakri.adar.contracts/SideEffect : kotlin/Enum<io.gi
         final fun serializer(): kotlinx.serialization/KSerializer<io.github.achakri.adar.contracts/SideEffect> // io.github.achakri.adar.contracts/SideEffect.Companion.serializer|serializer(){}[0]
         final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // io.github.achakri.adar.contracts/SideEffect.Companion.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
     }
+}
+
+final enum class io.github.achakri.adar.contracts/StepStatus : kotlin/Enum<io.github.achakri.adar.contracts/StepStatus> { // io.github.achakri.adar.contracts/StepStatus|null[0]
+    enum entry CANCELLED // io.github.achakri.adar.contracts/StepStatus.CANCELLED|null[0]
+    enum entry DECLINED // io.github.achakri.adar.contracts/StepStatus.DECLINED|null[0]
+    enum entry DENIED // io.github.achakri.adar.contracts/StepStatus.DENIED|null[0]
+    enum entry FAILED // io.github.achakri.adar.contracts/StepStatus.FAILED|null[0]
+    enum entry INVALID // io.github.achakri.adar.contracts/StepStatus.INVALID|null[0]
+    enum entry OK // io.github.achakri.adar.contracts/StepStatus.OK|null[0]
+    enum entry REFUSED_REPEAT // io.github.achakri.adar.contracts/StepStatus.REFUSED_REPEAT|null[0]
+    enum entry TIMED_OUT // io.github.achakri.adar.contracts/StepStatus.TIMED_OUT|null[0]
+
+    final val entries // io.github.achakri.adar.contracts/StepStatus.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.achakri.adar.contracts/StepStatus> // io.github.achakri.adar.contracts/StepStatus.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.achakri.adar.contracts/StepStatus // io.github.achakri.adar.contracts/StepStatus.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.achakri.adar.contracts/StepStatus> // io.github.achakri.adar.contracts/StepStatus.values|values#static(){}[0]
 }
 
 final enum class io.github.achakri.adar.contracts/StrategyKind : kotlin/Enum<io.github.achakri.adar.contracts/StrategyKind> { // io.github.achakri.adar.contracts/StrategyKind|null[0]
@@ -1684,16 +1705,22 @@ final class io.github.achakri.adar.contracts/InteractionContext { // io.github.a
 }
 
 final class io.github.achakri.adar.contracts/InteractionStep { // io.github.achakri.adar.contracts/InteractionStep|null[0]
-    constructor <init>(kotlin/String, kotlin/Boolean, kotlinx.serialization.json/JsonElement?, kotlinx.serialization.descriptors/SerialDescriptor?, io.github.achakri.adar.contracts/ADARError?) // io.github.achakri.adar.contracts/InteractionStep.<init>|<init>(kotlin.String;kotlin.Boolean;kotlinx.serialization.json.JsonElement?;kotlinx.serialization.descriptors.SerialDescriptor?;io.github.achakri.adar.contracts.ADARError?){}[0]
+    constructor <init>(kotlin/String, kotlin/Boolean, kotlinx.serialization.json/JsonElement?, kotlinx.serialization.descriptors/SerialDescriptor?, io.github.achakri.adar.contracts/ADARError?, kotlin/Int = ..., io.github.achakri.adar.contracts/StepStatus = ..., kotlin/String? = ...) // io.github.achakri.adar.contracts/InteractionStep.<init>|<init>(kotlin.String;kotlin.Boolean;kotlinx.serialization.json.JsonElement?;kotlinx.serialization.descriptors.SerialDescriptor?;io.github.achakri.adar.contracts.ADARError?;kotlin.Int;io.github.achakri.adar.contracts.StepStatus;kotlin.String?){}[0]
 
     final val capabilityId // io.github.achakri.adar.contracts/InteractionStep.capabilityId|{}capabilityId[0]
         final fun <get-capabilityId>(): kotlin/String // io.github.achakri.adar.contracts/InteractionStep.capabilityId.<get-capabilityId>|<get-capabilityId>(){}[0]
+    final val code // io.github.achakri.adar.contracts/InteractionStep.code|{}code[0]
+        final fun <get-code>(): kotlin/String? // io.github.achakri.adar.contracts/InteractionStep.code.<get-code>|<get-code>(){}[0]
     final val error // io.github.achakri.adar.contracts/InteractionStep.error|{}error[0]
         final fun <get-error>(): io.github.achakri.adar.contracts/ADARError? // io.github.achakri.adar.contracts/InteractionStep.error.<get-error>|<get-error>(){}[0]
     final val result // io.github.achakri.adar.contracts/InteractionStep.result|{}result[0]
         final fun <get-result>(): kotlinx.serialization.json/JsonElement? // io.github.achakri.adar.contracts/InteractionStep.result.<get-result>|<get-result>(){}[0]
     final val resultSchema // io.github.achakri.adar.contracts/InteractionStep.resultSchema|{}resultSchema[0]
         final fun <get-resultSchema>(): kotlinx.serialization.descriptors/SerialDescriptor? // io.github.achakri.adar.contracts/InteractionStep.resultSchema.<get-resultSchema>|<get-resultSchema>(){}[0]
+    final val status // io.github.achakri.adar.contracts/InteractionStep.status|{}status[0]
+        final fun <get-status>(): io.github.achakri.adar.contracts/StepStatus // io.github.achakri.adar.contracts/InteractionStep.status.<get-status>|<get-status>(){}[0]
+    final val step // io.github.achakri.adar.contracts/InteractionStep.step|{}step[0]
+        final fun <get-step>(): kotlin/Int // io.github.achakri.adar.contracts/InteractionStep.step.<get-step>|<get-step>(){}[0]
     final val succeeded // io.github.achakri.adar.contracts/InteractionStep.succeeded|{}succeeded[0]
         final fun <get-succeeded>(): kotlin/Boolean // io.github.achakri.adar.contracts/InteractionStep.succeeded.<get-succeeded>|<get-succeeded>(){}[0]
 
@@ -1702,7 +1729,10 @@ final class io.github.achakri.adar.contracts/InteractionStep { // io.github.acha
     final fun component3(): kotlinx.serialization.json/JsonElement? // io.github.achakri.adar.contracts/InteractionStep.component3|component3(){}[0]
     final fun component4(): kotlinx.serialization.descriptors/SerialDescriptor? // io.github.achakri.adar.contracts/InteractionStep.component4|component4(){}[0]
     final fun component5(): io.github.achakri.adar.contracts/ADARError? // io.github.achakri.adar.contracts/InteractionStep.component5|component5(){}[0]
-    final fun copy(kotlin/String = ..., kotlin/Boolean = ..., kotlinx.serialization.json/JsonElement? = ..., kotlinx.serialization.descriptors/SerialDescriptor? = ..., io.github.achakri.adar.contracts/ADARError? = ...): io.github.achakri.adar.contracts/InteractionStep // io.github.achakri.adar.contracts/InteractionStep.copy|copy(kotlin.String;kotlin.Boolean;kotlinx.serialization.json.JsonElement?;kotlinx.serialization.descriptors.SerialDescriptor?;io.github.achakri.adar.contracts.ADARError?){}[0]
+    final fun component6(): kotlin/Int // io.github.achakri.adar.contracts/InteractionStep.component6|component6(){}[0]
+    final fun component7(): io.github.achakri.adar.contracts/StepStatus // io.github.achakri.adar.contracts/InteractionStep.component7|component7(){}[0]
+    final fun component8(): kotlin/String? // io.github.achakri.adar.contracts/InteractionStep.component8|component8(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Boolean = ..., kotlinx.serialization.json/JsonElement? = ..., kotlinx.serialization.descriptors/SerialDescriptor? = ..., io.github.achakri.adar.contracts/ADARError? = ..., kotlin/Int = ..., io.github.achakri.adar.contracts/StepStatus = ..., kotlin/String? = ...): io.github.achakri.adar.contracts/InteractionStep // io.github.achakri.adar.contracts/InteractionStep.copy|copy(kotlin.String;kotlin.Boolean;kotlinx.serialization.json.JsonElement?;kotlinx.serialization.descriptors.SerialDescriptor?;io.github.achakri.adar.contracts.ADARError?;kotlin.Int;io.github.achakri.adar.contracts.StepStatus;kotlin.String?){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.contracts/InteractionStep.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.github.achakri.adar.contracts/InteractionStep.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // io.github.achakri.adar.contracts/InteractionStep.toString|toString(){}[0]
