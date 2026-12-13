@@ -7,6 +7,7 @@
 
 // Library unique name: <io.github.achakri:adar-agent>
 final enum class io.github.achakri.adar.agent/Behavior : kotlin/Enum<io.github.achakri.adar.agent/Behavior> { // io.github.achakri.adar.agent/Behavior|null[0]
+    enum entry BOUNDED_LOOP // io.github.achakri.adar.agent/Behavior.BOUNDED_LOOP|null[0]
     enum entry REACTIVE // io.github.achakri.adar.agent/Behavior.REACTIVE|null[0]
 
     final val entries // io.github.achakri.adar.agent/Behavior.entries|#static{}entries[0]
@@ -230,12 +231,18 @@ final class io.github.achakri.adar.agent/IntelligenceBuilder { // io.github.acha
     final var executionMode // io.github.achakri.adar.agent/IntelligenceBuilder.executionMode|{}executionMode[0]
         final fun <get-executionMode>(): io.github.achakri.adar.agent/ExecutionMode // io.github.achakri.adar.agent/IntelligenceBuilder.executionMode.<get-executionMode>|<get-executionMode>(){}[0]
         final fun <set-executionMode>(io.github.achakri.adar.agent/ExecutionMode) // io.github.achakri.adar.agent/IntelligenceBuilder.executionMode.<set-executionMode>|<set-executionMode>(io.github.achakri.adar.agent.ExecutionMode){}[0]
+    final var localLoopLimits // io.github.achakri.adar.agent/IntelligenceBuilder.localLoopLimits|{}localLoopLimits[0]
+        final fun <get-localLoopLimits>(): io.github.achakri.adar.runtime/AgentLoopLimits // io.github.achakri.adar.agent/IntelligenceBuilder.localLoopLimits.<get-localLoopLimits>|<get-localLoopLimits>(){}[0]
+        final fun <set-localLoopLimits>(io.github.achakri.adar.runtime/AgentLoopLimits) // io.github.achakri.adar.agent/IntelligenceBuilder.localLoopLimits.<set-localLoopLimits>|<set-localLoopLimits>(io.github.achakri.adar.runtime.AgentLoopLimits){}[0]
     final var localProvider // io.github.achakri.adar.agent/IntelligenceBuilder.localProvider|{}localProvider[0]
         final fun <get-localProvider>(): io.github.achakri.adar.inference/LocalInferenceProvider? // io.github.achakri.adar.agent/IntelligenceBuilder.localProvider.<get-localProvider>|<get-localProvider>(){}[0]
         final fun <set-localProvider>(io.github.achakri.adar.inference/LocalInferenceProvider?) // io.github.achakri.adar.agent/IntelligenceBuilder.localProvider.<set-localProvider>|<set-localProvider>(io.github.achakri.adar.inference.LocalInferenceProvider?){}[0]
     final var localTimeout // io.github.achakri.adar.agent/IntelligenceBuilder.localTimeout|{}localTimeout[0]
         final fun <get-localTimeout>(): kotlin.time/Duration? // io.github.achakri.adar.agent/IntelligenceBuilder.localTimeout.<get-localTimeout>|<get-localTimeout>(){}[0]
         final fun <set-localTimeout>(kotlin.time/Duration?) // io.github.achakri.adar.agent/IntelligenceBuilder.localTimeout.<set-localTimeout>|<set-localTimeout>(kotlin.time.Duration?){}[0]
+    final var loopLimits // io.github.achakri.adar.agent/IntelligenceBuilder.loopLimits|{}loopLimits[0]
+        final fun <get-loopLimits>(): io.github.achakri.adar.runtime/AgentLoopLimits // io.github.achakri.adar.agent/IntelligenceBuilder.loopLimits.<get-loopLimits>|<get-loopLimits>(){}[0]
+        final fun <set-loopLimits>(io.github.achakri.adar.runtime/AgentLoopLimits) // io.github.achakri.adar.agent/IntelligenceBuilder.loopLimits.<set-loopLimits>|<set-loopLimits>(io.github.achakri.adar.runtime.AgentLoopLimits){}[0]
     final var templates // io.github.achakri.adar.agent/IntelligenceBuilder.templates|{}templates[0]
         final fun <get-templates>(): io.github.achakri.adar.agent/PromptTemplates // io.github.achakri.adar.agent/IntelligenceBuilder.templates.<get-templates>|<get-templates>(){}[0]
         final fun <set-templates>(io.github.achakri.adar.agent/PromptTemplates) // io.github.achakri.adar.agent/IntelligenceBuilder.templates.<set-templates>|<set-templates>(io.github.achakri.adar.agent.PromptTemplates){}[0]
@@ -274,8 +281,10 @@ final class io.github.achakri.adar.agent/PromptTemplate { // io.github.achakri.a
 }
 
 final class io.github.achakri.adar.agent/PromptTemplates { // io.github.achakri.adar.agent/PromptTemplates|null[0]
-    constructor <init>(io.github.achakri.adar.agent/PromptTemplate) // io.github.achakri.adar.agent/PromptTemplates.<init>|<init>(io.github.achakri.adar.agent.PromptTemplate){}[0]
+    constructor <init>(io.github.achakri.adar.agent/PromptTemplate, io.github.achakri.adar.agent/PromptTemplate = ...) // io.github.achakri.adar.agent/PromptTemplates.<init>|<init>(io.github.achakri.adar.agent.PromptTemplate;io.github.achakri.adar.agent.PromptTemplate){}[0]
 
+    final val loop // io.github.achakri.adar.agent/PromptTemplates.loop|{}loop[0]
+        final fun <get-loop>(): io.github.achakri.adar.agent/PromptTemplate // io.github.achakri.adar.agent/PromptTemplates.loop.<get-loop>|<get-loop>(){}[0]
     final val plan // io.github.achakri.adar.agent/PromptTemplates.plan|{}plan[0]
         final fun <get-plan>(): io.github.achakri.adar.agent/PromptTemplate // io.github.achakri.adar.agent/PromptTemplates.plan.<get-plan>|<get-plan>(){}[0]
 

@@ -413,8 +413,8 @@ Step 4 (per-step authorization):
   confirmation ends the loop (`USER_DECLINED`); two failures in a row end it (`FAILURE_LIMIT`).
 - When a model-driven interaction ends for any reason, its confirmations still waiting are withdrawn, so
   backgrounding the app no longer leaves a dialog that could start a change later.
-- Not yet: the active-time clock still leaves out steps that change something (the clock stop during
-  confirmation needs the phase from step 6), and `AgentActivity` is not published.
+- Still true after step 6: the active-time clock leaves out steps that change something, because the lane
+  cannot tell when the user answered. Their time counts towards the total budget only.
 
 Step 5 (what the model sees):
 
@@ -429,3 +429,20 @@ Step 5 (what the model sees):
   newest results get the budget first. The smaller on-device caps (400 and 800) are set in step 8.
 - Taint is now decided from what the model saw: a read with no view cannot taint a loop, a view with a string
   field can.
+
+Step 6 (the loop surface):
+
+- `intelligence { behavior = Behavior.BOUNDED_LOOP }` sets `RuntimeLimits.agentLoop` from `loopLimits` and
+  `localAgentLoop` from `localLoopLimits`. The device's model uses the second when it answers the first step.
+- `PromptTemplates.loop` (`adar.loop` v1) is used when the context says it is a loop, and the context
+  carries `"loop": true`. A hybrid strategy that escalated keeps the model that answered the first step,
+  read from its decision record, so a later step cannot be handed to the other one (decision 8).
+- A proposal that opens a screen must be its only action, and ends the loop (`NAVIGATED`).
+- `ADARScreen.agentActivity` publishes `THINKING`, `RUNNING` and `AWAITING_CONFIRMATION` with the step
+  and the limit, and null when the loop ends. Swift gets it through `ADARScreen.observeAgentActivity`,
+  fed by `watchAgentActivity`, and `ADARPlatformBridge.cancel(correlationId)` for a Cancel button. A model's
+  text is never part of it.
+- `onAgentLoopEnded` replaces `intentCompleted` and `intentFallback` for interactions a model took part in.
+  Rules keep the old hooks.
+- Not covered by a test: the hybrid choice is tested through `HybridAgentStrategy` with mock providers, but
+  no sample app runs a loop yet, so the SwiftUI and Compose progress UI is untested on a device.

@@ -4,7 +4,9 @@ package io.github.achakri.adar.runtime.internal
 
 import kotlinx.serialization.json.JsonElement
 import io.github.achakri.adar.contracts.ExperimentalADARLoop
+import io.github.achakri.adar.runtime.AgentActivity
 import io.github.achakri.adar.runtime.AgentLoopLimits
+import io.github.achakri.adar.runtime.AgentLoopOutcome
 import io.github.achakri.adar.runtime.LoopEndReason
 import kotlinx.coroutines.withTimeoutOrNull
 import io.github.achakri.adar.contracts.StepStatus
@@ -146,6 +148,8 @@ internal class IntentServices(
     val loop: AgentLoopLimits,
     /** Loop limits were configured: what a model proposes is limited and confirmed per step (ADR-0024). */
     val loopMode: Boolean = false,
+    /** Used instead of [loop] when the loop runs on the device's own model. */
+    val localLoop: AgentLoopLimits? = null,
     val surroundings: () -> Pair<ApplicationContext, NavigationContext>,
     /** Null when a proposal may navigate to the destination. */
     val checkDestination: (Destination) -> ADARError?,
@@ -176,6 +180,9 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
 ) {
     val store = ScreenStateStore(instanceId, definition.screenId, initial, definition.validator)
     val state = MutableStateFlow(initial)
+
+    /** What a running agent loop is doing; null when none is. Written only on the lane. */
+    val agentActivity = MutableStateFlow<AgentActivity?>(null)
     val effects = Channel<ADARAppEffect>(capacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private val inbox = Channel<LaneMessage>(Channel.UNLIMITED)
     private val seen = LruSet(dedupWindow)
@@ -275,7 +282,12 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
                 ?.let { complete(it, LoopEndReason.TIME_LIMIT) }
             LaneMessage.StopInteractions -> abandonInteraction(LoopEndReason.BACKGROUNDED)
             is LaneMessage.Cancel -> cancelWork(message.correlationId)
-            is LaneMessage.Effect -> effects.trySend(message.effect)
+            is LaneMessage.Effect -> {
+                if (message.effect is ADARBuiltInEffect.ConfirmationRequired) {
+                    interaction?.takeIf { it.kind != StrategyKind.DETERMINISTIC }?.let { activity(it, AgentActivity.Phase.AWAITING_CONFIRMATION) }
+                }
+                effects.trySend(message.effect)
+            }
             is LaneMessage.StreamReady -> streams.drain(message.key, message.generation)
             is LaneMessage.StreamRefused -> streams.refused(message)
             LaneMessage.StreamsReauthorize -> streams.reauthorize()
@@ -346,6 +358,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
 
     private fun think(current: Interaction<E>) {
         val context = guarded(current.trigger.correlationId) { context(current) } ?: return
+        activity(current, AgentActivity.Phase.THINKING)
         val trigger = current.trigger
         current.job = scope.launch {
             val started = environment.clock.nowMillis()
@@ -353,7 +366,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
                 intents.runner.run(trigger, context, current.intent)
             } else {
                 // A follow-up model call may not outlast what is left of the active time budget.
-                val left = (intents.loop.activeBudget.inWholeMilliseconds - current.activeMillis).coerceAtLeast(1)
+                val left = (limits(current).activeBudget.inWholeMilliseconds - current.activeMillis).coerceAtLeast(1)
                 withTimeoutOrNull(left) { intents.runner.attempt(current.kind, trigger, context) }
             }
             if (outcome == null) {
@@ -385,7 +398,16 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
 
     private fun proposed(message: LaneMessage.Proposed) {
         val current = interaction?.takeIf { it.id == message.interaction } ?: return
-        current.kind = message.outcome.kind
+        // In a loop the provider is chosen once, at the first answer. A hybrid strategy that escalated keeps the
+        // model that answered, so a later step cannot hand the conversation to a different one (decision 8).
+        if (!intents.loopMode || current.step == 0) {
+            val answered = (message.outcome.result as? ExecutionResult.Proposal)?.decision?.strategy
+            current.kind = if (intents.loopMode && message.outcome.kind == StrategyKind.HYBRID_AGENT && answered != null) {
+                answered
+            } else {
+                message.outcome.kind
+            }
+        }
         current.activeMillis += message.millis
         val correlationId = current.trigger.correlationId
         recorder.record {
@@ -406,12 +428,12 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             it is ADARCommand.Invoke && executor.sideEffectOf(it.capabilityId) == SideEffect.FINANCIAL_OR_IRREVERSIBLE
         }
         // A model gets to ask for one payment per intent, so the user is never shown a row of look-alikes.
-        if (!trusted && (!acceptable(commands) || current.financialAsked + financial > 1)) {
+        if (!trusted && (!acceptable(current, commands) || current.financialAsked + financial > 1)) {
             val error = ADARError.InvalidModelOutput(null, listOf("proposal refused by the runtime"))
             environment.record { TelemetryEvent.ExecutionFailed(it, correlationId, error) }
             return fail(current, error, LoopEndReason.PROPOSAL_REFUSED)
         }
-        if (!trusted && intents.loopMode && current.mutations >= intents.loop.maxMutatingSteps && commands.any {
+        if (!trusted && intents.loopMode && current.mutations >= limits(current).maxMutatingSteps && commands.any {
                 it is ADARCommand.Invoke && executor.sideEffectOf(it.capabilityId) != SideEffect.READ_ONLY
             }
         ) {
@@ -449,7 +471,10 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             }
         }
         current.dispatchedAt = environment.clock.nowMillis()
-        if (current.awaiting.isEmpty()) complete(current)
+        if (current.awaiting.isNotEmpty()) activity(current, AgentActivity.Phase.RUNNING)
+        if (current.awaiting.isEmpty()) {
+            complete(current, if (intents.loopMode && commands.any { it is ADARCommand.Navigate }) LoopEndReason.NAVIGATED else LoopEndReason.DONE)
+        }
     }
 
     /**
@@ -462,7 +487,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             if (command !is ADARCommand.Invoke) continue
             val fingerprint = executor.fingerprint(command) ?: continue
             val limit = if (executor.sideEffectOf(command.capabilityId) == SideEffect.READ_ONLY) {
-                intents.loop.maxIdenticalReadCalls
+                limits(current).maxIdenticalReadCalls
             } else {
                 1
             }
@@ -475,7 +500,8 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     }
 
     /** All or nothing. */
-    private fun acceptable(commands: List<ADARCommand>): Boolean = commands.size <= maxActions() && withinMutations(commands) &&
+    private fun acceptable(current: Interaction<E>, commands: List<ADARCommand>): Boolean =
+        commands.size <= maxActions(current) && withinMutations(commands) && navigatesAlone(commands) &&
         commands.all { command ->
         when (command) {
             is ADARCommand.Invoke -> executor.isProposable(command)
@@ -488,7 +514,20 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         }
     }
 
-    private fun maxActions(): Int = if (intents.loopMode) intents.loop.maxActionsPerStep else 3
+    /** The limits of this interaction: the device's own when its model is the one answering. */
+    private fun limits(current: Interaction<E>): AgentLoopLimits =
+        if (current.kind == StrategyKind.LOCAL_AGENT) intents.localLoop ?: intents.loop else intents.loop
+
+    private fun maxActions(current: Interaction<E>): Int = if (intents.loopMode) limits(current).maxActionsPerStep else 3
+
+    private fun activity(current: Interaction<E>, phase: AgentActivity.Phase) {
+        if (!intents.loopMode) return
+        agentActivity.value = AgentActivity(current.trigger.correlationId, current.step + 1, limits(current).maxSteps, phase)
+    }
+
+    /** In a loop, opening a screen ends it, so it must be the only action (ADR-0024, decision 9). */
+    private fun navigatesAlone(commands: List<ADARCommand>): Boolean =
+        !intents.loopMode || commands.none { it is ADARCommand.Navigate } || commands.size == 1
 
     /** In a loop, at most one action of a proposal may change anything. */
     private fun withinMutations(commands: List<ADARCommand>): Boolean = !intents.loopMode ||
@@ -507,8 +546,9 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     private fun fail(current: Interaction<E>, error: ADARError, reason: LoopEndReason) {
         if (current.step > 0) return complete(current, reason)
         interaction = null
+        agentActivity.value = null
         ended(current, reason)
-        val event = guarded(current.trigger.correlationId) { definition.intentFallback?.invoke(current.event, error) }
+        val event = finished(current, reason) { definition.intentFallback?.invoke(current.event, error) }
         if (event != null) apply(event, current.trigger.correlationId, UpdateSource.EVENT)
     }
 
@@ -522,10 +562,23 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         }
     }
 
+    /** What the screen says about how an interaction ended: its loop hook for model-driven ones, else the old hooks. */
+    private fun finished(current: Interaction<E>, reason: LoopEndReason, otherwise: () -> E?): E? {
+        val hook = definition.agentLoopEnded
+        return guarded(current.trigger.correlationId) {
+            if (hook != null && current.kind != StrategyKind.DETERMINISTIC) {
+                hook(current.event, AgentLoopOutcome(reason, current.step + 1, current.mutations))
+            } else {
+                otherwise()
+            }
+        }
+    }
+
     private fun complete(current: Interaction<E>, reason: LoopEndReason = LoopEndReason.DONE) {
         interaction = null
+        agentActivity.value = null
         ended(current, reason)
-        val event = guarded(current.trigger.correlationId) { definition.intentCompleted?.invoke(current.event) }
+        val event = finished(current, reason) { definition.intentCompleted?.invoke(current.event) }
         if (event != null) apply(event, current.trigger.correlationId, UpdateSource.EVENT)
     }
 
@@ -533,11 +586,12 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         val current = interaction ?: return
         current.job?.cancel()
         interaction = null
+        agentActivity.value = null
         ended(current, reason)
         val correlationId = current.trigger.correlationId
         environment.record { TelemetryEvent.Cancelled(it, correlationId, CancellationScope.UI) }
         val error = ADARError.OperationCancelled(correlationId, CancellationScope.UI)
-        val event = guarded(correlationId) { definition.intentFallback?.invoke(current.event, error) }
+        val event = finished(current, reason) { definition.intentFallback?.invoke(current.event, error) }
         if (event != null) apply(event, correlationId, UpdateSource.EVENT)
     }
 
@@ -551,7 +605,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         if (current.awaiting.isNotEmpty()) return
         val now = environment.clock.nowMillis()
         if (current.stepReadOnly) current.activeMillis += (now - current.dispatchedAt).coerceAtLeast(0)
-        val limits = intents.loop
+        val limits = limits(current)
         when {
             current.kind == StrategyKind.DETERMINISTIC -> complete(current)
             current.history.any { it.step == current.step && it.status in USER_REFUSED } ->

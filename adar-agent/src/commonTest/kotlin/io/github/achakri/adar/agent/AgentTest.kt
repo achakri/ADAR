@@ -13,6 +13,7 @@ import io.github.achakri.adar.contracts.CloudPolicy
 import io.github.achakri.adar.contracts.Connectivity
 import io.github.achakri.adar.contracts.DataClassification
 import io.github.achakri.adar.contracts.DestinationKey
+import io.github.achakri.adar.contracts.ExperimentalADARLoop
 import io.github.achakri.adar.contracts.EventClass
 import io.github.achakri.adar.contracts.IntentComplexity
 import io.github.achakri.adar.contracts.SideEffect
@@ -98,11 +99,13 @@ private fun model(first: String) = MockInferenceProvider { request ->
     )
 }
 
+@OptIn(ExperimentalADARLoop::class)
 private fun run(
     local: MockInferenceProvider?,
     cloud: MockInferenceProvider? = null,
     complexity: IntentComplexity = IntentComplexity.SIMPLE,
     text: String = "find milk",
+    loop: Boolean = false,
     check: suspend ADARTestScope.(ChatState) -> Unit,
 ) {
     val screen = chat(complexity)
@@ -120,6 +123,7 @@ private fun run(
             localProvider = local
             cloudProvider = cloud
             cloudPolicy = CloudPolicy(enabled = true)
+            if (loop) behavior = Behavior.BOUNDED_LOOP
         }
     }) {
         ADARPlatformBridge(runtime).connectivity(Connectivity.ONLINE)
@@ -204,6 +208,42 @@ class AgentTest {
         run(local = null, cloud = model(invoke("search.run", term = "sky"))) { assertEquals("found sky", it.found) }
         val slow = MockInferenceProvider { delay(60.seconds); error("unreachable") }
         run(slow) { assertEquals("ExecutionTimeout", it.error) }
+    }
+
+    @Test
+    fun aLoopUsesItsOwnInstructionsAndTellsTheModelSoAndHidesResults() {
+        val local = model(invoke("search.run"))
+        run(local, loop = true) { state ->
+            assertEquals("found milk", state.found)
+            val first = local.requests[0]
+            val second = local.requests[1]
+            assertEquals("adar.loop", first.templateId)
+            assertContains(first.instructions, "DECLINED")
+            assertContains(second.input.toString(), "\"loop\":true")
+            // The search has no view for a model, so step 2 hears only that it worked.
+            val history = second.input["history"].toString()
+            assertContains(history, "\"status\":\"OK\"")
+            assertTrue("found milk" !in history && "untrusted" !in history, history)
+        }
+        val reactive = model(invoke("search.run"))
+        run(reactive) {
+            assertEquals("adar.plan", reactive.requests[0].templateId)
+            assertContains(reactive.requests[1].input["history"].toString(), "found milk")
+        }
+    }
+
+    @Test
+    fun aLoopKeepsTheModelThatAnsweredTheFirstStep() {
+        // Unsure on the device, so the cloud answers step one. A reactive follow-up asks the device first
+        // again; a loop stays with the cloud.
+        fun count(loop: Boolean): Pair<Int, Int> {
+            val local = model(invoke("search.run", 0.2, "local"))
+            val cloud = model(invoke("search.run", 0.9, "cloud"))
+            run(local, cloud, IntentComplexity.AMBIGUOUS, loop = loop) { assertEquals("found cloud", it.found) }
+            return local.requests.size to cloud.requests.size
+        }
+        assertEquals(2 to 1, count(loop = false))
+        assertEquals(1 to 2, count(loop = true))
     }
 
     @Test

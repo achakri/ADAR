@@ -5,6 +5,7 @@ package io.github.achakri.adar.runtime
 import io.github.achakri.adar.contracts.ADARAppEffect
 import io.github.achakri.adar.contracts.ADARScreenEvent
 import io.github.achakri.adar.contracts.ADARScreenState
+import io.github.achakri.adar.contracts.ExperimentalADARLoop
 import io.github.achakri.adar.contracts.ScreenLifecycle
 import io.github.achakri.adar.runtime.internal.ScreenInstance
 import kotlinx.coroutines.flow.Flow
@@ -37,11 +38,25 @@ public class ADARScreen<S : ADARScreenState, E : ADARScreenEvent> internal const
 
     public val isActive: Boolean get() = instance.isActive
 
+    /**
+     * What a running agent loop is doing, for a progress row and a Cancel button; null when none runs. Holds no
+     * text from a model. Only published when loop limits are configured (ADR-0024).
+     */
+    @ExperimentalADARLoop
+    public val agentActivity: StateFlow<AgentActivity?> = instance.agentActivity.asStateFlow()
+
     /** Queues an event in order without suspending and returns its correlation id. */
     public fun send(event: E): String = instance.send(event, null)
 
     public fun send(event: E, correlationId: String) {
         instance.send(event, correlationId)
+    }
+
+    /** For non-coroutine platforms: [onActivity] is called with the loop's progress, and with null when it ends. */
+    @ExperimentalADARLoop
+    public fun watchAgentActivity(onActivity: (AgentActivity?) -> Unit): ADARSubscription {
+        val job = instance.mainScope.launch { agentActivity.collect(onActivity) }
+        return ADARSubscription { job.cancel() }
     }
 
     public fun cancel(correlationId: String) {

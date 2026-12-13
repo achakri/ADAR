@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalADARLoop::class)
+
 package io.github.achakri.adar.agent
 
 import io.github.achakri.adar.context.ContextBudget
@@ -6,6 +8,8 @@ import io.github.achakri.adar.context.InferenceTarget
 import io.github.achakri.adar.contracts.ADARContext
 import io.github.achakri.adar.contracts.ADAREventEnvelope
 import io.github.achakri.adar.contracts.ADARExtensionApi
+import io.github.achakri.adar.contracts.ExperimentalADARLoop
+import io.github.achakri.adar.runtime.AgentLoopLimits
 import io.github.achakri.adar.contracts.CloudPolicy
 import io.github.achakri.adar.contracts.ExecutionResult
 import io.github.achakri.adar.contracts.ExecutionStrategy
@@ -82,13 +86,30 @@ public class HybridAgentStrategy(
 /** Which models `intelligence { }` sets up. [DETERMINISTIC] sets up none. */
 public enum class ExecutionMode { DETERMINISTIC, LOCAL, CLOUD, HYBRID }
 
-/** v1 has no autonomous loops: the agent only reacts. */
-public enum class Behavior { REACTIVE }
+/**
+ * [REACTIVE]: the model's answer to one request may be followed up a few times, as before.
+ * [BOUNDED_LOOP]: the model plans step by step within limits the runtime enforces, and every change it
+ * proposes is confirmed (ADR-0024). Experimental, and it has had no human security review.
+ */
+public enum class Behavior {
+    REACTIVE,
+
+    @ExperimentalADARLoop
+    BOUNDED_LOOP,
+}
 
 /** Settings of `intelligence { }`. */
 public class IntelligenceBuilder internal constructor() {
     public var executionMode: ExecutionMode = ExecutionMode.DETERMINISTIC
     public var behavior: Behavior = Behavior.REACTIVE
+
+    /** Limits of a [Behavior.BOUNDED_LOOP] on a cloud model. */
+    @ExperimentalADARLoop
+    public var loopLimits: AgentLoopLimits = AgentLoopLimits()
+
+    /** Limits when the loop runs on the device's own model, whose context is small. */
+    @ExperimentalADARLoop
+    public var localLoopLimits: AgentLoopLimits = AgentLoopLimits.OnDevice
     public var localProvider: LocalInferenceProvider? = null
     public var cloudProvider: CloudInferenceProvider? = null
     public var cloudPolicy: CloudPolicy = CloudPolicy()
@@ -112,6 +133,9 @@ public fun ADARConfigBuilder.intelligence(configure: IntelligenceBuilder.() -> U
     check(!needsLocal || local != null) { "$mode requires a localProvider" }
     check(!needsCloud || cloud != null) { "$mode requires a cloudProvider" }
 
+    if (settings.behavior == Behavior.BOUNDED_LOOP) {
+        this.limits = this.limits.copy(agentLoop = settings.loopLimits, localAgentLoop = settings.localLoopLimits)
+    }
     routing = RoutingConfig(
         cloudPolicy = settings.cloudPolicy,
         deviceTier = routing.deviceTier,

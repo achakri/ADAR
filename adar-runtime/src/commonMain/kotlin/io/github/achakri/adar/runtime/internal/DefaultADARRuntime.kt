@@ -191,6 +191,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         // Without loop limits, the reactive behaviour keeps its step count and gains the time budgets (ADR-0024).
         config.limits.agentLoop ?: AgentLoopLimits(maxSteps = config.limits.maxAgentSteps.coerceIn(1, AgentLoopLimits.MAX_STEPS)),
         loopMode = config.limits.agentLoop != null,
+        localLoop = config.limits.localAgentLoop,
         surroundings = { surroundings() },
         checkDestination = { coordinator.validate(it, NavigationOrigin.AGENT, sessionFlow.value) },
     )
@@ -321,6 +322,10 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
     fun postConfirmation(confirmationId: String, approved: Boolean, allowForSession: Boolean = false) {
         recorder.record { RecordedEntry.Confirmation(approved, allowForSession) }
         executor.resolveConfirmation(confirmationId, approved, allowForSession)
+    }
+
+    fun postCancel(correlationId: String) {
+        inbox.trySend(AppMessage.Cancel(correlationId))
     }
 
     fun postDeepLink(uri: String) {

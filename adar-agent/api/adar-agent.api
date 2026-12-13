@@ -33,6 +33,7 @@ public final class io/github/achakri/adar/agent/ApplicationAgent {
 }
 
 public final class io/github/achakri/adar/agent/Behavior : java/lang/Enum {
+	public static final field BOUNDED_LOOP Lio/github/achakri/adar/agent/Behavior;
 	public static final field REACTIVE Lio/github/achakri/adar/agent/Behavior;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/agent/Behavior;
@@ -71,8 +72,10 @@ public final class io/github/achakri/adar/agent/IntelligenceBuilder {
 	public final fun getContextBudget ()Lio/github/achakri/adar/context/ContextBudget;
 	public final fun getEscalationThreshold ()D
 	public final fun getExecutionMode ()Lio/github/achakri/adar/agent/ExecutionMode;
+	public final fun getLocalLoopLimits ()Lio/github/achakri/adar/runtime/AgentLoopLimits;
 	public final fun getLocalProvider ()Lio/github/achakri/adar/inference/LocalInferenceProvider;
 	public final fun getLocalTimeout-FghU774 ()Lkotlin/time/Duration;
+	public final fun getLoopLimits ()Lio/github/achakri/adar/runtime/AgentLoopLimits;
 	public final fun getTemplates ()Lio/github/achakri/adar/agent/PromptTemplates;
 	public final fun setBehavior (Lio/github/achakri/adar/agent/Behavior;)V
 	public final fun setCloudPolicy (Lio/github/achakri/adar/contracts/CloudPolicy;)V
@@ -80,8 +83,10 @@ public final class io/github/achakri/adar/agent/IntelligenceBuilder {
 	public final fun setContextBudget (Lio/github/achakri/adar/context/ContextBudget;)V
 	public final fun setEscalationThreshold (D)V
 	public final fun setExecutionMode (Lio/github/achakri/adar/agent/ExecutionMode;)V
+	public final fun setLocalLoopLimits (Lio/github/achakri/adar/runtime/AgentLoopLimits;)V
 	public final fun setLocalProvider (Lio/github/achakri/adar/inference/LocalInferenceProvider;)V
 	public final fun setLocalTimeout-BwNAW2A (Lkotlin/time/Duration;)V
+	public final fun setLoopLimits (Lio/github/achakri/adar/runtime/AgentLoopLimits;)V
 	public final fun setTemplates (Lio/github/achakri/adar/agent/PromptTemplates;)V
 }
 
@@ -111,7 +116,9 @@ public final class io/github/achakri/adar/agent/PromptTemplate {
 
 public final class io/github/achakri/adar/agent/PromptTemplates {
 	public static final field Companion Lio/github/achakri/adar/agent/PromptTemplates$Companion;
-	public fun <init> (Lio/github/achakri/adar/agent/PromptTemplate;)V
+	public fun <init> (Lio/github/achakri/adar/agent/PromptTemplate;Lio/github/achakri/adar/agent/PromptTemplate;)V
+	public synthetic fun <init> (Lio/github/achakri/adar/agent/PromptTemplate;Lio/github/achakri/adar/agent/PromptTemplate;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getLoop ()Lio/github/achakri/adar/agent/PromptTemplate;
 	public final fun getPlan ()Lio/github/achakri/adar/agent/PromptTemplate;
 }
 

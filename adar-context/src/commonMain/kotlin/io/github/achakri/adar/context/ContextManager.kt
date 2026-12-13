@@ -28,6 +28,9 @@ public data class ContextBudget(
     /** In a bounded loop: one result's projection, and all of them together. Larger ones are left out. */
     val maxResultChars: Int = 1_200,
     val maxResultsChars: Int = 3_000,
+    /** The same caps for the device's own model, whose context is far smaller. */
+    val maxLocalResultChars: Int = 400,
+    val maxLocalResultsChars: Int = 800,
 )
 
 /** The sanitized context for one model request. */
@@ -79,7 +82,7 @@ public class ContextManager(
                 put("untrusted", clean(it.state, it.stateSchema))
             }
         }
-        val history = if (interaction.loop) loopHistory(interaction, ::clean) { truncated = true } else buildJsonArray {
+        val history = if (interaction.loop) loopHistory(interaction, target, ::clean) { truncated = true } else buildJsonArray {
             val recent = interaction.priorSteps.takeLast(budget.maxPriorSteps)
             if (recent.size < interaction.priorSteps.size) truncated = true
             recent.forEach { step ->
@@ -99,6 +102,7 @@ public class ContextManager(
         fun assemble(includeHistory: Boolean, includeScreen: Boolean) = buildJsonObject {
             put("application", application)
             put("step", interaction.step)
+            if (interaction.loop) put("loop", true)
             put("trigger", trigger)
             if (includeScreen && screen != null) put("screen", screen)
             if (includeHistory && history.isNotEmpty()) put("history", history)
@@ -120,9 +124,12 @@ public class ContextManager(
      */
     private fun loopHistory(
         interaction: InteractionContext,
+        target: InferenceTarget,
         clean: (JsonElement, SerialDescriptor) -> JsonElement,
         onTruncate: () -> Unit,
     ): JsonArray {
+        val maxOne = if (target == InferenceTarget.LOCAL) budget.maxLocalResultChars else budget.maxResultChars
+        val maxAll = if (target == InferenceTarget.LOCAL) budget.maxLocalResultsChars else budget.maxResultsChars
         val recent = interaction.priorSteps.takeLast(budget.maxPriorSteps)
         if (recent.size < interaction.priorSteps.size) onTruncate()
         var used = 0
@@ -138,7 +145,7 @@ public class ContextManager(
                 if (result != null && schema != null) {
                     val view = clean(result, schema)
                     val size = view.toString().length
-                    if (size <= budget.maxResultChars && used + size <= budget.maxResultsChars) {
+                    if (size <= maxOne && used + size <= maxAll) {
                         used += size
                         put("untrusted", view)
                     } else {

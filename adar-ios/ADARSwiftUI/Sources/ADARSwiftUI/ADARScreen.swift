@@ -19,9 +19,13 @@ public final class ADARScreen<State: AnyObject, Event: AnyObject>: ObservableObj
     /// One-off interactions not yet handled. Consume them with `.adarEffects(_:perform:)`.
     @Published public private(set) var pendingEffects: [AnyObject] = []
 
+    /// What a running agent loop is doing, or nil. Set it up with `observeAgentActivity(_:)`.
+    @Published public private(set) var agentActivity: AnyObject?
+
     private let sendEvent: (Event) -> Void
     private let report: (ADARScreenPhase) -> Void
     private var subscription: Subscription?
+    private var activitySubscription: Subscription?
 
     public init(
         initial: State,
@@ -37,6 +41,14 @@ public final class ADARScreen<State: AnyObject, Event: AnyObject>: ObservableObj
             { [weak self] next in self?.state = next },
             { [weak self] effect in self?.enqueue(effect) }
         ))
+    }
+
+    /// Starts publishing the loop's progress as `agentActivity`. The closure is the runtime's
+    /// `watchAgentActivity`; it returns how to stop. Calling this again replaces the first.
+    public func observeAgentActivity(
+        _ watch: (_ onActivity: @escaping @MainActor (AnyObject?) -> Void) -> (() -> Void)
+    ) {
+        activitySubscription = Subscription(watch { [weak self] activity in self?.agentActivity = activity })
     }
 
     private func enqueue(_ effect: AnyObject) {

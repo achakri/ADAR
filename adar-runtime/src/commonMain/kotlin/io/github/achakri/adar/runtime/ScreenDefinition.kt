@@ -1,5 +1,6 @@
 package io.github.achakri.adar.runtime
 
+import io.github.achakri.adar.contracts.ExperimentalADARLoop
 import io.github.achakri.adar.contracts.SchemaMigration
 import kotlinx.serialization.json.JsonElement
 import io.github.achakri.adar.contracts.ADARError
@@ -40,6 +41,7 @@ public class ScreenDefinition<P, S : ADARScreenState, E : ADARScreenEvent> inter
     internal val agentEvents: Map<String, SerialDescriptor>,
     internal val intentFallback: ((E, ADARError) -> E?)?,
     internal val intentCompleted: ((E) -> E?)?,
+    internal val agentLoopEnded: ((E, AgentLoopOutcome) -> E?)?,
     internal val streamMappers: Map<String, (StreamUpdate<Any?>) -> E?>,
 ) {
     init {
@@ -106,6 +108,7 @@ public class ScreenBuilder<P, S : ADARScreenState, E : ADARScreenEvent> internal
     private val agentEvents = mutableMapOf<String, SerialDescriptor>()
     private var intentFallback: ((E, ADARError) -> E?)? = null
     private var intentCompleted: ((E) -> E?)? = null
+    private var agentLoopEnded: ((E, AgentLoopOutcome) -> E?)? = null
 
     /** Whether a proposal may navigate here. */
     public var agentExposed: Boolean = false
@@ -131,6 +134,15 @@ public class ScreenBuilder<P, S : ADARScreenState, E : ADARScreenEvent> internal
     /** Called once an intent's work has finished, for example to stop a progress indicator. */
     public fun intentCompleted(map: (event: E) -> E?) {
         intentCompleted = map
+    }
+
+    /**
+     * Called when a model-driven interaction ends, with how it ended. When set, it replaces [intentCompleted]
+     * and [intentFallback] for those interactions, so the screen writes what the user reads, not the model.
+     */
+    @ExperimentalADARLoop
+    public fun onAgentLoopEnded(map: (event: E, outcome: AgentLoopOutcome) -> E?) {
+        agentLoopEnded = map
     }
 
     public fun initialState(factory: (params: P) -> S) {
@@ -174,7 +186,7 @@ public class ScreenBuilder<P, S : ADARScreenState, E : ADARScreenEvent> internal
         checkNotNull(reducer) { "Screen '${destination.id}' needs a reducer { }" },
         resultMappers.toMap(), lifecycleMapper, validator, persistState,
         agentExposed, agentDescription, classifier, agentEvents.toMap(), intentFallback, intentCompleted,
-        streamMappers.toMap(),
+        agentLoopEnded, streamMappers.toMap(),
     )
 }
 

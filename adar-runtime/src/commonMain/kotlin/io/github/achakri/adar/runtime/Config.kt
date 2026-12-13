@@ -53,6 +53,9 @@ public data class RuntimeLimits(
     /** Limits of the bounded agent loop (ADR-0024). `null` keeps the reactive behaviour above. */
     @property:ExperimentalADARLoop
     val agentLoop: AgentLoopLimits? = null,
+    /** The limits of a loop that runs on the device's own model. `null` uses [agentLoop]. */
+    @property:ExperimentalADARLoop
+    val localAgentLoop: AgentLoopLimits? = null,
 )
 
 /** The configuration block of `ADAR.create { }`. */

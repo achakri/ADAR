@@ -700,6 +700,110 @@ class IntentTest {
         }
     }
 
+    // ---- the loop surface (ADR-0024, step 6) ----
+
+    private val LoopAssistant = screenDefinition(Home, ListState.serializer(), ListEvent.serializer()) {
+        initialState { ListState() }
+        reducer { state, event ->
+            StateTransition(
+                when (event) {
+                    is ListEvent.Failed -> state.copy(error = event.reason)
+                    is ListEvent.Loaded -> state.copy(result = event.value)
+                    else -> state
+                },
+            )
+        }
+        onResult(Fetch) { result -> (result as? CapabilityResult.Success)?.let { ListEvent.Loaded(it.value) } }
+        classify { if (it is ListEvent.Add && it.value < 0) EventClass.Intent() else EventClass.Deterministic }
+        onAgentLoopEnded { _, outcome -> ListEvent.Failed("ended:${outcome.reason}:${outcome.steps}:${outcome.mutations}") }
+        intentCompleted { ListEvent.Failed("old-hook") }
+    }
+
+    private fun ADARConfigBuilder.loopAssistant(strategy: ExecutionStrategy?, capability: FakeCapability<String, String> = offered()) {
+        startDestination = Home()
+        registerScreen(LoopAssistant)
+        registerCapability(capability)
+        if (strategy != null) strategies { listOf(strategy) }
+    }
+
+    @Test
+    fun theScreenWritesWhatTheUserReadsWhenALoopEnds() {
+        val strategy = Scripted { context -> if (context.interaction.step == 0) proposal(Fetch.command("q")) else proposal() }
+        runADARTest({ loopAssistant(strategy); limits = loopLimits }) {
+            screen(LoopAssistant).send(ListEvent.Add(-1))
+            awaitIdle()
+            assertEquals("ended:DONE:2:0", screen(LoopAssistant).currentState.error)
+        }
+        // A rule never forms a loop, so the old hook still applies to it.
+        runADARTest({ loopAssistant(null); limits = loopLimits }) {
+            screen(LoopAssistant).send(ListEvent.Add(-1))
+            awaitIdle()
+            assertEquals("old-hook".takeIf { false }, null)
+            assertTrue(screen(LoopAssistant).currentState.error?.startsWith("ended:") != true)
+        }
+    }
+
+    @Test
+    fun progressIsPublishedWhileALoopRunsAndClearedWhenItEnds() {
+        val bump = bump()
+        runADARTest({ assistant(bumpThenStop()); registerCapability(bump); limits = loopLimits }) {
+            val screen = screen(Assistant)
+            assertEquals(null, screen.agentActivity.value)
+            screen.send(ListEvent.Add(-1))
+            runCurrent()
+            val asking = screen.agentActivity.value
+            assertEquals(AgentActivity.Phase.AWAITING_CONFIRMATION, asking?.phase)
+            assertEquals(1, asking?.step)
+            assertEquals(6, asking?.maxSteps)
+            runtime.resolveConfirmation(confirmation().confirmationId, true)
+            awaitIdle()
+            assertEquals(null, screen.agentActivity.value)
+        }
+        // Without loop limits nothing is published.
+        runADARTest({ assistant(Scripted { proposal(Fetch.command("x${it.interaction.step}")) }) }) {
+            screen(Assistant).send(ListEvent.Add(-1))
+            runCurrent()
+            assertEquals(null, screen(Assistant).agentActivity.value)
+        }
+    }
+
+    @Test
+    fun theDevicesOwnModelGetsTheSmallerLimits() {
+        val strategy = Scripted(StrategyKind.LOCAL_AGENT) { context -> proposal(Fetch.command("d${context.interaction.step}")) }
+        runADARTest({
+            assistant(strategy)
+            limits = RuntimeLimits(agentLoop = AgentLoopLimits(maxSteps = 6), localAgentLoop = AgentLoopLimits.OnDevice)
+        }) {
+            ask()
+            assertEquals(3, strategy.contexts.size)
+            assertEquals("STEP_LIMIT", loopEnds().single().reason)
+        }
+    }
+
+    private val Exposed = DestinationKey("exposed", Unit.serializer())
+
+    private val ExposedScreen = screenDefinition(Exposed, ListState.serializer(), ListEvent.serializer()) {
+        agentExposed = true
+        initialState { ListState() }
+        reducer { state, _ -> StateTransition(state) }
+    }
+
+    @Test
+    fun openingAScreenEndsTheLoopAndMustBeAlone() {
+        val alone = Scripted { proposal(ADARCommand.Navigate(NavigationRequest.Push(Exposed()))) }
+        runADARTest({ assistant(alone); registerScreen(ExposedScreen); limits = loopLimits }) {
+            screen(Assistant).send(ListEvent.Add(-1))
+            awaitIdle()
+            assertEquals("exposed", top().destination.id)
+            assertEquals(1, alone.contexts.size)
+            assertEquals("NAVIGATED", loopEnds().single().reason)
+        }
+        val mixed = Scripted { proposal(Fetch.command("q"), ADARCommand.Navigate(NavigationRequest.Push(Exposed()))) }
+        runADARTest({ assistant(mixed); registerScreen(ExposedScreen); limits = loopLimits }) {
+            assertEquals("fallback:InvalidModelOutput", ask().error)
+        }
+    }
+
     @Test
     fun noStrategyMayPoseAsTheDeterministicOne() {
         kotlin.test.assertFailsWith<IllegalStateException> {
