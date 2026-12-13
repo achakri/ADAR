@@ -23,6 +23,9 @@ Android apps use the JVM variant of the Kotlin modules.
 
 `./gradlew clean` deletes `build/repo`. Copy it elsewhere to keep a version.
 
+For a local pre-release that is never uploaded, pass `-PadarVersion=0.2.1-appscoped.1` (overrides the catalog version
+for every module), then use `build/repo` as a local Maven folder.
+
 To upload a new version, change `adar` in `gradle/libs.versions.toml`, then:
 
 ```bash

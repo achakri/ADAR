@@ -61,6 +61,9 @@ public class ScreenDefinition<P, S : ADARScreenState, E : ADARScreenEvent> inter
         return handle as ADARScreen<S, E>
     }
 
+    /** Handle of this screen's single instance when it was registered with `registerAppScreen`. */
+    public fun attachAppScoped(runtime: ADARApplicationRuntime): ADARScreen<S, E> = attach(runtime, screenId)
+
     /**
      * Like [attach], but null when the instance no longer exists. A UI can ask for a screen that was
      * popped before it first rendered; Swift cannot catch the exception [attach] would throw.

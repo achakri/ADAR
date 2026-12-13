@@ -9,7 +9,8 @@ plugins {
 val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 group = "io.github.achakri"
-version = catalog.findVersion("adar").get().requiredVersion
+// -PadarVersion=... builds a pre-release locally (docs/PUBLISHING.md) without editing the catalog.
+version = providers.gradleProperty("adarVersion").orNull ?: catalog.findVersion("adar").get().requiredVersion
 
 // SDK modules are published; samples are not. See docs/PUBLISHING.md.
 if (project.name.startsWith("adar-")) {

@@ -51,6 +51,17 @@ public data class RuntimeLimits(
     val maxActiveStreams: Int = 16,
 )
 
+/** What happens to an app-scoped screen when the signed-in user changes (sign-out, or another user signs in). */
+public enum class OnSubjectChange {
+    /** The instance is disposed (state, timers and streams) and re-created from `initialState`. The default. */
+    RESET,
+
+    /** The instance continues untouched; its streams are re-authorized against the new session. */
+    KEEP,
+}
+
+internal class AppScreenRegistration(val definition: ScreenDefinition<Unit, *, *>, val onSubjectChange: OnSubjectChange)
+
 /** The configuration block of `ADAR.create { }`. */
 public class ADARConfigBuilder internal constructor() {
     public lateinit var applicationId: String
@@ -78,6 +89,7 @@ public class ADARConfigBuilder internal constructor() {
     public var strictMode: Boolean = false
 
     internal val screens = mutableListOf<ScreenDefinition<*, *, *>>()
+    internal val appScreens = mutableListOf<AppScreenRegistration>()
     internal val capabilities = mutableListOf<Capability<*, *>>()
     internal val streams = mutableListOf<StreamCapability<*, *>>()
     internal var streamOverride: ((StreamCapability<*, *>) -> StreamCapability<*, *>)? = null
@@ -140,6 +152,22 @@ public class ADARConfigBuilder internal constructor() {
         screens += definition
     }
 
+    /**
+     * Registers an app-scoped screen: exactly one instance per runtime, created by `start()`, never on the
+     * back stack and never popped. Its instance id is its screen id (`definition.screenId`), so
+     * `definition.attach(runtime, definition.screenId)` or [ScreenDefinition.attachAppScoped] gives the handle,
+     * and `runtime.dispatch` routes to it by that id. Its `WHILE_VISIBLE` streams run while the app is in the
+     * foreground. It cannot be navigated to, must be open to anyone (`access` stays `None`; its capabilities
+     * are still authorized) and its id must differ from every other screen's.
+     * [onSubjectChange] decides what a change of signed-in user does to it.
+     */
+    public fun registerAppScreen(
+        definition: ScreenDefinition<Unit, *, *>,
+        onSubjectChange: OnSubjectChange = OnSubjectChange.RESET,
+    ) {
+        appScreens += AppScreenRegistration(definition, onSubjectChange)
+    }
+
     public fun registerCapability(capability: Capability<*, *>) {
         capabilities += capability
     }
@@ -158,6 +186,13 @@ public class ADARConfigBuilder internal constructor() {
         check(::startDestination.isInitialized) { "startDestination is required" }
         val duplicates = screens.groupBy { it.screenId }.filterValues { it.size > 1 }.keys
         check(duplicates.isEmpty()) { "Duplicate screen ids: $duplicates" }
+        val appIds = appScreens.map { it.definition.screenId }
+        check(appIds.distinct().size == appIds.size && appIds.none { id -> screens.any { it.screenId == id } }) {
+            "App-scoped screen ids must be unique and differ from every other screen's: $appIds"
+        }
+        check(appScreens.all { it.definition.access == AccessRequirement.None }) {
+            "App-scoped screens must be open to anyone (access = None)"
+        }
         check(screens.any { it.screenId == startDestination.id }) {
             "startDestination '${startDestination.id}' has no registered screen"
         }

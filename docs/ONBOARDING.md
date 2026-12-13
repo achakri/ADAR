@@ -60,6 +60,37 @@ To navigate, return `ADARCommand.Navigate(NavigationRequest.Push(...))` from a r
 - Set `unauthenticatedDestination` and a `sessionProvider`. Signing out or switching user discards every screen.
 - To survive process death, set `persistState = true`, mark in-flight flags `@Transient`, store `bridge.saveState()` and pass it back as `restoredState`.
 
+## App-scoped screens
+
+A screen lives only as long as its back-stack entry. Work that must outlive navigation (an upload queue, a
+sync loop, a timer) is registered as an **app-scoped screen**: an ordinary `screenDefinition` with
+`DestinationKey<Unit>`, registered once.
+
+```kotlin
+registerAppScreen(UploadQueueScreen)                                  // default: onSubjectChange = RESET
+registerAppScreen(PlayerScreen, onSubjectChange = OnSubjectChange.KEEP)
+
+val queue = UploadQueueScreen.attachAppScoped(runtime)                // or attach(runtime, UploadQueueScreen.screenId)
+queue.state; queue.send(UploadEvent.Enqueue(file)); queue.watch(onState, onEffect)
+runtime.dispatch(envelope.copy(route = "upload-queue"))               // route = screen id
+```
+
+- Exactly one instance per runtime, created by `start()` (before the first screen), disposed by `shutdown()`.
+- Its instance id is its screen id. It is not on the back stack, cannot be navigated to, and is untouched by
+  `Pop`, `ResetTo` and the reset to the start destination.
+- Reducer, `onResult`, `onStream`, validation, `@Classified` redaction, recording and replay work as for any screen
+  (its recording `Screen` entries come first, before the start destination's). It has no `onLifecycle`
+  callbacks; its `WHILE_VISIBLE` streams run while the app is in the foreground, `WHILE_ALIVE` ones always.
+- `persistState = true` includes it in `saveState()`; it is restored only for the user who saved it.
+- `access` must stay `None`; its capabilities and streams are still authorized per call.
+- Sign-out or a change of user (the same condition that resets ordinary screens to the start destination):
+  - `RESET` (default): disposed (state, in-flight reads, streams, timers stop) and re-created from `initialState`.
+    Handles from before the change report `isActive == false`; call `attachAppScoped` again.
+  - `KEEP`: unchanged, streams are re-authorized for the new session, and its commands run for the new user.
+    Do not keep per-user data in a `KEEP` screen.
+- Its id must differ from every other screen's id.
+- In `runADARTest`, never leave an endless timer running: the harness advances until idle after your test.
+
 ## Live data
 
 A screen observes a `StreamCapability` by returning `streams` from its reducer. See

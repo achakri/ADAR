@@ -47,6 +47,8 @@ import io.github.achakri.adar.observability.filtered
 import io.github.achakri.adar.runtime.ADARApplicationRuntime
 import io.github.achakri.adar.runtime.ADARConfigBuilder
 import io.github.achakri.adar.runtime.ADARScreen
+import io.github.achakri.adar.runtime.AppScreenRegistration
+import io.github.achakri.adar.runtime.OnSubjectChange
 import io.github.achakri.adar.runtime.ScreenDefinition
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -86,6 +88,8 @@ private data class SavedState(
     val subject: String?,
     val backStack: List<BackStackEntry>,
     val screens: Map<String, SavedScreen>,
+    /** App-scoped screens by screen id. Absent in states saved before they existed. */
+    val appScreens: Map<String, SavedScreen> = emptyMap(),
 )
 
 private const val MAX_SAVED_STATE_CHARS = 256 * 1024
@@ -94,6 +98,7 @@ private fun ADARSession.subject(): String? = (this as? ADARSession.Authenticated
 
 internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARApplicationRuntime {
     private val definitions: Map<String, ScreenDefinition<*, *, *>> = config.screens.associateBy { it.screenId }
+    private val appScreens = config.appScreens.associateBy { it.definition.screenId }
     private val sessionFlow = config.sessionProvider.session()
 
     private val handler = CoroutineExceptionHandler { _, _ ->
@@ -221,8 +226,11 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         session = sessionFlow.value
         screensBelongTo.value = session.subject()
         publish { it.copy(session = session) }
+        val saved = decodeSaved()
+        // App-scoped screens come first, so replays can match instances by creation order.
+        createAppScreens(saved)
         // Applied before the lane starts, so the first screen exists when start() returns.
-        if (!restore()) {
+        if (!restore(saved)) {
             val fallback = config.unauthenticatedDestination
             val start = if (
                 fallback != null &&
@@ -316,12 +324,17 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         val switching = screensBelongTo.value != null && screensBelongTo.value != sessionFlow.value.subject()
         val stack = if (switching) emptyList() else state.value.navigation.backStack
         val screens = stack.mapNotNull { entry -> instances.value[entry.instanceId]?.let { persisted(it) } }.toMap()
-        val saved = SavedState(sessionFlow.value.subject(), stack, screens)
+        // A user switch not yet dealt with: only screens that survive it are saved.
+        val appStates = appScreens.values
+            .filter { !switching || it.onSubjectChange == OnSubjectChange.KEEP }
+            .mapNotNull { instances.value[it.definition.screenId]?.let { instance -> persisted(instance) } }
+            .associate { (_, screen) -> screen.screenId to screen }
+        val saved = SavedState(sessionFlow.value.subject(), stack, screens, appStates)
         val encoded = ADARProtocol.json.encodeToString(SavedState.serializer(), saved)
         return if (encoded.length <= MAX_SAVED_STATE_CHARS) {
             encoded
         } else {
-            ADARProtocol.json.encodeToString(SavedState.serializer(), saved.copy(screens = emptyMap()))
+            ADARProtocol.json.encodeToString(SavedState.serializer(), saved.copy(screens = emptyMap(), appScreens = emptyMap()))
         }
     }
 
@@ -332,14 +345,36 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         return instance.instanceId to SavedScreen(definition.screenId, definition.stateSchemaVersion, encoded)
     }
 
-    /** All or nothing: any entry the current session may not see means a normal start. */
-    private fun restore(): Boolean {
-        val encoded = config.restoredState ?: return false
-        val saved = try {
+    private fun decodeSaved(): SavedState? {
+        val encoded = config.restoredState ?: return null
+        return try {
             ADARProtocol.json.decodeFromString(SavedState.serializer(), encoded)
         } catch (e: IllegalArgumentException) { // includes SerializationException
-            return false
+            null
         }
+    }
+
+    /** Never restored for another user than the one who saved them. */
+    private fun createAppScreens(saved: SavedState?) {
+        val restorable = saved?.takeIf { it.subject == session.subject() }?.appScreens.orEmpty()
+        val created = appScreens.values.mapNotNull { createApp(it, restorable[it.definition.screenId]) }
+        instances.update { map -> map + created.associateBy { it.instanceId } }
+    }
+
+    private fun createApp(registration: io.github.achakri.adar.runtime.AppScreenRegistration, saved: SavedScreen?) = try {
+        buildApp(registration, registration.definition, saved)
+    } catch (e: Exception) {
+        val id = registration.definition.screenId
+        environment.record {
+            TelemetryEvent.ExecutionFailed(it, null, ADARError.SchemaValidationFailed(id, "initialState threw"))
+        }
+        environment.programmingError("initialState of '$id' threw", e)
+        null
+    }
+
+    /** All or nothing: any entry the current session may not see means a normal start. */
+    private fun restore(saved: SavedState?): Boolean {
+        if (saved == null) return false
         val allowed = saved.subject == session.subject() && saved.backStack.isNotEmpty() &&
             saved.backStack.all { coordinator.validate(it.destination, NavigationOrigin.SYSTEM, session) == null }
         if (!allowed) return false
@@ -348,7 +383,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
             created.forEach { it.dispose() }
             return false
         }
-        instances.value = created.associateBy { it.instanceId }
+        instances.update { it + created.associateBy { instance -> instance.instanceId } }
         publish { it.copy(navigation = NavigationState(saved.backStack)) }
         return true
     }
@@ -377,6 +412,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
             operations.clearFinished()
             executor.clearCompleted()
             runner.resetBudget()
+            resetAppScreens()
         }
         if (!switched && !forbidden) {
             instances.value.values.forEach { it.sessionChanged() }
@@ -394,6 +430,19 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
             config.unauthenticatedDestination?.let {
                 navigateNow(NavigationRequest.ResetTo(it), NavigationOrigin.SYSTEM, correlationId, null)
             } ?: clearStack()
+        }
+    }
+
+    /** RESET screens start over for the new user; KEEP screens only re-check what their streams may read. */
+    private fun resetAppScreens() {
+        appScreens.values.forEach { registration ->
+            val id = registration.definition.screenId
+            if (registration.onSubjectChange == OnSubjectChange.KEEP) {
+                instances.value[id]?.sessionChanged()
+            } else {
+                dispose(id)
+                createApp(registration, null)?.let { fresh -> instances.update { it + (id to fresh) } }
+            }
         }
     }
 
@@ -580,10 +629,31 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         saved: SavedScreen?,
     ): ScreenInstance<P, S, E> {
         val params = ADARProtocol.json.decodeFromJsonElement(definition.destination.params, entry.destination.params)
+        return buildInstance(entry.instanceId, definition, params, saved, appScoped = false, owner = sessionFlow.value.subject())
+    }
+
+    private fun <S : ADARScreenState, E : ADARScreenEvent> buildApp(
+        registration: io.github.achakri.adar.runtime.AppScreenRegistration,
+        definition: ScreenDefinition<Unit, S, E>,
+        saved: SavedScreen?,
+    ): ScreenInstance<Unit, S, E> = buildInstance(
+        definition.screenId, definition, Unit, saved, appScoped = true,
+        // A kept screen outlives the user it was created for, so it must not refuse the next one.
+        owner = sessionFlow.value.subject().takeIf { registration.onSubjectChange == OnSubjectChange.RESET },
+    )
+
+    private fun <P, S : ADARScreenState, E : ADARScreenEvent> buildInstance(
+        instanceId: String,
+        definition: ScreenDefinition<P, S, E>,
+        params: P,
+        saved: SavedScreen?,
+        appScoped: Boolean,
+        owner: String?,
+    ): ScreenInstance<P, S, E> {
         val initial = restoredState(definition, saved) ?: definition.initialState(params)
         val parent = runtimeScope.coroutineContext.job
         return ScreenInstance(
-            instanceId = entry.instanceId,
+            instanceId = instanceId,
             definition = definition,
             initial = initial,
             scope = CoroutineScope(runtimeScope.coroutineContext + SupervisorJob(parent)),
@@ -591,7 +661,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
             environment = environment,
             executor = executor,
             operations = operations,
-            owner = sessionFlow.value.subject(),
+            owner = owner,
             intents = intents,
             recorder = recorder,
             navigate = { command: ADARCommand.Navigate, correlationId, from, origin ->
@@ -601,6 +671,7 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
             policy = policy,
             background = { state.value.lifecycle == AppLifecycle.BACKGROUND },
             dedupWindow = config.limits.dedupWindow,
+            appScoped = appScoped,
         )
     }
 

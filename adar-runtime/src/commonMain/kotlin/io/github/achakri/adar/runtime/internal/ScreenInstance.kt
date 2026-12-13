@@ -141,6 +141,8 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     policy: PolicyEngine,
     background: () -> Boolean,
     dedupWindow: Int,
+    /** App-scoped: there is no screen lifecycle, so it counts as visible whenever the app is in the foreground. */
+    appScoped: Boolean = false,
 ) {
     val store = ScreenStateStore(instanceId, definition.screenId, initial, definition.validator)
     val state = MutableStateFlow(initial)
@@ -170,6 +172,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     )
 
     init {
+        if (appScoped) streams.setVisible(true)
         scope.launch {
             for (message in inbox) process(message)
         }

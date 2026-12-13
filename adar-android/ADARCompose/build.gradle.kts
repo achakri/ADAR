@@ -6,7 +6,7 @@ plugins {
 
 // The same coordinates as the other modules, so that another build can depend on it.
 group = "io.github.achakri"
-version = libs.versions.adar.get()
+version = providers.gradleProperty("adarVersion").orNull ?: libs.versions.adar.get()
 
 android {
     namespace = "io.github.achakri.adar.compose"
