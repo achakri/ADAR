@@ -873,6 +873,47 @@ class IntentTest {
         assertTrue(replayALoop(recording, AgentLoopLimits(maxSteps = 2)).mismatches.isNotEmpty())
     }
 
+    private val Wire = CapabilityKey("test.wire", String.serializer(), String.serializer())
+
+    private val AskAfterRead = screenDefinition(Home, ListState.serializer(), ListEvent.serializer()) {
+        initialState { ListState() }
+        reducer { state, event ->
+            when (event) {
+                // The screen's own follow-up to a read a model chose: application authority (ADR-0021).
+                is ListEvent.Call -> StateTransition(
+                    state, commands = listOf(ADARCommand.Invoke("test.wire", kotlinx.serialization.json.JsonPrimitive("x"), 1, idempotencyKey = "wire-1")),
+                )
+                else -> StateTransition(state)
+            }
+        }
+        onResult(Fetch) { result -> (result as? CapabilityResult.Success)?.let { ListEvent.Call("test.wire") } }
+        classify { if (it is ListEvent.Add && it.value < 0) EventClass.Intent() else EventClass.Deterministic }
+    }
+
+    @Test
+    fun theScreensOwnConfirmationSurvivesTheEndOfALoop() {
+        val wire = FakeCapability(
+            CapabilityDescriptor(Wire, "wire", SideEffect.FINANCIAL_OR_IRREVERSIBLE, AccessRequirement.None),
+        ) { _: String, _ -> CapabilityResult.Success("sent") }
+        val strategy = Scripted { context -> if (context.interaction.step == 0) proposal(Fetch.command("q")) else proposal() }
+        runADARTest({
+            startDestination = Home(); registerScreen(AskAfterRead); registerCapability(offered()); registerCapability(wire)
+            strategies { listOf(strategy) }; limits = loopLimits
+        }) {
+            val screen = screen(AskAfterRead)
+            screen.send(ListEvent.Add(-1))
+            runCurrent()
+            // The loop is over, yet the dialog the screen raised is still there for the user to answer.
+            val request = assertIs<ADARBuiltInEffect.ConfirmationRequired>(
+                screen.effects.first { it is ADARBuiltInEffect.ConfirmationRequired },
+            )
+            assertTrue(wire.invocations.isEmpty())
+            runtime.resolveConfirmation(request.confirmationId, true)
+            awaitIdle()
+            assertEquals(1, wire.invocations.size)
+        }
+    }
+
     @Test
     fun noStrategyMayPoseAsTheDeterministicOne() {
         kotlin.test.assertFailsWith<IllegalStateException> {

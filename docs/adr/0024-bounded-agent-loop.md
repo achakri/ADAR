@@ -411,8 +411,11 @@ Step 4 (per-step authorization):
 - In a loop a proposal has at most `maxActionsPerStep` actions and at most one of them may change something.
   A proposal that would exceed `maxMutatingSteps` is refused (`MUTATION_LIMIT`). Declining or not answering a
   confirmation ends the loop (`USER_DECLINED`); two failures in a row end it (`FAILURE_LIMIT`).
-- When a model-driven interaction ends for any reason, its confirmations still waiting are withdrawn, so
-  backgrounding the app no longer leaves a dialog that could start a change later.
+- When a model-driven interaction ends for any reason, the confirmations still waiting for the *model's own*
+  commands are withdrawn, so backgrounding the app no longer leaves a dialog that could start a change later.
+  A command the screen itself issued after a model-chosen read (for example "delete this?") keeps its dialog:
+  it is the application's, and the user still answers it. A first version withdrew both; the to-do app's tests
+  showed that was wrong, and `theScreensOwnConfirmationSurvivesTheEndOfALoop` now covers it.
 - Still true after step 6: the active-time clock leaves out steps that change something, because the lane
   cannot tell when the user answered. Their time counts towards the total budget only.
 

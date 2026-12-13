@@ -1,6 +1,7 @@
 package io.github.achakri.adar.runtime.internal
 
 import io.github.achakri.adar.contracts.ADARAppEffect
+import io.github.achakri.adar.capabilities.CommandOrigin
 import io.github.achakri.adar.contracts.ADARBuiltInEffect
 import io.github.achakri.adar.contracts.ADARError
 import io.github.achakri.adar.contracts.CancellationScope
@@ -106,9 +107,16 @@ internal class OperationManager(
         deliver(operation, result)
     }
 
-    /** Cancels work that has not started executing. Running side effects are left alone. */
-    fun cancel(correlationId: String) {
-        live.value.values.filter { it.request.correlationId == correlationId }.forEach { operation ->
+    /**
+     * Cancels work that has not started executing. Running side effects are left alone. With [onlyModelProposed],
+     * the application's own commands that share the correlation id (for example a delete the screen issued after
+     * reading a model's result) are left for the user to answer.
+     */
+    fun cancel(correlationId: String, onlyModelProposed: Boolean = false) {
+        live.value.values.filter {
+            it.request.correlationId == correlationId &&
+                (!onlyModelProposed || it.request.origin == CommandOrigin.AGENT)
+        }.forEach { operation ->
             environment.record { TelemetryEvent.Cancelled(it, correlationId, CancellationScope.UI) }
             abandon(operation, ADARError.OperationCancelled(correlationId, CancellationScope.BUSINESS))
         }
