@@ -11,6 +11,8 @@ import io.github.achakri.adar.capabilities.CapabilityRegistry
 import io.github.achakri.adar.capabilities.CommandOrigin
 import io.github.achakri.adar.contracts.ADARBuiltInEffect
 import io.github.achakri.adar.contracts.ADARCommand
+import io.github.achakri.adar.contracts.sha256Hex
+import kotlinx.serialization.KSerializer
 import io.github.achakri.adar.contracts.ADARError
 import io.github.achakri.adar.contracts.ADARProtocol
 import io.github.achakri.adar.contracts.ADARSession
@@ -91,6 +93,22 @@ internal class ExecutionManager(
 
     fun sideEffectOf(capabilityId: String): SideEffect? = registry.descriptor(capabilityId)?.sideEffect
 
+    /**
+     * Identifies a call by capability and arguments, so a repeat is a repeat however the model spelled it.
+     * The arguments are decoded and written out again by their own serializer. Null when they do not decode.
+     */
+    fun fingerprint(command: ADARCommand.Invoke): String? {
+        val descriptor = registry.descriptor(command.capabilityId) ?: return null
+        @Suppress("UNCHECKED_CAST")
+        val serializer = descriptor.key.input as KSerializer<Any?>
+        return try {
+            val typed = ADARProtocol.json.decodeFromJsonElement(serializer, command.input)
+            command.capabilityId + ":" + sha256Hex(ADARProtocol.json.encodeToString(serializer, typed))
+        } catch (e: IllegalArgumentException) { // includes SerializationException
+            null
+        }
+    }
+
     fun descriptorOf(capabilityId: String): CapabilityDescriptor<*, *>? = registry.descriptor(capabilityId)
 
     /** Whether a proposal may name this command: the capability is offered and the input decodes. */
@@ -159,7 +177,8 @@ internal class ExecutionManager(
         // still confirmed by the user every time.
         val key = request.command.idempotencyKey
             ?: if (request.origin == CommandOrigin.AGENT) {
-                "agent:${request.keyScope}:$id:${request.index}"
+                // From the arguments, not the position: the same change proposed twice is one change.
+                "agent:${request.keyScope}:$id:${argumentsHash(descriptor, input)}"
             } else if (descriptor.sideEffect == SideEffect.FINANCIAL_OR_IRREVERSIBLE) {
                 return invalid(request, "an explicit idempotency key is required")
             } else {
@@ -170,6 +189,12 @@ internal class ExecutionManager(
             val refused = if (needsConfirmation) confirm(capability, input, request, control) else null
             refused ?: attempt(capability, input, request.copyKey(key), control, 1)
         }
+    }
+
+    private fun argumentsHash(descriptor: CapabilityDescriptor<*, *>, input: Any?): String {
+        @Suppress("UNCHECKED_CAST")
+        val serializer = descriptor.key.input as KSerializer<Any?>
+        return sha256Hex(ADARProtocol.json.encodeToString(serializer, input))
     }
 
     private fun CommandRequest.copyKey(key: String) =

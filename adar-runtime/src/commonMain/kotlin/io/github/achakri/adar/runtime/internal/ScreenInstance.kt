@@ -118,6 +118,9 @@ private class Interaction<E>(
     var dispatchedAt = 0L
     var stepReadOnly = true
 
+    /** How often each call (capability and arguments) has been proposed in this interaction. */
+    val calls = HashMap<String, Int>()
+
     /** Proposals so far that changed, or asked to change, something. */
     var mutations = 0
     var financialAsked = 0
@@ -395,6 +398,11 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             environment.record { TelemetryEvent.ExecutionFailed(it, correlationId, error) }
             return fail(current, error, LoopEndReason.PROPOSAL_REFUSED)
         }
+        if (!trusted && repeats(current, commands)) {
+            val error = ADARError.InvalidModelOutput(null, listOf("repeated call refused by the runtime"))
+            environment.record { TelemetryEvent.ExecutionFailed(it, correlationId, error) }
+            return fail(current, error, LoopEndReason.REPEAT_LIMIT)
+        }
         current.financialAsked += financial
         current.stepReadOnly = commands.none { it is ADARCommand.Invoke && executor.sideEffectOf(it.capabilityId) != SideEffect.READ_ONLY }
         if (!current.stepReadOnly) current.mutations++
@@ -421,6 +429,28 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         }
         current.dispatchedAt = environment.clock.nowMillis()
         if (current.awaiting.isEmpty()) complete(current)
+    }
+
+    /**
+     * Whether the proposal asks for a call more often than allowed: a read-only call this many times, or
+     * a change a second time. Counted only for proposals that go ahead, so a refused one leaves no trace.
+     */
+    private fun repeats(current: Interaction<E>, commands: List<ADARCommand>): Boolean {
+        val counts = HashMap(current.calls)
+        for (command in commands) {
+            if (command !is ADARCommand.Invoke) continue
+            val fingerprint = executor.fingerprint(command) ?: continue
+            val limit = if (executor.sideEffectOf(command.capabilityId) == SideEffect.READ_ONLY) {
+                intents.loop.maxIdenticalReadCalls
+            } else {
+                1
+            }
+            val seen = counts[fingerprint] ?: 0
+            if (seen >= limit) return true
+            counts[fingerprint] = seen + 1
+        }
+        current.calls.putAll(counts)
+        return false
     }
 
     /** All or nothing. */

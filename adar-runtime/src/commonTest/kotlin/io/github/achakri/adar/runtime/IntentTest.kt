@@ -130,7 +130,7 @@ class IntentTest {
 
     @Test
     fun interactionsStopAtTheStepLimit() {
-        val strategy = Scripted { proposal(Fetch.command("again")) }
+        val strategy = Scripted { context -> proposal(Fetch.command("again${context.interaction.step}")) }
         runADARTest({ assistant(strategy) }) {
             ask()
             assertEquals(4, strategy.contexts.size)
@@ -274,6 +274,52 @@ class IntentTest {
             assertEquals(2, strategy.contexts.size)
             assertEquals("fallback:UnsupportedEvent", ask().error)
             assertEquals(2, strategy.contexts.size)
+        }
+    }
+
+    @Test
+    fun aReadRepeatedMoreThanTwiceIsRefusedAndEndsTheLoop() {
+        val strategy = Scripted { proposal(Fetch.command("same")) }
+        runADARTest({ assistant(strategy) }) {
+            ask()
+            assertEquals(3, strategy.contexts.size)
+            assertEquals("REPEAT_LIMIT", loopEnds().single().reason)
+        }
+    }
+
+    @Test
+    fun threeIdenticalReadsInOneProposalAreRefused() {
+        val strategy = Scripted { proposal(Fetch.command("x"), Fetch.command("x"), Fetch.command("x")) }
+        runADARTest({ assistant(strategy) }) {
+            ask()
+            assertEquals(1, strategy.contexts.size)
+            assertEquals("fallback:InvalidModelOutput", screen(Assistant).currentState.error)
+        }
+    }
+
+    @Test
+    fun aChangeProposedTwiceRunsOnceAndEndsTheLoop() {
+        val capability = offered(SideEffect.REVERSIBLE)
+        val strategy = Scripted { proposal(Fetch.command("pay")) }
+        runADARTest({ assistant(strategy, capability) }) {
+            ask()
+            assertEquals(2, strategy.contexts.size)
+            assertEquals(1, capability.invocations.size)
+            assertEquals("REPEAT_LIMIT", loopEnds().single().reason)
+        }
+    }
+
+    @Test
+    fun aRepeatedChangeKeepsItsKeyWhateverItsPosition() {
+        val capability = offered(SideEffect.REVERSIBLE)
+        val strategy = Scripted { context ->
+            if (context.interaction.step == 0) proposal(Fetch.command("a"), Fetch.command("b")) else proposal()
+        }
+        runADARTest({ assistant(strategy, capability) }) {
+            ask()
+            val keys = capability.invocations.map { it.second.idempotencyKey }
+            assertEquals(2, keys.toSet().size)
+            assertTrue(keys.all { it?.startsWith("agent:") == true })
         }
     }
 

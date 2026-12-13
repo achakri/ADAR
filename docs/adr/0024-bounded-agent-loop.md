@@ -385,3 +385,13 @@ Step 2 (budgets and end reasons):
   `SCREEN_DISPOSED`, `SESSION_CHANGED` and `NAVIGATED` are not reported yet.
 - Without `RuntimeLimits.agentLoop`, the reactive behaviour keeps `maxAgentSteps` and gains the default
   time budgets (decision 10).
+
+Step 3 (repeats and keys):
+
+- A call is identified by capability id and its arguments, decoded and written out again by the
+  capability's own serializer, then hashed. Spelling the same arguments differently does not hide a repeat.
+- A model's call gets the key `agent:<scope>:<capability>:<argumentsHash>`. Before, it came from the
+  call's position, so the same change proposed in two steps got two keys and ran twice. A model's
+  proposal that repeats a change is refused, and the loop ends with `REPEAT_LIMIT`.
+- This also applies without loop limits (decision 10). A reactive interaction that asked for the same read
+  more than twice now ends instead of running to its step limit.
