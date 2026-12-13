@@ -61,10 +61,18 @@ Rerun with `ADAR_EVAL=1 swift test --package-path adar-ios/ADARNativeInference`,
 | Self-reported confidence | 0.9 for nonsense; the adapter reports a fixed 0.5 instead |
 
 
-## Loops (ADR-0024): not measured
+## Loops (ADR-0024): measured once, on a task that needs one step
 
-`ADARNativeInference` can now be asked again after a result when the request says `"loop": true`, and the
-model can choose `no_action` to finish. Only the parsing and the prompt are tested (`NativeInferenceTests`). No
-loop task has been run on a device, so how many useful steps the on-device model manages within about 4,096
-tokens is unknown. The to-do and sample apps do not turn loops on. Add multi-step tasks to the eval and run them
-on an iPhone before enabling it anywhere.
+`ADARNativeInference` can be asked again after a result when the request says `"loop": true`, and the model
+can choose `no_action` to finish. Parsing and prompts are tested (`NativeInferenceTests`).
+
+On 2026-12-13, iPhone 15 Pro, the to-do app's 22 phrases (each needs exactly one action), with the loop off and
+on (up to three model calls):
+
+| | Right | Median time | Slowest |
+|---|---|---|---|
+| One step | 19 of 22 | 1.1 s | 1.9 s |
+| Loop on | 18 of 22 | 3.9 s | 11.3 s |
+
+The loop made every answer about three times slower and did not help. One run, one phone. **Not measured:**
+a task that needs several steps, which is the case a loop is for. No app enables it on device.

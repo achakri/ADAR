@@ -43,7 +43,9 @@ server side.
   and does not prevent it. Results of the calls it chains are still handled with application authority (see
   the first gap below), so a longer chain widens that gap. A loop that stops at a limit leaves what it
   already did in place; nothing is rolled back. It was tested with scripted models and on the device's model
-  only for a single step. Whether a real on-device model handles a loop well is not measured.
+  only for a single step. On a real on-device model, for tasks that need one step, a loop was about three times
+  slower and no more accurate ([measurements](benchmarks/inference-eval.md)); tasks that need several steps
+  were not measured.
 - A loop that ends because the user signed out, switched user or popped its screen is not reported with
   its own reason yet. It ends, and its confirmations are withdrawn.
 - A change that waits for the user's confirmation does not count towards a loop's active-time budget, only
