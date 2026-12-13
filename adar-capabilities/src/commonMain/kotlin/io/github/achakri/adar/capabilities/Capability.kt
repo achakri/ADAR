@@ -54,6 +54,12 @@ public class CapabilityDescriptor<I, O>(
     public val agentExposure: AgentExposure = AgentExposure.HIDDEN,
     /** Accepts input written for an older [CapabilityKey.version]. Model proposals must be current. */
     public val inputMigration: SchemaMigration? = null,
+    /**
+     * In a bounded agent loop (ADR-0024) a model's reversible change is confirmed each time, unless the user
+     * allowed this capability for the session in the confirmation dialog. Only [SideEffect.REVERSIBLE]
+     * capabilities may be marked, and a loop that has seen free text from a result never skips confirmation.
+     */
+    public val agentAutoApprovable: Boolean = false,
 ) {
     public val id: String get() = key.id
     public val inputSchema: SerialDescriptor get() = key.input.descriptor
@@ -65,6 +71,9 @@ public class CapabilityDescriptor<I, O>(
         }
         require(retry.maxAttempts == 1 || sideEffect == SideEffect.READ_ONLY) {
             "${key.id}: only read-only capabilities may declare retries"
+        }
+        require(!agentAutoApprovable || sideEffect == SideEffect.REVERSIBLE) {
+            "${key.id}: only reversible capabilities may be auto-approvable"
         }
         require(inputMigration == null || inputMigration.oldestSupported < key.version) {
             "${key.id}: nothing older than version ${key.version} to migrate from"

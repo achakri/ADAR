@@ -62,11 +62,14 @@ public final class io/github/achakri/adar/observability/RecordedEntry$Companion 
 
 public final class io/github/achakri/adar/observability/RecordedEntry$Confirmation : io/github/achakri/adar/observability/RecordedEntry {
 	public static final field Companion Lio/github/achakri/adar/observability/RecordedEntry$Confirmation$Companion;
-	public fun <init> (Z)V
+	public fun <init> (ZZ)V
+	public synthetic fun <init> (ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Z
-	public final fun copy (Z)Lio/github/achakri/adar/observability/RecordedEntry$Confirmation;
-	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/RecordedEntry$Confirmation;ZILjava/lang/Object;)Lio/github/achakri/adar/observability/RecordedEntry$Confirmation;
+	public final fun component2 ()Z
+	public final fun copy (ZZ)Lio/github/achakri/adar/observability/RecordedEntry$Confirmation;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/observability/RecordedEntry$Confirmation;ZZILjava/lang/Object;)Lio/github/achakri/adar/observability/RecordedEntry$Confirmation;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAllowForSession ()Z
 	public final fun getApproved ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;

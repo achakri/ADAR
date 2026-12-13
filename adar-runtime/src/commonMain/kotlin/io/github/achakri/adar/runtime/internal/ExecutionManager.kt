@@ -1,4 +1,4 @@
-@file:OptIn(InternalADARApi::class)
+@file:OptIn(InternalADARApi::class, ExperimentalADARLoop::class)
 
 package io.github.achakri.adar.runtime.internal
 
@@ -11,6 +11,9 @@ import io.github.achakri.adar.capabilities.CapabilityRegistry
 import io.github.achakri.adar.capabilities.CommandOrigin
 import io.github.achakri.adar.contracts.ADARBuiltInEffect
 import io.github.achakri.adar.contracts.ADARCommand
+import io.github.achakri.adar.contracts.ExperimentalADARLoop
+import io.github.achakri.adar.runtime.SessionApprovals
+import io.github.achakri.adar.security.AgentStepContext
 import io.github.achakri.adar.contracts.sha256Hex
 import kotlinx.serialization.KSerializer
 import io.github.achakri.adar.contracts.ADARError
@@ -59,6 +62,8 @@ internal class CommandRequest(
      * delivery of a stream has its own, or later values would be taken for repeats of the first.
      */
     val keyScope: String = correlationId,
+    /** The loop has shown the model free text from a result, so nothing is skipped on its account (ADR-0024). */
+    val agentTainted: Boolean = false,
 )
 
 /** How a running command reports back to whoever tracks it. */
@@ -85,9 +90,15 @@ internal class ExecutionManager(
     maxConcurrent: Int,
     private val confirmationTimeout: Duration,
     private val idempotencyTtl: Duration,
+    /** Bounded agent loop limits are set: what a model proposes is confirmed per step (ADR-0024). */
+    private val loopMode: Boolean = false,
+    private val approvals: SessionApprovals = SessionApprovals(),
 ) {
     private val permits = Semaphore(maxConcurrent)
     private val confirmations = MutableStateFlow<Map<String, CompletableDeferred<Boolean>>>(emptyMap())
+
+    /** Confirmations whose dialog may offer "allow for this session", and the capability each is for. */
+    private val grantable = MutableStateFlow<Map<String, String>>(emptyMap())
     private val mutex = Mutex()
     private val calls = HashMap<IdempotencyKey, IdempotentCall>()
 
@@ -124,8 +135,10 @@ internal class ExecutionManager(
         }
     }
 
-    fun resolveConfirmation(confirmationId: String, approved: Boolean) {
-        confirmations.value[confirmationId]?.complete(approved)
+    fun resolveConfirmation(confirmationId: String, approved: Boolean, allowForSession: Boolean = false) {
+        val answer = confirmations.value[confirmationId] ?: return
+        if (approved && allowForSession) grantable.value[confirmationId]?.let { approvals.grant(it) }
+        answer.complete(approved)
     }
 
     /** Forgets finished results; calls still in flight are left to complete. */
@@ -198,13 +211,21 @@ internal class ExecutionManager(
     }
 
     private fun CommandRequest.copyKey(key: String) =
-        CommandRequest(command.copy(idempotencyKey = key), correlationId, index, epoch, origin, interaction, keyScope)
+        CommandRequest(command.copy(idempotencyKey = key), correlationId, index, epoch, origin, interaction, keyScope, agentTainted)
 
     private fun subject(): String? = (environment.session() as? ADARSession.Authenticated)?.subjectRef
 
     private fun authorize(descriptor: CapabilityDescriptor<*, *>, request: CommandRequest): PolicyDecision {
         val session = environment.session()
-        return policy.authorize(descriptor, request.origin, session, session.epoch, request.epoch)
+        val step = if (loopMode && request.origin == CommandOrigin.AGENT) {
+            AgentStepContext(
+                autoApproved = descriptor.agentAutoApprovable && descriptor.sideEffect == SideEffect.REVERSIBLE &&
+                    !request.agentTainted && descriptor.id in approvals.granted.value,
+            )
+        } else {
+            null
+        }
+        return policy.authorize(descriptor, request.origin, session, session.epoch, request.epoch, step)
     }
 
     /** Null when the user approved and the session still allows it. */
@@ -223,13 +244,22 @@ internal class ExecutionManager(
         val confirmationId = environment.ids.next()
         val answer = CompletableDeferred<Boolean>()
         confirmations.update { it + (confirmationId to answer) }
+        val inLoop = loopMode && request.origin == CommandOrigin.AGENT
+        val canAllow = inLoop && descriptor.agentAutoApprovable && descriptor.sideEffect == SideEffect.REVERSIBLE &&
+            !request.agentTainted
+        if (canAllow) grantable.update { it + (confirmationId to descriptor.id) }
         val approved = try {
             control.requestConfirmation(
-                ADARBuiltInEffect.ConfirmationRequired(confirmationId, descriptor.id, descriptor.sideEffect, summary),
+                ADARBuiltInEffect.ConfirmationRequired(
+                    confirmationId, descriptor.id, descriptor.sideEffect, summary,
+                    step = if (inLoop) request.index / 10 else null,
+                    canAllowForSession = canAllow,
+                ),
             )
             withTimeoutOrNull(confirmationTimeout) { answer.await() }
         } finally {
             confirmations.update { it - confirmationId }
+            grantable.update { it - confirmationId }
         }
         return when (approved) {
             null -> CapabilityResult.Failure(

@@ -89,7 +89,7 @@ public class Replay(
                         }
                     }
                     if (request is ADARBuiltInEffect.ConfirmationRequired) {
-                        scope.runtime.resolveConfirmation(request.confirmationId, entry.approved)
+                        scope.runtime.resolveConfirmation(request.confirmationId, entry.approved, entry.allowForSession)
                     } else {
                         problems += "a recorded confirmation was never asked for"
                     }

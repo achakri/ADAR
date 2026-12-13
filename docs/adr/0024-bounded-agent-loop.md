@@ -395,3 +395,23 @@ Step 3 (repeats and keys):
   proposal that repeats a change is refused, and the loop ends with `REPEAT_LIMIT`.
 - This also applies without loop limits (decision 10). A reactive interaction that asked for the same read
   more than twice now ends instead of running to its step limit.
+
+Step 4 (per-step authorization):
+
+- "Loop mode" means `RuntimeLimits.agentLoop` is set. In it, `PolicyEngine.authorize` takes an
+  `AgentStepContext` and asks for confirmation for every non-read-only command a model proposes, unless the
+  capability is `agentAutoApprovable` (only `REVERSIBLE` ones may be), the user allowed it for the session,
+  and the loop is not tainted. Without limits nothing changes.
+- A user allows a capability by answering a confirmation with `allowForSession = true`. The runtime accepts
+  that only for a confirmation it offered it for (`canAllowForSession`). Grants live in memory in
+  `agentApprovals` and are cleared on every session change.
+- Taint is decided from the result's schema: a loop is tainted when a result shown to the model has any
+  string or open-ended field. This is stricter than looking at values, and it is checked before step 5
+  narrows what the model sees.
+- In a loop a proposal has at most `maxActionsPerStep` actions and at most one of them may change something.
+  A proposal that would exceed `maxMutatingSteps` is refused (`MUTATION_LIMIT`). Declining or not answering a
+  confirmation ends the loop (`USER_DECLINED`); two failures in a row end it (`FAILURE_LIMIT`).
+- When a model-driven interaction ends for any reason, its confirmations still waiting are withdrawn, so
+  backgrounding the app no longer leaves a dialog that could start a change later.
+- Not yet: the active-time clock still leaves out steps that change something (the clock stop during
+  confirmation needs the phase from step 6), and `AgentActivity` is not published.

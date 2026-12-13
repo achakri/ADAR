@@ -62,5 +62,9 @@ public sealed interface ADARBuiltInEffect : ADARAppEffect {
         val capabilityId: String,
         val sideEffect: SideEffect,
         val summary: String,
+        /** The loop step that asked, when a model did. */
+        val step: Int? = null,
+        /** The dialog may offer "allow for this session" (ADR-0024). */
+        val canAllowForSession: Boolean = false,
     ) : ADARBuiltInEffect
 }

@@ -3,6 +3,9 @@
 package io.github.achakri.adar.runtime
 
 import io.github.achakri.adar.contracts.ExperimentalADARLoop
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -64,4 +67,24 @@ public data class AgentLoopOutcome(val reason: LoopEndReason, val steps: Int, va
 @ExperimentalADARLoop
 public data class AgentActivity(val correlationId: String, val step: Int, val maxSteps: Int, val phase: Phase) {
     public enum class Phase { THINKING, RUNNING, AWAITING_CONFIRMATION }
+}
+
+/**
+ * The capabilities the user allowed a model to use without asking each time, for this session only (ADR-0024).
+ * Kept in memory. Cleared when the session changes and when the app starts. Only the host's own UI can grant
+ * one, by answering a confirmation; a capability and a model cannot.
+ */
+@ExperimentalADARLoop
+public interface AgentApprovals {
+    public val granted: StateFlow<Set<String>>
+    public fun revoke(capabilityId: String)
+    public fun revokeAll()
+}
+
+internal class SessionApprovals : AgentApprovals {
+    private val state = MutableStateFlow<Set<String>>(emptySet())
+    override val granted: StateFlow<Set<String>> get() = state
+    fun grant(capabilityId: String) = state.update { it + capabilityId }
+    override fun revoke(capabilityId: String) = state.update { it - capabilityId }
+    override fun revokeAll() { state.value = emptySet() }
 }

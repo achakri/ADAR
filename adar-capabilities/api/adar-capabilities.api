@@ -52,9 +52,10 @@ public final class io/github/achakri/adar/capabilities/CapabilityContext {
 }
 
 public final class io/github/achakri/adar/capabilities/CapabilityDescriptor {
-	public synthetic fun <init> (Lio/github/achakri/adar/contracts/CapabilityKey;Ljava/lang/String;Lio/github/achakri/adar/contracts/SideEffect;Lio/github/achakri/adar/contracts/AccessRequirement;Lio/github/achakri/adar/capabilities/ConfirmationRequirement;JLio/github/achakri/adar/capabilities/RetryPolicy;Lio/github/achakri/adar/capabilities/AuditPolicy;Lio/github/achakri/adar/capabilities/AgentExposure;Lio/github/achakri/adar/contracts/SchemaMigration;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Lio/github/achakri/adar/contracts/CapabilityKey;Ljava/lang/String;Lio/github/achakri/adar/contracts/SideEffect;Lio/github/achakri/adar/contracts/AccessRequirement;Lio/github/achakri/adar/capabilities/ConfirmationRequirement;JLio/github/achakri/adar/capabilities/RetryPolicy;Lio/github/achakri/adar/capabilities/AuditPolicy;Lio/github/achakri/adar/capabilities/AgentExposure;Lio/github/achakri/adar/contracts/SchemaMigration;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lio/github/achakri/adar/contracts/CapabilityKey;Ljava/lang/String;Lio/github/achakri/adar/contracts/SideEffect;Lio/github/achakri/adar/contracts/AccessRequirement;Lio/github/achakri/adar/capabilities/ConfirmationRequirement;JLio/github/achakri/adar/capabilities/RetryPolicy;Lio/github/achakri/adar/capabilities/AuditPolicy;Lio/github/achakri/adar/capabilities/AgentExposure;Lio/github/achakri/adar/contracts/SchemaMigration;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lio/github/achakri/adar/contracts/CapabilityKey;Ljava/lang/String;Lio/github/achakri/adar/contracts/SideEffect;Lio/github/achakri/adar/contracts/AccessRequirement;Lio/github/achakri/adar/capabilities/ConfirmationRequirement;JLio/github/achakri/adar/capabilities/RetryPolicy;Lio/github/achakri/adar/capabilities/AuditPolicy;Lio/github/achakri/adar/capabilities/AgentExposure;Lio/github/achakri/adar/contracts/SchemaMigration;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getAccess ()Lio/github/achakri/adar/contracts/AccessRequirement;
+	public final fun getAgentAutoApprovable ()Z
 	public final fun getAgentExposure ()Lio/github/achakri/adar/capabilities/AgentExposure;
 	public final fun getAudit ()Lio/github/achakri/adar/capabilities/AuditPolicy;
 	public final fun getConfirmation ()Lio/github/achakri/adar/capabilities/ConfirmationRequirement;

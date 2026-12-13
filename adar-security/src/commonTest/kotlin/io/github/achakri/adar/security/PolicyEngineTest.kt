@@ -74,6 +74,48 @@ class PolicyEngineTest {
         assertIs<PolicyDecision.Deny>(engine.authorize(financial, CommandOrigin.REDUCER, ADARSession.Anonymous(), 0, 0))
     }
 
+    private fun loopDecision(
+        sideEffect: SideEffect,
+        autoApprovable: Boolean = false,
+        autoApproved: Boolean = false,
+        origin: CommandOrigin = CommandOrigin.AGENT,
+        inLoop: Boolean = true,
+    ): PolicyDecision {
+        val d = CapabilityDescriptor(
+            CapabilityKey("c", String.serializer(), String.serializer()), "d", sideEffect,
+            AccessRequirement(AuthRequirement.AUTHENTICATED),
+            agentExposure = io.github.achakri.adar.capabilities.AgentExposure.PROPOSABLE,
+            agentAutoApprovable = autoApprovable,
+        )
+        val step = if (inLoop) AgentStepContext(autoApproved) else null
+        return engine.authorize(d, origin, user(), 1, 1, step)
+    }
+
+    @Test
+    fun inALoopEveryChangeAModelProposesIsConfirmed() {
+        assertIs<PolicyDecision.Allow>(loopDecision(SideEffect.READ_ONLY))
+        assertIs<PolicyDecision.RequireConfirmation>(loopDecision(SideEffect.REVERSIBLE))
+        assertIs<PolicyDecision.RequireConfirmation>(loopDecision(SideEffect.SENSITIVE))
+        assertIs<PolicyDecision.RequireConfirmation>(loopDecision(SideEffect.FINANCIAL_OR_IRREVERSIBLE))
+    }
+
+    @Test
+    fun onlyAReversibleAutoApprovableCapabilityTheUserAllowedSkipsConfirmation() {
+        assertIs<PolicyDecision.Allow>(loopDecision(SideEffect.REVERSIBLE, autoApprovable = true, autoApproved = true))
+        // Allowed by the user but never marked by the app: still asks.
+        assertIs<PolicyDecision.RequireConfirmation>(loopDecision(SideEffect.REVERSIBLE, autoApproved = true))
+        // Marked but not allowed: asks.
+        assertIs<PolicyDecision.RequireConfirmation>(loopDecision(SideEffect.REVERSIBLE, autoApprovable = true))
+        assertIs<PolicyDecision.RequireConfirmation>(loopDecision(SideEffect.SENSITIVE, autoApproved = true))
+        assertIs<PolicyDecision.RequireConfirmation>(loopDecision(SideEffect.FINANCIAL_OR_IRREVERSIBLE, autoApproved = true))
+    }
+
+    @Test
+    fun theLoopRuleNeverTouchesTheAppsOwnCommandsOrTheReactiveMode() {
+        assertIs<PolicyDecision.Allow>(loopDecision(SideEffect.REVERSIBLE, origin = CommandOrigin.REDUCER))
+        assertIs<PolicyDecision.Allow>(loopDecision(SideEffect.REVERSIBLE, inLoop = false))
+    }
+
     @Test
     fun navigationGuardRequiresExposureForAgents() {
         val guard = engine.asNavigationGuard()

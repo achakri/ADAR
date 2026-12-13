@@ -3,6 +3,7 @@ package io.github.achakri.adar.security
 import io.github.achakri.adar.capabilities.AgentExposure
 import io.github.achakri.adar.capabilities.CapabilityDescriptor
 import io.github.achakri.adar.capabilities.CommandOrigin
+import io.github.achakri.adar.contracts.SideEffect
 import io.github.achakri.adar.capabilities.ConfirmationRequirement
 import io.github.achakri.adar.contracts.ADARClock
 import io.github.achakri.adar.contracts.ADARError
@@ -34,6 +35,12 @@ public fun interface CapabilityAuthorizer {
     ): PolicyDecision.Deny?
 }
 
+/** What the runtime knows about a step of a bounded agent loop. A model never fills this in. */
+public data class AgentStepContext(
+    /** The user allowed this capability for the session and the loop has not seen free text. */
+    val autoApproved: Boolean = false,
+)
+
 /** The host's judgement of the device; low-tier devices skip on-device models. */
 public enum class DeviceTier { LOW, STANDARD, HIGH }
 
@@ -63,6 +70,8 @@ public class PolicyEngine(
         session: ADARSession,
         currentEpoch: Long,
         commandEpoch: Long,
+        /** Not null inside a bounded agent loop (ADR-0024). */
+        step: AgentStepContext? = null,
     ): PolicyDecision {
         val id = descriptor.id
         fun deny(reason: DenialReason) = PolicyDecision.Deny(ADARError.UnauthorizedOperation(id, reason))
@@ -85,7 +94,10 @@ public class PolicyEngine(
             ConfirmationRequirement.WHEN_AGENT_INITIATED -> origin == CommandOrigin.AGENT
             ConfirmationRequirement.NEVER -> false
         }
-        return if (confirm) PolicyDecision.RequireConfirmation(descriptor.sideEffect.name) else PolicyDecision.Allow
+        // In a loop, whatever a model proposes that changes something is confirmed, unless the user allowed it.
+        val loopConfirm = step != null && origin == CommandOrigin.AGENT && descriptor.sideEffect != SideEffect.READ_ONLY &&
+            !(step.autoApproved && descriptor.sideEffect == SideEffect.REVERSIBLE && descriptor.agentAutoApprovable)
+        return if (confirm || loopConfirm) PolicyDecision.RequireConfirmation(descriptor.sideEffect.name) else PolicyDecision.Allow
     }
 
     /** Null when [session] satisfies [access]. */

@@ -7,6 +7,12 @@ import io.github.achakri.adar.contracts.ExperimentalADARLoop
 import io.github.achakri.adar.runtime.AgentLoopLimits
 import io.github.achakri.adar.runtime.LoopEndReason
 import kotlinx.coroutines.withTimeoutOrNull
+import io.github.achakri.adar.contracts.StepStatus
+import kotlinx.serialization.descriptors.PolymorphicKind
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.descriptors.SerialKind
+import kotlinx.serialization.descriptors.elementDescriptors
 import io.github.achakri.adar.observability.RecordedEntry
 import io.github.achakri.adar.capabilities.CommandOrigin
 import io.github.achakri.adar.contracts.ADARContext
@@ -123,6 +129,10 @@ private class Interaction<E>(
 
     /** Proposals so far that changed, or asked to change, something. */
     var mutations = 0
+
+    /** A result with free text has been shown to the model, so nothing is skipped on the user's behalf. */
+    var tainted = false
+    var failuresInARow = 0
     var financialAsked = 0
     val history = mutableListOf<InteractionStep>()
     val awaiting = mutableListOf<String>()
@@ -133,6 +143,8 @@ private class Interaction<E>(
 internal class IntentServices(
     val runner: InteractionRunner,
     val loop: AgentLoopLimits,
+    /** Loop limits were configured: what a model proposes is limited and confirmed per step (ADR-0024). */
+    val loopMode: Boolean = false,
     val surroundings: () -> Pair<ApplicationContext, NavigationContext>,
     /** Null when a proposal may navigate to the destination. */
     val checkDestination: (Destination) -> ADARError?,
@@ -398,6 +410,14 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             environment.record { TelemetryEvent.ExecutionFailed(it, correlationId, error) }
             return fail(current, error, LoopEndReason.PROPOSAL_REFUSED)
         }
+        if (!trusted && intents.loopMode && current.mutations >= intents.loop.maxMutatingSteps && commands.any {
+                it is ADARCommand.Invoke && executor.sideEffectOf(it.capabilityId) != SideEffect.READ_ONLY
+            }
+        ) {
+            val error = ADARError.InvalidModelOutput(null, listOf("too many changes in one loop"))
+            environment.record { TelemetryEvent.ExecutionFailed(it, correlationId, error) }
+            return fail(current, error, LoopEndReason.MUTATION_LIMIT)
+        }
         if (!trusted && repeats(current, commands)) {
             val error = ADARError.InvalidModelOutput(null, listOf("repeated call refused by the runtime"))
             environment.record { TelemetryEvent.ExecutionFailed(it, correlationId, error) }
@@ -414,7 +434,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
                     current.awaiting += command.capabilityId
                     // A proposal does not get to pick idempotency or supersede keys.
                     val clean = if (trusted) command else command.copy(idempotencyKey = null, supersedeKey = null)
-                    invoke(clean, correlationId, index, origin, current.id)
+                    invoke(clean, correlationId, index, origin, current.id, agentTainted = current.tainted)
                 }
                 is ADARCommand.Navigate -> navigate(
                     command, correlationId, instanceId,
@@ -454,7 +474,8 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     }
 
     /** All or nothing. */
-    private fun acceptable(commands: List<ADARCommand>): Boolean = commands.size <= 3 && commands.all { command ->
+    private fun acceptable(commands: List<ADARCommand>): Boolean = commands.size <= maxActions() && withinMutations(commands) &&
+        commands.all { command ->
         when (command) {
             is ADARCommand.Invoke -> executor.isProposable(command)
             is ADARCommand.Navigate -> {
@@ -465,6 +486,12 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
                 command.eventType in definition.agentEvents && decodeEmitted(command) != null
         }
     }
+
+    private fun maxActions(): Int = if (intents.loopMode) intents.loop.maxActionsPerStep else 3
+
+    /** In a loop, at most one action of a proposal may change anything. */
+    private fun withinMutations(commands: List<ADARCommand>): Boolean = !intents.loopMode ||
+        commands.count { it is ADARCommand.Invoke && executor.sideEffectOf(it.capabilityId) != SideEffect.READ_ONLY } <= 1
 
     private fun decodeEmitted(command: ADARCommand.EmitScreenEvent): E? = try {
         val payload = command.payload as? JsonObject
@@ -487,6 +514,8 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     /** Tells telemetry how a model-driven interaction ended. Rules never form a loop, so they are not reported. */
     private fun ended(current: Interaction<E>, reason: LoopEndReason) {
         if (current.kind == StrategyKind.DETERMINISTIC) return
+        // Nothing the loop asked is left waiting for an answer, and an old answer can no longer start work.
+        operations.cancel(current.trigger.correlationId)
         environment.record {
             TelemetryEvent.AgentLoopEnded(it, current.trigger.correlationId, reason.name, current.step + 1, current.mutations)
         }
@@ -514,13 +543,19 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     private fun continueAfter(id: Long, capabilityId: String, result: CapabilityResult<Any?>) {
         val current = interaction?.takeIf { it.id == id } ?: return
         if (!current.awaiting.remove(capabilityId)) return
-        current.history += step(capabilityId, result)
+        val recorded = step(capabilityId, result, current.step)
+        current.history += recorded
+        if (recorded.resultSchema?.hasFreeText() == true) current.tainted = true
+        if (recorded.status == StepStatus.OK) current.failuresInARow = 0 else current.failuresInARow++
         if (current.awaiting.isNotEmpty()) return
         val now = environment.clock.nowMillis()
         if (current.stepReadOnly) current.activeMillis += (now - current.dispatchedAt).coerceAtLeast(0)
         val limits = intents.loop
         when {
             current.kind == StrategyKind.DETERMINISTIC -> complete(current)
+            current.history.any { it.step == current.step && it.status in USER_REFUSED } ->
+                complete(current, LoopEndReason.USER_DECLINED)
+            current.failuresInARow >= limits.maxConsecutiveFailures -> complete(current, LoopEndReason.FAILURE_LIMIT)
             current.step + 1 >= limits.maxSteps -> complete(current, LoopEndReason.STEP_LIMIT)
             current.activeMillis >= limits.activeBudget.inWholeMilliseconds ||
                 now - current.startedAt >= limits.totalBudget.inWholeMilliseconds -> complete(current, LoopEndReason.TIME_LIMIT)
@@ -531,17 +566,37 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         }
     }
 
-    private fun step(capabilityId: String, result: CapabilityResult<Any?>): InteractionStep {
+    private fun step(capabilityId: String, result: CapabilityResult<Any?>, stepNumber: Int): InteractionStep {
         @Suppress("UNCHECKED_CAST")
         val serializer = executor.descriptorOf(capabilityId)?.key?.output as KSerializer<Any?>?
         return when (result) {
             is CapabilityResult.Success -> InteractionStep(
                 capabilityId, true,
                 serializer?.let { ADARProtocol.json.encodeToJsonElement(it, result.value) },
-                serializer?.descriptor, null,
+                serializer?.descriptor, null, step = stepNumber,
             )
-            is CapabilityResult.Failure -> InteractionStep(capabilityId, false, null, null, result.error)
+            is CapabilityResult.Failure -> InteractionStep(
+                capabilityId, false, null, null, result.error,
+                step = stepNumber, status = statusOf(result.error), code = codeOf(result.error),
+            )
         }
+    }
+
+    private fun statusOf(error: ADARError): StepStatus = when (error) {
+        is ADARError.UnauthorizedOperation ->
+            if (error.reason == DenialReason.CONFIRMATION_DECLINED) StepStatus.DECLINED else StepStatus.DENIED
+        is ADARError.SchemaValidationFailed, is ADARError.InvalidModelOutput -> StepStatus.INVALID
+        is ADARError.ExecutionTimeout -> StepStatus.TIMED_OUT
+        // The only way a live loop sees this is a confirmation nobody answered in time.
+        is ADARError.OperationCancelled -> StepStatus.CANCELLED
+        else -> StepStatus.FAILED
+    }
+
+    /** Only names from fixed lists; never a message. */
+    private fun codeOf(error: ADARError): String? = when (error) {
+        is ADARError.UnauthorizedOperation -> error.reason.name
+        is ADARError.CapabilityExecutionFailed -> error.code
+        else -> null
     }
 
     private inline fun <T> decode(envelope: ADAREventEnvelope, block: () -> T): T? = try {
@@ -625,9 +680,10 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         origin: CommandOrigin,
         interactionId: Long?,
         keyScope: String = correlationId,
+        agentTainted: Boolean = false,
     ) {
         val session = environment.session()
-        val request = CommandRequest(command, correlationId, index, session.epoch, origin, interactionId, keyScope)
+        val request = CommandRequest(command, correlationId, index, session.epoch, origin, interactionId, keyScope, agentTainted)
         if (owner != null && owner != (session as? ADARSession.Authenticated)?.subjectRef) {
             val error = ADARError.UnauthorizedOperation(command.capabilityId, DenialReason.SESSION_INVALID)
             inbox.trySend(LaneMessage.Outcome(request, CapabilityResult.Failure(error)))
@@ -772,4 +828,14 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             TelemetryEvent.EventRejected(it, envelope.correlationId, envelope.eventId, envelope.eventType, error)
         }
     }
+}
+
+private val USER_REFUSED = setOf(StepStatus.DECLINED, StepStatus.CANCELLED)
+
+/** Whether a value described by this could hold text from outside, as opposed to a number, flag or enum. */
+private fun SerialDescriptor.hasFreeText(seen: MutableSet<String> = HashSet()): Boolean {
+    if (kind == PrimitiveKind.STRING || kind == PrimitiveKind.CHAR) return true
+    if (kind is PolymorphicKind || kind == SerialKind.CONTEXTUAL) return true
+    if (!seen.add(serialName)) return false
+    return elementDescriptors.any { it.hasFreeText(seen) }
 }

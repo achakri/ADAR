@@ -56,7 +56,7 @@ public sealed interface RecordedEntry {
     ) : RecordedEntry
 
     @Serializable @SerialName("confirmation")
-    public data class Confirmation(val approved: Boolean) : RecordedEntry
+    public data class Confirmation(val approved: Boolean, val allowForSession: Boolean = false) : RecordedEntry
 
     /** A hash, so state values are not stored. */
     @Serializable @SerialName("commit")

@@ -9,6 +9,8 @@ import io.github.achakri.adar.contracts.ADARBuiltInEffect
 import io.github.achakri.adar.contracts.ADARCommand
 import io.github.achakri.adar.contracts.ADARContext
 import io.github.achakri.adar.contracts.ADARError
+import io.github.achakri.adar.contracts.ADARSession
+import io.github.achakri.adar.contracts.CapabilityKey
 import io.github.achakri.adar.contracts.ADAREventEnvelope
 import io.github.achakri.adar.contracts.ADARExtensionApi
 import io.github.achakri.adar.contracts.ExperimentalADARLoop
@@ -411,6 +413,218 @@ class IntentTest {
             screen(Assistant).send(ListEvent.Add(1))
             awaitIdle()
             assertTrue(loopEnds().isEmpty())
+        }
+    }
+
+    // ---- per-step authorization (ADR-0024, step 4) ----
+
+    private val Bump = CapabilityKey("test.bump", String.serializer(), Int.serializer())
+
+    private fun bump(auto: Boolean = false) = FakeCapability(
+        CapabilityDescriptor(
+            Bump, "bump", SideEffect.REVERSIBLE, AccessRequirement.None,
+            agentExposure = AgentExposure.PROPOSABLE, agentAutoApprovable = auto,
+        ),
+    ) { _: String, _ -> CapabilityResult.Success(1) }
+
+    private val loopLimits = RuntimeLimits(agentLoop = AgentLoopLimits())
+
+    private fun bumpThenStop(arg: (Int) -> String = { "a" }) = Scripted { context ->
+        if (context.interaction.step == 0) proposal(Bump.command(arg(0))) else proposal()
+    }
+
+    private suspend fun ADARTestScope.confirmation(): ADARBuiltInEffect.ConfirmationRequired {
+        runCurrent()
+        return assertIs(screen(Assistant).effects.first { it is ADARBuiltInEffect.ConfirmationRequired })
+    }
+
+    @Test
+    fun inALoopAModelsChangeWaitsForTheUser() {
+        val bump = bump()
+        runADARTest({ assistant(bumpThenStop()); registerCapability(bump); limits = loopLimits }) {
+            screen(Assistant).send(ListEvent.Add(-1))
+            val request = confirmation()
+            assertEquals(0, request.step)
+            assertEquals(false, request.canAllowForSession)
+            assertTrue(bump.invocations.isEmpty())
+            runtime.resolveConfirmation(request.confirmationId, true)
+            awaitIdle()
+            assertEquals(1, bump.invocations.size)
+            assertEquals("DONE", loopEnds().single().reason)
+        }
+    }
+
+    @Test
+    fun withoutLoopLimitsAReversibleChangeStillRunsWithoutAsking() {
+        val bump = bump()
+        runADARTest({ assistant(bumpThenStop()); registerCapability(bump) }) {
+            ask()
+            assertEquals(1, bump.invocations.size)
+        }
+    }
+
+    @Test
+    fun decliningEndsTheLoopAndTheModelIsNotAskedAgain() {
+        val bump = bump()
+        val strategy = bumpThenStop()
+        runADARTest({ assistant(strategy); registerCapability(bump); limits = loopLimits }) {
+            screen(Assistant).send(ListEvent.Add(-1))
+            runtime.resolveConfirmation(confirmation().confirmationId, false)
+            awaitIdle()
+            assertTrue(bump.invocations.isEmpty())
+            assertEquals(1, strategy.contexts.size)
+            assertEquals("USER_DECLINED", loopEnds().single().reason)
+        }
+    }
+
+    @Test
+    fun allowingForTheSessionSkipsLaterQuestionsUntilTheSessionChanges() {
+        val bump = bump(auto = true)
+        runADARTest({ assistant(bumpThenStop { "a$it" }); registerCapability(bump); limits = loopLimits }) {
+            screen(Assistant).send(ListEvent.Add(-1))
+            val first = confirmation()
+            assertEquals(true, first.canAllowForSession)
+            runtime.resolveConfirmation(first.confirmationId, true, allowForSession = true)
+            awaitIdle()
+            assertEquals(setOf("test.bump"), runtime.agentApprovals.granted.value)
+            // The next loop runs without a dialog.
+            screen(Assistant).send(ListEvent.Add(-2))
+            awaitIdle()
+            assertEquals(2, bump.invocations.size)
+            // Another session starts: it is not carried over.
+            session.value = ADARSession.Anonymous(2)
+            awaitIdle()
+            assertTrue(runtime.agentApprovals.granted.value.isEmpty())
+            screen(Assistant).send(ListEvent.Add(-3))
+            confirmation()
+            assertEquals(2, bump.invocations.size)
+        }
+    }
+
+    @Test
+    fun answeringWithoutAllowingForTheSessionGrantsNothing() {
+        val bump = bump(auto = true)
+        runADARTest({ assistant(bumpThenStop()); registerCapability(bump); limits = loopLimits }) {
+            screen(Assistant).send(ListEvent.Add(-1))
+            runtime.resolveConfirmation(confirmation().confirmationId, true)
+            awaitIdle()
+            assertTrue(runtime.agentApprovals.granted.value.isEmpty())
+        }
+    }
+
+    @Test
+    fun aGrantCannotBeClaimedForACapabilityThatDidNotOfferIt() {
+        val bump = bump(auto = false)
+        runADARTest({ assistant(bumpThenStop()); registerCapability(bump); limits = loopLimits }) {
+            screen(Assistant).send(ListEvent.Add(-1))
+            runtime.resolveConfirmation(confirmation().confirmationId, true, allowForSession = true)
+            awaitIdle()
+            assertTrue(runtime.agentApprovals.granted.value.isEmpty())
+        }
+    }
+
+    @Test
+    fun afterAResultWithTextNothingIsSkippedEvenIfAllowed() {
+        val bump = bump(auto = true)
+        val loops = mutableListOf<String>()
+        val strategy = Scripted { context ->
+            val id = context.interaction.correlationId
+            if (id !in loops) loops += id
+            val step = context.interaction.step
+            when {
+                // First loop: a clean change, which the user allows for the session.
+                loops.indexOf(id) == 0 -> if (step == 0) proposal(Bump.command("a")) else proposal()
+                // Second loop: reads text first, then asks for the same change.
+                step == 0 -> proposal(Fetch.command("read"))
+                step == 1 -> proposal(Bump.command("b"))
+                else -> proposal()
+            }
+        }
+        runADARTest({ assistant(strategy); registerCapability(bump); limits = loopLimits }) {
+            screen(Assistant).send(ListEvent.Add(-1))
+            runtime.resolveConfirmation(confirmation().confirmationId, true, allowForSession = true)
+            awaitIdle()
+            assertEquals(setOf("test.bump"), runtime.agentApprovals.granted.value)
+            assertEquals(1, bump.invocations.size)
+
+            screen(Assistant).send(ListEvent.Add(-2))
+            val asked = confirmation()
+            // Allowed for the session, but this loop has seen text from a result: the user is asked again.
+            assertEquals(1, bump.invocations.size)
+            assertEquals(false, asked.canAllowForSession)
+            assertEquals(1, asked.step)
+            runtime.resolveConfirmation(asked.confirmationId, true)
+            awaitIdle()
+            assertEquals(2, bump.invocations.size)
+        }
+    }
+
+    @Test
+    fun backgroundingWithdrawsAPendingConfirmation() {
+        val bump = bump()
+        runADARTest({ assistant(bumpThenStop()); registerCapability(bump); limits = loopLimits }) {
+            screen(Assistant).send(ListEvent.Add(-1))
+            val request = confirmation()
+            ADARPlatformBridge(runtime).appLifecycle(AppLifecycle.BACKGROUND)
+            awaitIdle()
+            // A late answer starts nothing.
+            runtime.resolveConfirmation(request.confirmationId, true)
+            awaitIdle()
+            assertTrue(bump.invocations.isEmpty())
+            assertEquals("BACKGROUNDED", loopEnds().single().reason)
+        }
+    }
+
+    @Test
+    fun inALoopOnlyOneActionOfAProposalMayChangeAnything() {
+        val bump = bump()
+        val strategy = Scripted { proposal(Bump.command("a"), Bump.command("b")) }
+        runADARTest({ assistant(strategy); registerCapability(bump); limits = loopLimits }) {
+            assertEquals("fallback:InvalidModelOutput", ask().error)
+            assertTrue(bump.invocations.isEmpty())
+        }
+    }
+
+    @Test
+    fun theMutationLimitEndsTheLoop() {
+        val bump = bump()
+        val strategy = Scripted { context -> proposal(Bump.command("m${context.interaction.step}")) }
+        runADARTest({
+            assistant(strategy); registerCapability(bump)
+            limits = RuntimeLimits(agentLoop = AgentLoopLimits(maxMutatingSteps = 1))
+        }) {
+            screen(Assistant).send(ListEvent.Add(-1))
+            runtime.resolveConfirmation(confirmation().confirmationId, true)
+            awaitIdle()
+            assertEquals(1, bump.invocations.size)
+            assertEquals("MUTATION_LIMIT", loopEnds().single().reason)
+        }
+    }
+
+    @Test
+    fun twoFailuresInARowEndTheLoop() {
+        val failing = FakeCapability(
+            CapabilityDescriptor(Fetch, "fetch", SideEffect.READ_ONLY, AccessRequirement.None, agentExposure = AgentExposure.PROPOSABLE),
+        ) { _: String, _ -> CapabilityResult.Failure(ADARError.NetworkUnavailable()) }
+        val strategy = Scripted { context -> proposal(Fetch.command("f${context.interaction.step}")) }
+        runADARTest({ assistant(strategy, failing); limits = loopLimits }) {
+            ask()
+            assertEquals(2, strategy.contexts.size)
+            assertEquals("FAILURE_LIMIT", loopEnds().single().reason)
+            val seen = strategy.contexts[1].interaction.priorSteps.single()
+            assertEquals(io.github.achakri.adar.contracts.StepStatus.FAILED, seen.status)
+        }
+    }
+
+    @Test
+    fun theModelCanTellADeclineFromAFailure() {
+        val bump = bump()
+        val strategy = bumpThenStop()
+        runADARTest({ assistant(strategy); registerCapability(bump); limits = RuntimeLimits(agentLoop = AgentLoopLimits(maxSteps = 6)) }) {
+            screen(Assistant).send(ListEvent.Add(-1))
+            runtime.resolveConfirmation(confirmation().confirmationId, false)
+            awaitIdle()
+            assertEquals(1, strategy.contexts.size)
         }
     }
 

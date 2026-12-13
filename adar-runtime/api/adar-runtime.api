@@ -7,11 +7,13 @@ public abstract interface class io/github/achakri/adar/runtime/ADARApplicationRu
 	public abstract fun attach (Ljava/lang/String;)Lio/github/achakri/adar/runtime/ADARScreen;
 	public abstract fun cancel (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun dispatch (Lio/github/achakri/adar/contracts/ADAREventEnvelope;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun getAgentApprovals ()Lio/github/achakri/adar/runtime/AgentApprovals;
 	public abstract fun getApplicationState ()Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun navigate (Lio/github/achakri/adar/contracts/Destination;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun navigate (Lio/github/achakri/adar/contracts/NavigationRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun observeScreen (Ljava/lang/String;)Lkotlinx/coroutines/flow/StateFlow;
 	public abstract fun resolveConfirmation (Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun resolveConfirmation (Ljava/lang/String;ZZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun shutdown (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun start ()V
 }
@@ -88,6 +90,7 @@ public final class io/github/achakri/adar/runtime/ADARPlatformBridge {
 	public final fun openDeepLink (Ljava/lang/String;)V
 	public final fun popTo (Ljava/lang/String;)V
 	public final fun resolveConfirmation (Ljava/lang/String;Z)V
+	public final fun resolveConfirmation (Ljava/lang/String;ZZ)V
 	public final fun saveState ()Ljava/lang/String;
 	public final fun watchApplication (Lkotlin/jvm/functions/Function1;)Lio/github/achakri/adar/runtime/ADARSubscription;
 }
@@ -134,6 +137,12 @@ public final class io/github/achakri/adar/runtime/AgentActivity$Phase : java/lan
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/runtime/AgentActivity$Phase;
 	public static fun values ()[Lio/github/achakri/adar/runtime/AgentActivity$Phase;
+}
+
+public abstract interface class io/github/achakri/adar/runtime/AgentApprovals {
+	public abstract fun getGranted ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun revoke (Ljava/lang/String;)V
+	public abstract fun revokeAll ()V
 }
 
 public final class io/github/achakri/adar/runtime/AgentLoopLimits {

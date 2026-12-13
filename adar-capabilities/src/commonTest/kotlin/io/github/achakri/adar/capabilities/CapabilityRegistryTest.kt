@@ -23,6 +23,15 @@ class CapabilityRegistryTest {
     }
 
     @Test
+    fun onlyReversibleCapabilitiesMayBeAutoApprovable() {
+        CapabilityDescriptor(key, "d", SideEffect.REVERSIBLE, agentAutoApprovable = true)
+        assertEquals(false, capability.descriptor.agentAutoApprovable)
+        for (other in listOf(SideEffect.READ_ONLY, SideEffect.SENSITIVE, SideEffect.FINANCIAL_OR_IRREVERSIBLE)) {
+            assertFailsWith<IllegalArgumentException> { CapabilityDescriptor(key, "d", other, agentAutoApprovable = true) }
+        }
+    }
+
+    @Test
     fun descriptorsFailClosed() {
         assertEquals(AuthRequirement.AUTHENTICATED, capability.descriptor.access.authentication)
         assertEquals(AgentExposure.HIDDEN, capability.descriptor.agentExposure)

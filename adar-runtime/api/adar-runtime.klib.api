@@ -39,6 +39,8 @@ abstract fun interface io.github.achakri.adar.runtime/IntentRule { // io.github.
 }
 
 abstract interface io.github.achakri.adar.runtime/ADARApplicationRuntime { // io.github.achakri.adar.runtime/ADARApplicationRuntime|null[0]
+    abstract val agentApprovals // io.github.achakri.adar.runtime/ADARApplicationRuntime.agentApprovals|{}agentApprovals[0]
+        abstract fun <get-agentApprovals>(): io.github.achakri.adar.runtime/AgentApprovals // io.github.achakri.adar.runtime/ADARApplicationRuntime.agentApprovals.<get-agentApprovals>|<get-agentApprovals>(){}[0]
     abstract val applicationState // io.github.achakri.adar.runtime/ADARApplicationRuntime.applicationState|{}applicationState[0]
         abstract fun <get-applicationState>(): kotlinx.coroutines.flow/StateFlow<io.github.achakri.adar.contracts/ADARApplicationState> // io.github.achakri.adar.runtime/ADARApplicationRuntime.applicationState.<get-applicationState>|<get-applicationState>(){}[0]
 
@@ -50,7 +52,16 @@ abstract interface io.github.achakri.adar.runtime/ADARApplicationRuntime { // io
     abstract suspend fun navigate(io.github.achakri.adar.contracts/Destination) // io.github.achakri.adar.runtime/ADARApplicationRuntime.navigate|navigate(io.github.achakri.adar.contracts.Destination){}[0]
     abstract suspend fun navigate(io.github.achakri.adar.contracts/NavigationRequest) // io.github.achakri.adar.runtime/ADARApplicationRuntime.navigate|navigate(io.github.achakri.adar.contracts.NavigationRequest){}[0]
     abstract suspend fun resolveConfirmation(kotlin/String, kotlin/Boolean) // io.github.achakri.adar.runtime/ADARApplicationRuntime.resolveConfirmation|resolveConfirmation(kotlin.String;kotlin.Boolean){}[0]
+    abstract suspend fun resolveConfirmation(kotlin/String, kotlin/Boolean, kotlin/Boolean) // io.github.achakri.adar.runtime/ADARApplicationRuntime.resolveConfirmation|resolveConfirmation(kotlin.String;kotlin.Boolean;kotlin.Boolean){}[0]
     abstract suspend fun shutdown() // io.github.achakri.adar.runtime/ADARApplicationRuntime.shutdown|shutdown(){}[0]
+}
+
+abstract interface io.github.achakri.adar.runtime/AgentApprovals { // io.github.achakri.adar.runtime/AgentApprovals|null[0]
+    abstract val granted // io.github.achakri.adar.runtime/AgentApprovals.granted|{}granted[0]
+        abstract fun <get-granted>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/Set<kotlin/String>> // io.github.achakri.adar.runtime/AgentApprovals.granted.<get-granted>|<get-granted>(){}[0]
+
+    abstract fun revoke(kotlin/String) // io.github.achakri.adar.runtime/AgentApprovals.revoke|revoke(kotlin.String){}[0]
+    abstract fun revokeAll() // io.github.achakri.adar.runtime/AgentApprovals.revokeAll|revokeAll(){}[0]
 }
 
 final class <#A: io.github.achakri.adar.contracts/ADARScreenState, #B: io.github.achakri.adar.contracts/ADARScreenEvent> io.github.achakri.adar.runtime/ADARScreen { // io.github.achakri.adar.runtime/ADARScreen|null[0]
@@ -213,6 +224,7 @@ final class io.github.achakri.adar.runtime/ADARPlatformBridge { // io.github.ach
     final fun openDeepLink(kotlin/String) // io.github.achakri.adar.runtime/ADARPlatformBridge.openDeepLink|openDeepLink(kotlin.String){}[0]
     final fun popTo(kotlin/String) // io.github.achakri.adar.runtime/ADARPlatformBridge.popTo|popTo(kotlin.String){}[0]
     final fun resolveConfirmation(kotlin/String, kotlin/Boolean) // io.github.achakri.adar.runtime/ADARPlatformBridge.resolveConfirmation|resolveConfirmation(kotlin.String;kotlin.Boolean){}[0]
+    final fun resolveConfirmation(kotlin/String, kotlin/Boolean, kotlin/Boolean) // io.github.achakri.adar.runtime/ADARPlatformBridge.resolveConfirmation|resolveConfirmation(kotlin.String;kotlin.Boolean;kotlin.Boolean){}[0]
     final fun saveState(): kotlin/String // io.github.achakri.adar.runtime/ADARPlatformBridge.saveState|saveState(){}[0]
     final fun watchApplication(kotlin/Function1<io.github.achakri.adar.contracts/ADARApplicationState, kotlin/Unit>): io.github.achakri.adar.runtime/ADARSubscription // io.github.achakri.adar.runtime/ADARPlatformBridge.watchApplication|watchApplication(kotlin.Function1<io.github.achakri.adar.contracts.ADARApplicationState,kotlin.Unit>){}[0]
 }

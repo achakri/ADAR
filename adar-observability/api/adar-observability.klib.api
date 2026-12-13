@@ -82,13 +82,16 @@ sealed interface io.github.achakri.adar.observability/RecordedEntry { // io.gith
     }
 
     final class Confirmation : io.github.achakri.adar.observability/RecordedEntry { // io.github.achakri.adar.observability/RecordedEntry.Confirmation|null[0]
-        constructor <init>(kotlin/Boolean) // io.github.achakri.adar.observability/RecordedEntry.Confirmation.<init>|<init>(kotlin.Boolean){}[0]
+        constructor <init>(kotlin/Boolean, kotlin/Boolean = ...) // io.github.achakri.adar.observability/RecordedEntry.Confirmation.<init>|<init>(kotlin.Boolean;kotlin.Boolean){}[0]
 
+        final val allowForSession // io.github.achakri.adar.observability/RecordedEntry.Confirmation.allowForSession|{}allowForSession[0]
+            final fun <get-allowForSession>(): kotlin/Boolean // io.github.achakri.adar.observability/RecordedEntry.Confirmation.allowForSession.<get-allowForSession>|<get-allowForSession>(){}[0]
         final val approved // io.github.achakri.adar.observability/RecordedEntry.Confirmation.approved|{}approved[0]
             final fun <get-approved>(): kotlin/Boolean // io.github.achakri.adar.observability/RecordedEntry.Confirmation.approved.<get-approved>|<get-approved>(){}[0]
 
         final fun component1(): kotlin/Boolean // io.github.achakri.adar.observability/RecordedEntry.Confirmation.component1|component1(){}[0]
-        final fun copy(kotlin/Boolean = ...): io.github.achakri.adar.observability/RecordedEntry.Confirmation // io.github.achakri.adar.observability/RecordedEntry.Confirmation.copy|copy(kotlin.Boolean){}[0]
+        final fun component2(): kotlin/Boolean // io.github.achakri.adar.observability/RecordedEntry.Confirmation.component2|component2(){}[0]
+        final fun copy(kotlin/Boolean = ..., kotlin/Boolean = ...): io.github.achakri.adar.observability/RecordedEntry.Confirmation // io.github.achakri.adar.observability/RecordedEntry.Confirmation.copy|copy(kotlin.Boolean;kotlin.Boolean){}[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.observability/RecordedEntry.Confirmation.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // io.github.achakri.adar.observability/RecordedEntry.Confirmation.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // io.github.achakri.adar.observability/RecordedEntry.Confirmation.toString|toString(){}[0]

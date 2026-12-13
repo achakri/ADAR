@@ -34,7 +34,11 @@ public class ADARPlatformBridge(runtime: ADARApplicationRuntime) {
     }
 
     public fun resolveConfirmation(confirmationId: String, approved: Boolean) {
-        runtime.postConfirmation(confirmationId, approved)
+        runtime.postConfirmation(confirmationId, approved, false)
+    }
+
+    public fun resolveConfirmation(confirmationId: String, approved: Boolean, allowForSession: Boolean) {
+        runtime.postConfirmation(confirmationId, approved, allowForSession)
     }
 
     public fun openDeepLink(uri: String) {
