@@ -1235,6 +1235,13 @@ Constraints the implementer must respect:
   4. Strictly decode the output to `AgentProposal`.
   5. Validate it with `ProposalValidator`.
   6. Return `Proposal(commands, DecisionRecord)` or `Failed(...)`.
+- **Bounded loop (experimental, ADR-0024):** with `Behavior.BOUNDED_LOOP`, `ScreenInstance` keeps asking the same
+  strategy after each capability result until the model returns no actions or a limit ends it
+  (`AgentLoopLimits`, `LoopEndReason`). Each step goes through the usual pipeline. In a loop `PolicyEngine`
+  confirms every change a model proposes unless the user allowed that reversible capability for the session
+  (`AgentApprovals`) and the loop has shown the model no text; the model sees only a status and the
+  capability's `agentResult` view; a call proposed twice runs once. `ADARScreen.agentActivity` publishes
+  progress and `onAgentLoopEnded` lets the screen write the outcome.
 - **The agent never** holds the runtime, the registry's execute path, or the session. It never retries the same provider.
 - **Native engines** are evaluated in Phase 4, behind a decision gate:
   - iOS: Apple Foundation Models (iOS 26) through `adar-ios/ADARNativeInference`, a pure Swift `async` API that the app glue adapts to `NativeInferenceEngine`.

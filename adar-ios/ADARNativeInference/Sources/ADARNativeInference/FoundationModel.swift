@@ -32,8 +32,8 @@ public struct ADARFoundationModel: Sendable {
     /// first choose an action or none, then fill in its parameters.
     @available(iOS 26.0, macOS 26.0, *)
     private func respond(to request: ModelRequest) async throws -> String {
-        // One action per intent: after a result there is nothing left to choose.
-        if request.step > 0 || request.actions.isEmpty { return ModelRequest.proposal(nil, body: "{}") }
+        // Without a loop there is one action per intent: after a result there is nothing left to choose.
+        if (request.step > 0 && !request.loop) || request.actions.isEmpty { return ModelRequest.proposal(nil, body: "{}") }
         let session = LanguageModelSession(instructions: request.instructions)
         let options = GenerationOptions(sampling: .greedy, maximumResponseTokens: request.maxOutputTokens)
         do {

@@ -91,6 +91,28 @@ write the words. Give agent-exposed screens an `agentDescription`, or a model ha
 A model may only use capabilities marked `AgentExposure.PROPOSABLE` and screens marked
 `agentExposed`. See `samples/shared/.../Assistant.kt`.
 
+## Optional, experimental: let the model take several steps
+
+```kotlin
+intelligence {
+    executionMode = ExecutionMode.CLOUD
+    cloudProvider = myBackendProvider
+    behavior = Behavior.BOUNDED_LOOP      // opt in: @OptIn(ExperimentalADARLoop::class)
+    loopLimits = AgentLoopLimits(maxSteps = 6)
+}
+```
+
+- Every change the model proposes is confirmed. If you want "allow for this session" in the dialog, mark a
+  *reversible* capability `agentAutoApprovable = true`, and answer with
+  `resolveConfirmation(id, approved = true, allowForSession = true)` when the user ticks it.
+- A model sees only a status for each step. Give a capability `agentResult = AgentResultView(...)` to show it
+  a small view of the result, without free text written by other people.
+- Show progress from `screen.agentActivity` and offer Cancel with its `correlationId`. Write what the user reads
+  in `onAgentLoopEnded { event, outcome -> ... }`, never from the model's words.
+- Test it with `ScriptedAgentModel`, `assertNeverSentToModel` and `Replay`.
+
+Read [ADR-0024](adr/0024-bounded-agent-loop.md) and the known gaps in [SECURITY.md](SECURITY.md) first.
+
 ## Forms and confirmations
 
 - **A text field keeps its own text** and sends an event on each change. Do not feed it from screen state,

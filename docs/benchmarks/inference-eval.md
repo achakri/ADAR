@@ -59,3 +59,12 @@ Rerun with `ADAR_EVAL=1 swift test --package-path adar-ios/ADARNativeInference`,
 | Context passed as raw JSON | Rarely declined |
 | Choose one action or none, then fill parameters, request as plain text | Best of those tried; used |
 | Self-reported confidence | 0.9 for nonsense; the adapter reports a fixed 0.5 instead |
+
+
+## Loops (ADR-0024): not measured
+
+`ADARNativeInference` can now be asked again after a result when the request says `"loop": true`, and the
+model can choose `no_action` to finish. Only the parsing and the prompt are tested (`NativeInferenceTests`). No
+loop task has been run on a device, so how many useful steps the on-device model manages within about 4,096
+tokens is unknown. The to-do and sample apps do not turn loops on. Add multi-step tasks to the eval and run them
+on an iPhone before enabling it anywhere.

@@ -20,6 +20,8 @@ server side.
 | A model uses an allowed screen event to reach more | Commands caused directly by that event keep the model's limits | `ConfusedDeputyTest` |
 | Prompt injection, direct or through retrieved data | Untrusted text stays under `untrusted` keys; the action set is closed | `InjectionCorpusTest`, `LiveModelTests` |
 | A model moves money | Financial operations always need the user's confirmation; text of the dialog comes from validated input | `IntentTest`, `OperationsTest` |
+| A model chains actions in a loop (experimental, [ADR-0024](adr/0024-bounded-agent-loop.md)) | Opt-in; limits on steps, time, repeats and changes enforced by the runtime; each change a model proposes is confirmed, and only reversible ones the user allowed for the session skip it | `IntentTest`, `PolicyEngineTest` |
+| Text in a result steers a loop | In a loop a model sees a status and only the view the capability wrote; a loop that read text never skips confirmation; the action set stays closed | `IntentTest`, `ContextManagerTest`, `AgentTest` |
 | Duplicate or replayed side effects | Idempotency keys, which a model cannot choose | `OperationsTest` |
 | Private data sent to the cloud | Cloud off by default; redaction by classification; unannotated data is `PERSONAL` | `ContextManagerTest`, `RedactionLeakTest` |
 | Data leaking through diagnostics | Telemetry has no payload fields; validation messages are removed | `LeakTest` |
@@ -36,6 +38,16 @@ server side.
 - Think about what your `onResult` mappers do. See below.
 
 ## Known gaps
+
+- **The bounded agent loop is experimental and unreviewed by a person.** It reduces prompt injection,
+  and does not prevent it. Results of the calls it chains are still handled with application authority (see
+  the first gap below), so a longer chain widens that gap. A loop that stops at a limit leaves what it
+  already did in place; nothing is rolled back. It was tested with scripted models and on the device's model
+  only for a single step. Whether a real on-device model handles a loop well is not measured.
+- A loop that ends because the user signed out, switched user or popped its screen is not reported with
+  its own reason yet. It ends, and its confirmations are withdrawn.
+- A change that waits for the user's confirmation does not count towards a loop's active-time budget, only
+  towards its total time.
 
 - **Results of model-chosen calls are handled with application authority.** If a model invokes a
   permitted capability and your result mapper then issues commands, those commands are yours, although

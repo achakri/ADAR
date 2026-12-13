@@ -459,3 +459,12 @@ Step 7 (testing and replay):
 - Still open from the ADR's test plan: tests for each lifecycle phase (sign-out and screen popped mid-loop),
   process death, origins other than a user event, and a live-model case in `LiveModelTests`. The reasons
   `SCREEN_DISPOSED`, `SESSION_CHANGED` and `NAVIGATED` by sign-out are not reported yet (see step 2 notes).
+
+Steps 8 and 9 (on device, documents):
+
+- `ADARNativeInference` accepts `"loop": true`: it no longer stops after one action, shows the model the
+  earlier steps as one line each (data, flattened so a result cannot start a new line), and `no_action` means
+  done. Parsing and prompts are tested. **No loop has been run on a real model.** Nothing enables loops on
+  device, and `inference-eval.md` says so.
+- `SECURITY.md`, `ARCHITECTURE.md` section 11 and `ONBOARDING.md` describe the loop and its gaps.
+- Open: the extra end reasons, a live-model loop test, and the loop's use in a real app.
