@@ -324,6 +324,26 @@ class AppScopedScreenTest {
     }
 
     @Test
+    fun itsVisibleStreamsPauseInTheBackgroundAndResume() {
+        val timer = Timer()
+        val definition = queue()
+        runADARTest({ app(timer, definition) }) {
+            val screen = definition.attachAppScoped(runtime)
+            screen.send(QueueEvent.Start)
+            runCurrent()
+            assertEquals(1, timer.running)
+            val internal = runtime as io.github.achakri.adar.runtime.internal.DefaultADARRuntime
+            internal.postLifecycle(io.github.achakri.adar.contracts.AppLifecycle.BACKGROUND)
+            runCurrent()
+            assertEquals(0, timer.running)
+            internal.postLifecycle(io.github.achakri.adar.contracts.AppLifecycle.FOREGROUND)
+            runCurrent()
+            assertEquals(1, timer.running)
+            assertEquals(2, timer.opened)
+        }
+    }
+
+    @Test
     fun registrationIsChecked() {
         val clash = screenDefinition(Home, QueueState.serializer(), QueueEvent.serializer()) {
             initialState { QueueState() }

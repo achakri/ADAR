@@ -39,6 +39,8 @@ public final class io/github/achakri/adar/runtime/ADARConfigBuilder {
 	public final fun navigationGuard (Lio/github/achakri/adar/navigation/NavigationGuard;)V
 	public final fun recorder (Lio/github/achakri/adar/observability/EventRecorder;Lio/github/achakri/adar/contracts/DataClassification;)V
 	public static synthetic fun recorder$default (Lio/github/achakri/adar/runtime/ADARConfigBuilder;Lio/github/achakri/adar/observability/EventRecorder;Lio/github/achakri/adar/contracts/DataClassification;ILjava/lang/Object;)V
+	public final fun registerAppScreen (Lio/github/achakri/adar/runtime/ScreenDefinition;Lio/github/achakri/adar/runtime/OnSubjectChange;)V
+	public static synthetic fun registerAppScreen$default (Lio/github/achakri/adar/runtime/ADARConfigBuilder;Lio/github/achakri/adar/runtime/ScreenDefinition;Lio/github/achakri/adar/runtime/OnSubjectChange;ILjava/lang/Object;)V
 	public final fun registerCapability (Lio/github/achakri/adar/capabilities/Capability;)V
 	public final fun registerCapability (Lio/github/achakri/adar/capabilities/CapabilityProvider;)V
 	public final fun registerScreen (Lio/github/achakri/adar/runtime/ScreenDefinition;)V
@@ -121,6 +123,14 @@ public abstract interface class io/github/achakri/adar/runtime/IntentRule {
 	public abstract fun match (Lio/github/achakri/adar/contracts/ADAREventEnvelope;Lio/github/achakri/adar/contracts/ADARContext;)Ljava/util/List;
 }
 
+public final class io/github/achakri/adar/runtime/OnSubjectChange : java/lang/Enum {
+	public static final field KEEP Lio/github/achakri/adar/runtime/OnSubjectChange;
+	public static final field RESET Lio/github/achakri/adar/runtime/OnSubjectChange;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/runtime/OnSubjectChange;
+	public static fun values ()[Lio/github/achakri/adar/runtime/OnSubjectChange;
+}
+
 public final class io/github/achakri/adar/runtime/RoutingConfig {
 	public fun <init> ()V
 	public synthetic fun <init> (Lio/github/achakri/adar/contracts/CloudPolicy;Lio/github/achakri/adar/security/DeviceTier;JJIILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -198,6 +208,7 @@ public final class io/github/achakri/adar/runtime/ScreenBuilder {
 
 public final class io/github/achakri/adar/runtime/ScreenDefinition {
 	public final fun attach (Lio/github/achakri/adar/runtime/ADARApplicationRuntime;Ljava/lang/String;)Lio/github/achakri/adar/runtime/ADARScreen;
+	public final fun attachAppScoped (Lio/github/achakri/adar/runtime/ADARApplicationRuntime;)Lio/github/achakri/adar/runtime/ADARScreen;
 	public final fun attachOrNull (Lio/github/achakri/adar/runtime/ADARApplicationRuntime;Ljava/lang/String;)Lio/github/achakri/adar/runtime/ADARScreen;
 	public final fun getDestination ()Lio/github/achakri/adar/contracts/DestinationKey;
 	public final fun getEventSchemaVersion ()I

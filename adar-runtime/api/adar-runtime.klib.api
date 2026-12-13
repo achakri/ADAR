@@ -6,6 +6,17 @@
 // - Show declarations: true
 
 // Library unique name: <io.github.achakri:adar-runtime>
+final enum class io.github.achakri.adar.runtime/OnSubjectChange : kotlin/Enum<io.github.achakri.adar.runtime/OnSubjectChange> { // io.github.achakri.adar.runtime/OnSubjectChange|null[0]
+    enum entry KEEP // io.github.achakri.adar.runtime/OnSubjectChange.KEEP|null[0]
+    enum entry RESET // io.github.achakri.adar.runtime/OnSubjectChange.RESET|null[0]
+
+    final val entries // io.github.achakri.adar.runtime/OnSubjectChange.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.achakri.adar.runtime/OnSubjectChange> // io.github.achakri.adar.runtime/OnSubjectChange.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.achakri.adar.runtime/OnSubjectChange // io.github.achakri.adar.runtime/OnSubjectChange.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.achakri.adar.runtime/OnSubjectChange> // io.github.achakri.adar.runtime/OnSubjectChange.values|values#static(){}[0]
+}
+
 abstract fun interface io.github.achakri.adar.runtime/ADARSubscription { // io.github.achakri.adar.runtime/ADARSubscription|null[0]
     abstract fun close() // io.github.achakri.adar.runtime/ADARSubscription.close|close(){}[0]
 }
@@ -99,6 +110,7 @@ final class <#A: kotlin/Any?, #B: io.github.achakri.adar.contracts/ADARScreenSta
         final fun <get-stateSerializer>(): kotlinx.serialization/KSerializer<#B> // io.github.achakri.adar.runtime/ScreenDefinition.stateSerializer.<get-stateSerializer>|<get-stateSerializer>(){}[0]
 
     final fun attach(io.github.achakri.adar.runtime/ADARApplicationRuntime, kotlin/String): io.github.achakri.adar.runtime/ADARScreen<#B, #C> // io.github.achakri.adar.runtime/ScreenDefinition.attach|attach(io.github.achakri.adar.runtime.ADARApplicationRuntime;kotlin.String){}[0]
+    final fun attachAppScoped(io.github.achakri.adar.runtime/ADARApplicationRuntime): io.github.achakri.adar.runtime/ADARScreen<#B, #C> // io.github.achakri.adar.runtime/ScreenDefinition.attachAppScoped|attachAppScoped(io.github.achakri.adar.runtime.ADARApplicationRuntime){}[0]
     final fun attachOrNull(io.github.achakri.adar.runtime/ADARApplicationRuntime, kotlin/String): io.github.achakri.adar.runtime/ADARScreen<#B, #C>? // io.github.achakri.adar.runtime/ScreenDefinition.attachOrNull|attachOrNull(io.github.achakri.adar.runtime.ADARApplicationRuntime;kotlin.String){}[0]
 }
 
@@ -151,6 +163,7 @@ final class io.github.achakri.adar.runtime/ADARConfigBuilder { // io.github.acha
     final fun intentRule(io.github.achakri.adar.runtime/IntentRule) // io.github.achakri.adar.runtime/ADARConfigBuilder.intentRule|intentRule(io.github.achakri.adar.runtime.IntentRule){}[0]
     final fun navigationGuard(io.github.achakri.adar.navigation/NavigationGuard) // io.github.achakri.adar.runtime/ADARConfigBuilder.navigationGuard|navigationGuard(io.github.achakri.adar.navigation.NavigationGuard){}[0]
     final fun recorder(io.github.achakri.adar.observability/EventRecorder, io.github.achakri.adar.contracts/DataClassification = ...) // io.github.achakri.adar.runtime/ADARConfigBuilder.recorder|recorder(io.github.achakri.adar.observability.EventRecorder;io.github.achakri.adar.contracts.DataClassification){}[0]
+    final fun registerAppScreen(io.github.achakri.adar.runtime/ScreenDefinition<kotlin/Unit, *, *>, io.github.achakri.adar.runtime/OnSubjectChange = ...) // io.github.achakri.adar.runtime/ADARConfigBuilder.registerAppScreen|registerAppScreen(io.github.achakri.adar.runtime.ScreenDefinition<kotlin.Unit,*,*>;io.github.achakri.adar.runtime.OnSubjectChange){}[0]
     final fun registerCapability(io.github.achakri.adar.capabilities/Capability<*, *>) // io.github.achakri.adar.runtime/ADARConfigBuilder.registerCapability|registerCapability(io.github.achakri.adar.capabilities.Capability<*,*>){}[0]
     final fun registerCapability(io.github.achakri.adar.capabilities/CapabilityProvider) // io.github.achakri.adar.runtime/ADARConfigBuilder.registerCapability|registerCapability(io.github.achakri.adar.capabilities.CapabilityProvider){}[0]
     final fun registerScreen(io.github.achakri.adar.runtime/ScreenDefinition<*, *, *>) // io.github.achakri.adar.runtime/ADARConfigBuilder.registerScreen|registerScreen(io.github.achakri.adar.runtime.ScreenDefinition<*,*,*>){}[0]
