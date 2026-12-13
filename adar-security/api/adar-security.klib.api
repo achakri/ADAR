@@ -56,11 +56,24 @@ sealed interface io.github.achakri.adar.security/PolicyDecision { // io.github.a
     }
 }
 
+final class io.github.achakri.adar.security/AgentStepContext { // io.github.achakri.adar.security/AgentStepContext|null[0]
+    constructor <init>(kotlin/Boolean = ...) // io.github.achakri.adar.security/AgentStepContext.<init>|<init>(kotlin.Boolean){}[0]
+
+    final val autoApproved // io.github.achakri.adar.security/AgentStepContext.autoApproved|{}autoApproved[0]
+        final fun <get-autoApproved>(): kotlin/Boolean // io.github.achakri.adar.security/AgentStepContext.autoApproved.<get-autoApproved>|<get-autoApproved>(){}[0]
+
+    final fun component1(): kotlin/Boolean // io.github.achakri.adar.security/AgentStepContext.component1|component1(){}[0]
+    final fun copy(kotlin/Boolean = ...): io.github.achakri.adar.security/AgentStepContext // io.github.achakri.adar.security/AgentStepContext.copy|copy(kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.security/AgentStepContext.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.achakri.adar.security/AgentStepContext.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.achakri.adar.security/AgentStepContext.toString|toString(){}[0]
+}
+
 final class io.github.achakri.adar.security/PolicyEngine { // io.github.achakri.adar.security/PolicyEngine|null[0]
     constructor <init>(kotlin.collections/List<io.github.achakri.adar.security/CapabilityAuthorizer>, io.github.achakri.adar.contracts/ADARClock) // io.github.achakri.adar.security/PolicyEngine.<init>|<init>(kotlin.collections.List<io.github.achakri.adar.security.CapabilityAuthorizer>;io.github.achakri.adar.contracts.ADARClock){}[0]
 
     final fun asNavigationGuard(): io.github.achakri.adar.navigation/NavigationGuard // io.github.achakri.adar.security/PolicyEngine.asNavigationGuard|asNavigationGuard(){}[0]
-    final fun authorize(io.github.achakri.adar.capabilities/CapabilityDescriptor<*, *>, io.github.achakri.adar.capabilities/CommandOrigin, io.github.achakri.adar.contracts/ADARSession, kotlin/Long, kotlin/Long): io.github.achakri.adar.security/PolicyDecision // io.github.achakri.adar.security/PolicyEngine.authorize|authorize(io.github.achakri.adar.capabilities.CapabilityDescriptor<*,*>;io.github.achakri.adar.capabilities.CommandOrigin;io.github.achakri.adar.contracts.ADARSession;kotlin.Long;kotlin.Long){}[0]
+    final fun authorize(io.github.achakri.adar.capabilities/CapabilityDescriptor<*, *>, io.github.achakri.adar.capabilities/CommandOrigin, io.github.achakri.adar.contracts/ADARSession, kotlin/Long, kotlin/Long, io.github.achakri.adar.security/AgentStepContext? = ...): io.github.achakri.adar.security/PolicyDecision // io.github.achakri.adar.security/PolicyEngine.authorize|authorize(io.github.achakri.adar.capabilities.CapabilityDescriptor<*,*>;io.github.achakri.adar.capabilities.CommandOrigin;io.github.achakri.adar.contracts.ADARSession;kotlin.Long;kotlin.Long;io.github.achakri.adar.security.AgentStepContext?){}[0]
     final fun checkAccess(kotlin/String, io.github.achakri.adar.contracts/AccessRequirement, io.github.achakri.adar.contracts/ADARSession): io.github.achakri.adar.contracts/ADARError.UnauthorizedOperation? // io.github.achakri.adar.security/PolicyEngine.checkAccess|checkAccess(kotlin.String;io.github.achakri.adar.contracts.AccessRequirement;io.github.achakri.adar.contracts.ADARSession){}[0]
     final fun route(io.github.achakri.adar.security/RoutingInput): io.github.achakri.adar.security/RoutingDecision // io.github.achakri.adar.security/PolicyEngine.route|route(io.github.achakri.adar.security.RoutingInput){}[0]
 }

@@ -1,9 +1,13 @@
-@file:OptIn(InternalADARApi::class, ADARExtensionApi::class)
+@file:OptIn(InternalADARApi::class, ADARExtensionApi::class, ExperimentalADARLoop::class)
 
 package io.github.achakri.adar.runtime.internal
 
 import io.github.achakri.adar.observability.RecordedEntry
 import io.github.achakri.adar.contracts.ADARExtensionApi
+import io.github.achakri.adar.contracts.ExperimentalADARLoop
+import io.github.achakri.adar.runtime.AgentApprovals
+import io.github.achakri.adar.runtime.AgentLoopLimits
+import io.github.achakri.adar.runtime.SessionApprovals
 import io.github.achakri.adar.contracts.ApplicationContext
 import io.github.achakri.adar.contracts.ExecutionStrategy
 import io.github.achakri.adar.contracts.NavigationContext
@@ -129,6 +133,8 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         built.associateBy { it.kind }
     }
 
+    private val approvals = SessionApprovals()
+
     private val executor = ExecutionManager(
         registry,
         policy,
@@ -136,6 +142,8 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         config.limits.maxConcurrentOperations,
         config.limits.confirmationTimeout,
         config.limits.idempotencyCacheTtl,
+        loopMode = config.limits.agentLoop != null,
+        approvals = approvals,
     )
 
     private val streams = StreamCatalog(
@@ -180,7 +188,10 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
 
     private val intents = IntentServices(
         runner,
-        config.limits.maxAgentSteps,
+        // Without loop limits, the reactive behaviour keeps its step count and gains the time budgets (ADR-0024).
+        config.limits.agentLoop ?: AgentLoopLimits(maxSteps = config.limits.maxAgentSteps.coerceIn(1, AgentLoopLimits.MAX_STEPS)),
+        loopMode = config.limits.agentLoop != null,
+        localLoop = config.limits.localAgentLoop,
         surroundings = { surroundings() },
         checkDestination = { coordinator.validate(it, NavigationOrigin.AGENT, sessionFlow.value) },
     )
@@ -271,9 +282,15 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
     }
 
     override suspend fun resolveConfirmation(confirmationId: String, approved: Boolean) {
-        recorder.record { RecordedEntry.Confirmation(approved) }
-        executor.resolveConfirmation(confirmationId, approved)
+        resolveConfirmation(confirmationId, approved, false)
     }
+
+    override suspend fun resolveConfirmation(confirmationId: String, approved: Boolean, allowForSession: Boolean) {
+        recorder.record { RecordedEntry.Confirmation(approved, allowForSession) }
+        executor.resolveConfirmation(confirmationId, approved, allowForSession)
+    }
+
+    override val agentApprovals: AgentApprovals get() = approvals
 
     override suspend fun shutdown() {
         inbox.close()
@@ -302,9 +319,13 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         inbox.trySend(AppMessage.Network(connectivity))
     }
 
-    fun postConfirmation(confirmationId: String, approved: Boolean) {
-        recorder.record { RecordedEntry.Confirmation(approved) }
-        executor.resolveConfirmation(confirmationId, approved)
+    fun postConfirmation(confirmationId: String, approved: Boolean, allowForSession: Boolean = false) {
+        recorder.record { RecordedEntry.Confirmation(approved, allowForSession) }
+        executor.resolveConfirmation(confirmationId, approved, allowForSession)
+    }
+
+    fun postCancel(correlationId: String) {
+        inbox.trySend(AppMessage.Cancel(correlationId))
     }
 
     fun postDeepLink(uri: String) {
@@ -366,6 +387,8 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
         val previous = session
         if (next == previous) return
         session = next
+        // What a user allowed in one session never carries into another.
+        approvals.revokeAll()
         publish { it.copy(session = next) }
         operations.onSessionChanged(next.epoch)
         operations.refresh()

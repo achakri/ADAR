@@ -1,3 +1,16 @@
+public final class io/github/achakri/adar/security/AgentStepContext {
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun copy (Z)Lio/github/achakri/adar/security/AgentStepContext;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/security/AgentStepContext;ZILjava/lang/Object;)Lio/github/achakri/adar/security/AgentStepContext;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAutoApproved ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class io/github/achakri/adar/security/CapabilityAuthorizer {
 	public abstract fun authorize (Lio/github/achakri/adar/capabilities/CapabilityDescriptor;Lio/github/achakri/adar/capabilities/CommandOrigin;Lio/github/achakri/adar/contracts/ADARSession;)Lio/github/achakri/adar/security/PolicyDecision$Deny;
 }
@@ -46,7 +59,8 @@ public final class io/github/achakri/adar/security/PolicyDecision$RequireConfirm
 public final class io/github/achakri/adar/security/PolicyEngine {
 	public fun <init> (Ljava/util/List;Lio/github/achakri/adar/contracts/ADARClock;)V
 	public final fun asNavigationGuard ()Lio/github/achakri/adar/navigation/NavigationGuard;
-	public final fun authorize (Lio/github/achakri/adar/capabilities/CapabilityDescriptor;Lio/github/achakri/adar/capabilities/CommandOrigin;Lio/github/achakri/adar/contracts/ADARSession;JJ)Lio/github/achakri/adar/security/PolicyDecision;
+	public final fun authorize (Lio/github/achakri/adar/capabilities/CapabilityDescriptor;Lio/github/achakri/adar/capabilities/CommandOrigin;Lio/github/achakri/adar/contracts/ADARSession;JJLio/github/achakri/adar/security/AgentStepContext;)Lio/github/achakri/adar/security/PolicyDecision;
+	public static synthetic fun authorize$default (Lio/github/achakri/adar/security/PolicyEngine;Lio/github/achakri/adar/capabilities/CapabilityDescriptor;Lio/github/achakri/adar/capabilities/CommandOrigin;Lio/github/achakri/adar/contracts/ADARSession;JJLio/github/achakri/adar/security/AgentStepContext;ILjava/lang/Object;)Lio/github/achakri/adar/security/PolicyDecision;
 	public final fun checkAccess (Ljava/lang/String;Lio/github/achakri/adar/contracts/AccessRequirement;Lio/github/achakri/adar/contracts/ADARSession;)Lio/github/achakri/adar/contracts/ADARError$UnauthorizedOperation;
 	public final fun route (Lio/github/achakri/adar/security/RoutingInput;)Lio/github/achakri/adar/security/RoutingDecision;
 }

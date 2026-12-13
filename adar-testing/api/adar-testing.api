@@ -63,3 +63,66 @@ public final class io/github/achakri/adar/testing/ReplayReport {
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class io/github/achakri/adar/testing/ScriptedAction {
+}
+
+public final class io/github/achakri/adar/testing/ScriptedAction$Emit : io/github/achakri/adar/testing/ScriptedAction {
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/achakri/adar/testing/ScriptedAction$Emit;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/testing/ScriptedAction$Emit;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/github/achakri/adar/testing/ScriptedAction$Emit;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEventType ()Ljava/lang/String;
+	public final fun getPayload ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/achakri/adar/testing/ScriptedAction$Invoke : io/github/achakri/adar/testing/ScriptedAction {
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/achakri/adar/testing/ScriptedAction$Invoke;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/testing/ScriptedAction$Invoke;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/github/achakri/adar/testing/ScriptedAction$Invoke;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArguments ()Lkotlinx/serialization/json/JsonObject;
+	public final fun getCapabilityId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/achakri/adar/testing/ScriptedAction$Navigate : io/github/achakri/adar/testing/ScriptedAction {
+	public fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlinx/serialization/json/JsonObject;
+	public final fun copy (Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;)Lio/github/achakri/adar/testing/ScriptedAction$Navigate;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/testing/ScriptedAction$Navigate;Ljava/lang/String;Lkotlinx/serialization/json/JsonObject;ILjava/lang/Object;)Lio/github/achakri/adar/testing/ScriptedAction$Navigate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDestinationId ()Ljava/lang/String;
+	public final fun getParams ()Lkotlinx/serialization/json/JsonObject;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/achakri/adar/testing/ScriptedAgentModel {
+	public static final field Companion Lio/github/achakri/adar/testing/ScriptedAgentModel$Companion;
+	public fun <init> (DLkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (DLkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getProvider ()Lio/github/achakri/adar/inference/MockInferenceProvider;
+	public final fun getRequests ()Ljava/util/List;
+}
+
+public final class io/github/achakri/adar/testing/ScriptedAgentModel$Companion {
+	public final fun steps ([Ljava/util/List;D)Lio/github/achakri/adar/testing/ScriptedAgentModel;
+	public static synthetic fun steps$default (Lio/github/achakri/adar/testing/ScriptedAgentModel$Companion;[Ljava/util/List;DILjava/lang/Object;)Lio/github/achakri/adar/testing/ScriptedAgentModel;
+}
+
+public final class io/github/achakri/adar/testing/ScriptedAgentModelKt {
+	public static final fun assertNeverRecorded (Ljava/util/List;Ljava/lang/String;)V
+	public static final fun assertNeverSentToModel (Lio/github/achakri/adar/inference/MockInferenceProvider;Ljava/lang/String;)V
+	public static final fun assertNeverSentToModel (Lio/github/achakri/adar/testing/ScriptedAgentModel;Ljava/lang/String;)V
+}
+

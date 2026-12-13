@@ -4,6 +4,7 @@ import io.github.achakri.adar.contracts.ADARApplicationState
 import io.github.achakri.adar.contracts.ADAREventEnvelope
 import io.github.achakri.adar.contracts.ADARScreenSnapshot
 import io.github.achakri.adar.contracts.Destination
+import io.github.achakri.adar.contracts.ExperimentalADARLoop
 import io.github.achakri.adar.contracts.NavigationRequest
 import io.github.achakri.adar.runtime.internal.DefaultADARRuntime
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,16 @@ public interface ADARApplicationRuntime {
 
     /** Answers an `ADARBuiltInEffect.ConfirmationRequired`. Unknown or expired ids are ignored. */
     public suspend fun resolveConfirmation(confirmationId: String, approved: Boolean)
+
+    /**
+     * As above. With [allowForSession], when the confirmation offered it (`canAllowForSession`), the model
+     * may use that capability in later loops of this session without asking again (ADR-0024).
+     */
+    public suspend fun resolveConfirmation(confirmationId: String, approved: Boolean, allowForSession: Boolean)
+
+    /** What the user allowed a model to do without asking, this session. */
+    @ExperimentalADARLoop
+    public val agentApprovals: AgentApprovals
 
     public suspend fun shutdown()
 }

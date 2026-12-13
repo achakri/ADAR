@@ -5,6 +5,7 @@ import io.github.achakri.adar.contracts.sha256Hex
 import io.github.achakri.adar.contracts.ADARContext
 import io.github.achakri.adar.contracts.CloudPolicy
 import io.github.achakri.adar.contracts.DataClassification
+import io.github.achakri.adar.contracts.InteractionContext
 import io.github.achakri.adar.contracts.redact
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.json.JsonArray
@@ -24,6 +25,12 @@ public data class ContextBudget(
     val maxChars: Int = 6_000,
     val maxPriorSteps: Int = 3,
     val maxStringLength: Int = 500,
+    /** In a bounded loop: one result's projection, and all of them together. Larger ones are left out. */
+    val maxResultChars: Int = 1_200,
+    val maxResultsChars: Int = 3_000,
+    /** The same caps for the device's own model, whose context is far smaller. */
+    val maxLocalResultChars: Int = 400,
+    val maxLocalResultsChars: Int = 800,
 )
 
 /** The sanitized context for one model request. */
@@ -75,7 +82,7 @@ public class ContextManager(
                 put("untrusted", clean(it.state, it.stateSchema))
             }
         }
-        val history = buildJsonArray {
+        val history = if (interaction.loop) loopHistory(interaction, target, ::clean) { truncated = true } else buildJsonArray {
             val recent = interaction.priorSteps.takeLast(budget.maxPriorSteps)
             if (recent.size < interaction.priorSteps.size) truncated = true
             recent.forEach { step ->
@@ -95,6 +102,7 @@ public class ContextManager(
         fun assemble(includeHistory: Boolean, includeScreen: Boolean) = buildJsonObject {
             put("application", application)
             put("step", interaction.step)
+            if (interaction.loop) put("loop", true)
             put("trigger", trigger)
             if (includeScreen && screen != null) put("screen", screen)
             if (includeHistory && history.isNotEmpty()) put("history", history)
@@ -108,6 +116,46 @@ public class ContextManager(
             truncated = true
         }
         return AgentContext(payload, sha256Hex(payload.toString()), redacted, truncated)
+    }
+
+    /**
+     * What a loop's model learns of earlier steps: which call, how it ended, a short code, and the app's own
+     * projection of the result if it wrote one. Never an error message. Everything under "untrusted" is data.
+     */
+    private fun loopHistory(
+        interaction: InteractionContext,
+        target: InferenceTarget,
+        clean: (JsonElement, SerialDescriptor) -> JsonElement,
+        onTruncate: () -> Unit,
+    ): JsonArray {
+        val maxOne = if (target == InferenceTarget.LOCAL) budget.maxLocalResultChars else budget.maxResultChars
+        val maxAll = if (target == InferenceTarget.LOCAL) budget.maxLocalResultsChars else budget.maxResultsChars
+        val recent = interaction.priorSteps.takeLast(budget.maxPriorSteps)
+        if (recent.size < interaction.priorSteps.size) onTruncate()
+        var used = 0
+        // Newest first, so the budget is spent on what the model needs most.
+        val entries = recent.asReversed().map { step ->
+            buildJsonObject {
+                put("step", step.step)
+                put("capability", step.capabilityId)
+                put("status", step.status.name)
+                step.code?.let { put("code", it) }
+                val result = step.result
+                val schema = step.resultSchema
+                if (result != null && schema != null) {
+                    val view = clean(result, schema)
+                    val size = view.toString().length
+                    if (size <= maxOne && used + size <= maxAll) {
+                        used += size
+                        put("untrusted", view)
+                    } else {
+                        onTruncate()
+                        put("truncated", true)
+                    }
+                }
+            }
+        }
+        return JsonArray(entries.asReversed())
     }
 
     private fun shorten(element: JsonElement, onTruncate: () -> Unit): JsonElement = when (element) {

@@ -1,10 +1,11 @@
-@file:OptIn(ADARExtensionApi::class)
+@file:OptIn(ADARExtensionApi::class, ExperimentalADARLoop::class)
 
 package io.github.achakri.adar.runtime
 
 import io.github.achakri.adar.contracts.DataClassification
 import io.github.achakri.adar.observability.EventRecorder
 import io.github.achakri.adar.contracts.ADARExtensionApi
+import io.github.achakri.adar.contracts.ExperimentalADARLoop
 import io.github.achakri.adar.contracts.ExecutionStrategy
 import io.github.achakri.adar.capabilities.AgentExposure
 import io.github.achakri.adar.capabilities.Capability
@@ -49,6 +50,12 @@ public data class RuntimeLimits(
     val maxAgentSteps: Int = 4,
     /** Streams collected at once, across all screens. */
     val maxActiveStreams: Int = 16,
+    /** Limits of the bounded agent loop (ADR-0024). `null` keeps the reactive behaviour above. */
+    @property:ExperimentalADARLoop
+    val agentLoop: AgentLoopLimits? = null,
+    /** The limits of a loop that runs on the device's own model. `null` uses [agentLoop]. */
+    @property:ExperimentalADARLoop
+    val localAgentLoop: AgentLoopLimits? = null,
 )
 
 /** The configuration block of `ADAR.create { }`. */

@@ -55,8 +55,12 @@ public sealed interface RecordedEntry {
         val commands: List<ADARCommand>?,
     ) : RecordedEntry
 
+    /** How a model-driven interaction ended (ADR-0024). [reason] is a `LoopEndReason` name. */
+    @Serializable @SerialName("loopEnded")
+    public data class LoopEnded(val correlationId: String, val reason: String, val steps: Int) : RecordedEntry
+
     @Serializable @SerialName("confirmation")
-    public data class Confirmation(val approved: Boolean) : RecordedEntry
+    public data class Confirmation(val approved: Boolean, val allowForSession: Boolean = false) : RecordedEntry
 
     /** A hash, so state values are not stored. */
     @Serializable @SerialName("commit")

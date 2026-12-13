@@ -34,7 +34,16 @@ public class ADARPlatformBridge(runtime: ADARApplicationRuntime) {
     }
 
     public fun resolveConfirmation(confirmationId: String, approved: Boolean) {
-        runtime.postConfirmation(confirmationId, approved)
+        runtime.postConfirmation(confirmationId, approved, false)
+    }
+
+    public fun resolveConfirmation(confirmationId: String, approved: Boolean, allowForSession: Boolean) {
+        runtime.postConfirmation(confirmationId, approved, allowForSession)
+    }
+
+    /** Stops the work of a request, for example the Cancel button of an agent loop's progress row. */
+    public fun cancel(correlationId: String) {
+        runtime.postCancel(correlationId)
     }
 
     public fun openDeepLink(uri: String) {

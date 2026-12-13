@@ -1,4 +1,4 @@
-@file:OptIn(ADARExtensionApi::class)
+@file:OptIn(ADARExtensionApi::class, ExperimentalADARLoop::class)
 
 package io.github.achakri.adar.testing
 
@@ -11,6 +11,7 @@ import io.github.achakri.adar.contracts.ADARContext
 import io.github.achakri.adar.contracts.ADARError
 import io.github.achakri.adar.contracts.ADAREventEnvelope
 import io.github.achakri.adar.contracts.ADARExtensionApi
+import io.github.achakri.adar.contracts.ExperimentalADARLoop
 import io.github.achakri.adar.contracts.ADARProtocol
 import io.github.achakri.adar.contracts.CapabilityResult
 import io.github.achakri.adar.contracts.DataClassification
@@ -63,6 +64,15 @@ public class Replay(
     private val streams = mutableMapOf<Pair<String, String>, Channel<RecordedEntry.StreamValue>>()
 
     public fun install(builder: ADARConfigBuilder) {
+        // Replay answers as the local agent. A loop recorded on the cloud ran under the cloud limits and one on
+        // the device under the device limits, so give the replay the same ones.
+        val recordedKind = decisions.values.flatten().map { it.strategy }.firstOrNull { it != StrategyKind.DETERMINISTIC }
+        val limits = builder.limits
+        builder.limits = if (recordedKind == StrategyKind.LOCAL_AGENT) {
+            limits.copy(agentLoop = limits.localAgentLoop ?: limits.agentLoop, localAgentLoop = null)
+        } else {
+            limits.copy(localAgentLoop = limits.agentLoop)
+        }
         builder.recorder(replayed, maxClassification)
         builder.replaceForReplay({ stub(it) }, listOf(RecordedStrategy()), { stubStream(it) })
     }
@@ -89,7 +99,7 @@ public class Replay(
                         }
                     }
                     if (request is ADARBuiltInEffect.ConfirmationRequired) {
-                        scope.runtime.resolveConfirmation(request.confirmationId, entry.approved)
+                        scope.runtime.resolveConfirmation(request.confirmationId, entry.approved, entry.allowForSession)
                     } else {
                         problems += "a recorded confirmation was never asked for"
                     }
@@ -129,6 +139,9 @@ public class Replay(
                 problems += "screen $index ($screen): ${hashes.size} states recorded, ${after.second.size} replayed"
             }
         }
+        val endedBefore = recording.filterIsInstance<RecordedEntry.LoopEnded>().map { it.reason to it.steps }
+        val endedAfter = replayed.entries.filterIsInstance<RecordedEntry.LoopEnded>().map { it.reason to it.steps }
+        if (endedBefore != endedAfter) problems += "loops ended $endedBefore, replayed $endedAfter"
         return ReplayReport(compared, problems)
     }
 

@@ -6,6 +6,7 @@ import io.github.achakri.adar.contracts.AuthRequirement
 import io.github.achakri.adar.contracts.CapabilityKey
 import io.github.achakri.adar.contracts.CapabilityResult
 import io.github.achakri.adar.contracts.SideEffect
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Duration
@@ -41,6 +42,12 @@ private fun defaultConfirmation(sideEffect: SideEffect): ConfirmationRequirement
     else -> ConfirmationRequirement.NEVER
 }
 
+/** A deliberately small view of a result, written by the app, for a model to read. */
+public class AgentResultView<O, V>(
+    public val serializer: KSerializer<V>,
+    public val project: (O) -> V,
+)
+
 /** Everything the runtime needs to know to govern a capability. Defaults fail closed. */
 public class CapabilityDescriptor<I, O>(
     public val key: CapabilityKey<I, O>,
@@ -54,6 +61,18 @@ public class CapabilityDescriptor<I, O>(
     public val agentExposure: AgentExposure = AgentExposure.HIDDEN,
     /** Accepts input written for an older [CapabilityKey.version]. Model proposals must be current. */
     public val inputMigration: SchemaMigration? = null,
+    /**
+     * In a bounded agent loop (ADR-0024) a model's reversible change is confirmed each time, unless the user
+     * allowed this capability for the session in the confirmation dialog. Only [SideEffect.REVERSIBLE]
+     * capabilities may be marked, and a loop that has seen free text from a result never skips confirmation.
+     */
+    public val agentAutoApprovable: Boolean = false,
+    /**
+     * What a model may see of this capability's result inside a bounded agent loop (ADR-0024). Without one it
+     * sees only that the call succeeded. Keep it small, mark fields with `@Classified`, and leave out free text
+     * written by other people: anything in it could be an instruction aimed at the model.
+     */
+    public val agentResult: AgentResultView<O, *>? = null,
 ) {
     public val id: String get() = key.id
     public val inputSchema: SerialDescriptor get() = key.input.descriptor
@@ -65,6 +84,9 @@ public class CapabilityDescriptor<I, O>(
         }
         require(retry.maxAttempts == 1 || sideEffect == SideEffect.READ_ONLY) {
             "${key.id}: only read-only capabilities may declare retries"
+        }
+        require(!agentAutoApprovable || sideEffect == SideEffect.REVERSIBLE) {
+            "${key.id}: only reversible capabilities may be auto-approvable"
         }
         require(inputMigration == null || inputMigration.oldestSupported < key.version) {
             "${key.id}: nothing older than version ${key.version} to migrate from"

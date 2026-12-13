@@ -95,13 +95,26 @@ abstract interface io.github.achakri.adar.capabilities/NativeStreamSink { // io.
     abstract fun next(kotlin/String) // io.github.achakri.adar.capabilities/NativeStreamSink.next|next(kotlin.String){}[0]
 }
 
+final class <#A: kotlin/Any?, #B: kotlin/Any?> io.github.achakri.adar.capabilities/AgentResultView { // io.github.achakri.adar.capabilities/AgentResultView|null[0]
+    constructor <init>(kotlinx.serialization/KSerializer<#B>, kotlin/Function1<#A, #B>) // io.github.achakri.adar.capabilities/AgentResultView.<init>|<init>(kotlinx.serialization.KSerializer<1:1>;kotlin.Function1<1:0,1:1>){}[0]
+
+    final val project // io.github.achakri.adar.capabilities/AgentResultView.project|{}project[0]
+        final fun <get-project>(): kotlin/Function1<#A, #B> // io.github.achakri.adar.capabilities/AgentResultView.project.<get-project>|<get-project>(){}[0]
+    final val serializer // io.github.achakri.adar.capabilities/AgentResultView.serializer|{}serializer[0]
+        final fun <get-serializer>(): kotlinx.serialization/KSerializer<#B> // io.github.achakri.adar.capabilities/AgentResultView.serializer.<get-serializer>|<get-serializer>(){}[0]
+}
+
 final class <#A: kotlin/Any?, #B: kotlin/Any?> io.github.achakri.adar.capabilities/CapabilityDescriptor { // io.github.achakri.adar.capabilities/CapabilityDescriptor|null[0]
-    constructor <init>(io.github.achakri.adar.contracts/CapabilityKey<#A, #B>, kotlin/String, io.github.achakri.adar.contracts/SideEffect, io.github.achakri.adar.contracts/AccessRequirement = ..., io.github.achakri.adar.capabilities/ConfirmationRequirement = ..., kotlin.time/Duration = ..., io.github.achakri.adar.capabilities/RetryPolicy = ..., io.github.achakri.adar.capabilities/AuditPolicy = ..., io.github.achakri.adar.capabilities/AgentExposure = ..., io.github.achakri.adar.contracts/SchemaMigration? = ...) // io.github.achakri.adar.capabilities/CapabilityDescriptor.<init>|<init>(io.github.achakri.adar.contracts.CapabilityKey<1:0,1:1>;kotlin.String;io.github.achakri.adar.contracts.SideEffect;io.github.achakri.adar.contracts.AccessRequirement;io.github.achakri.adar.capabilities.ConfirmationRequirement;kotlin.time.Duration;io.github.achakri.adar.capabilities.RetryPolicy;io.github.achakri.adar.capabilities.AuditPolicy;io.github.achakri.adar.capabilities.AgentExposure;io.github.achakri.adar.contracts.SchemaMigration?){}[0]
+    constructor <init>(io.github.achakri.adar.contracts/CapabilityKey<#A, #B>, kotlin/String, io.github.achakri.adar.contracts/SideEffect, io.github.achakri.adar.contracts/AccessRequirement = ..., io.github.achakri.adar.capabilities/ConfirmationRequirement = ..., kotlin.time/Duration = ..., io.github.achakri.adar.capabilities/RetryPolicy = ..., io.github.achakri.adar.capabilities/AuditPolicy = ..., io.github.achakri.adar.capabilities/AgentExposure = ..., io.github.achakri.adar.contracts/SchemaMigration? = ..., kotlin/Boolean = ..., io.github.achakri.adar.capabilities/AgentResultView<#B, *>? = ...) // io.github.achakri.adar.capabilities/CapabilityDescriptor.<init>|<init>(io.github.achakri.adar.contracts.CapabilityKey<1:0,1:1>;kotlin.String;io.github.achakri.adar.contracts.SideEffect;io.github.achakri.adar.contracts.AccessRequirement;io.github.achakri.adar.capabilities.ConfirmationRequirement;kotlin.time.Duration;io.github.achakri.adar.capabilities.RetryPolicy;io.github.achakri.adar.capabilities.AuditPolicy;io.github.achakri.adar.capabilities.AgentExposure;io.github.achakri.adar.contracts.SchemaMigration?;kotlin.Boolean;io.github.achakri.adar.capabilities.AgentResultView<1:1,*>?){}[0]
 
     final val access // io.github.achakri.adar.capabilities/CapabilityDescriptor.access|{}access[0]
         final fun <get-access>(): io.github.achakri.adar.contracts/AccessRequirement // io.github.achakri.adar.capabilities/CapabilityDescriptor.access.<get-access>|<get-access>(){}[0]
+    final val agentAutoApprovable // io.github.achakri.adar.capabilities/CapabilityDescriptor.agentAutoApprovable|{}agentAutoApprovable[0]
+        final fun <get-agentAutoApprovable>(): kotlin/Boolean // io.github.achakri.adar.capabilities/CapabilityDescriptor.agentAutoApprovable.<get-agentAutoApprovable>|<get-agentAutoApprovable>(){}[0]
     final val agentExposure // io.github.achakri.adar.capabilities/CapabilityDescriptor.agentExposure|{}agentExposure[0]
         final fun <get-agentExposure>(): io.github.achakri.adar.capabilities/AgentExposure // io.github.achakri.adar.capabilities/CapabilityDescriptor.agentExposure.<get-agentExposure>|<get-agentExposure>(){}[0]
+    final val agentResult // io.github.achakri.adar.capabilities/CapabilityDescriptor.agentResult|{}agentResult[0]
+        final fun <get-agentResult>(): io.github.achakri.adar.capabilities/AgentResultView<#B, *>? // io.github.achakri.adar.capabilities/CapabilityDescriptor.agentResult.<get-agentResult>|<get-agentResult>(){}[0]
     final val audit // io.github.achakri.adar.capabilities/CapabilityDescriptor.audit|{}audit[0]
         final fun <get-audit>(): io.github.achakri.adar.capabilities/AuditPolicy // io.github.achakri.adar.capabilities/CapabilityDescriptor.audit.<get-audit>|<get-audit>(){}[0]
     final val confirmation // io.github.achakri.adar.capabilities/CapabilityDescriptor.confirmation|{}confirmation[0]

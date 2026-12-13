@@ -25,5 +25,6 @@
 | [0021](0021-security-review.md) | Fixes from the security review | Accepted |
 | [0022](0022-streaming-data.md) | Read-only streams: reducer-started, conflated, no direct model access | Accepted |
 | [0023](0023-second-security-review.md) | Fixes from the second security review | Accepted 2026-12-11 |
+| [0024](0024-bounded-agent-loop.md) | Bounded agent loop: opt-in multi-step requests with runtime-enforced limits | Accepted 2026-12-13 |
 
-The owner accepted records up to 0022 on 2026-12-10 and 0023 on 2026-12-11. A new deviation starts as "Proposed" and needs approval.
+The owner accepted records up to 0022 on 2026-12-10 0023 on 2026-12-11 and 0024 on 2026-12-13. A new deviation starts as "Proposed" and needs approval.

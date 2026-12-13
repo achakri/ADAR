@@ -31,6 +31,26 @@ final class ADARSwiftUITests: XCTestCase {
         XCTAssertTrue(stopped)
     }
 
+    func testAgentProgressIsPublishedAndStopsWhenReleased() {
+        var push: (@MainActor (AnyObject?) -> Void)?
+        nonisolated(unsafe) var stopped = false
+        var screen: ADARScreen<Value, Value>? = ADARScreen(
+            initial: Value(0), watch: { _, _ in {} }, send: { _ in }, lifecycle: { _ in }
+        )
+        XCTAssertNil(screen?.agentActivity)
+        screen?.observeAgentActivity { onActivity in
+            push = onActivity
+            return { stopped = true }
+        }
+        push?(Value(3))
+        XCTAssertEqual((screen?.agentActivity as? Value)?.number, 3)
+        push?(nil)
+        XCTAssertNil(screen?.agentActivity)
+        XCTAssertFalse(stopped)
+        screen = nil
+        XCTAssertTrue(stopped)
+    }
+
     func testEffectsAreQueuedUntilTakenAndTakenOnce() {
         var emit: (@MainActor (AnyObject) -> Void)?
         let screen = ADARScreen<Value, Value>(

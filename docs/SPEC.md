@@ -300,6 +300,8 @@ A user event, lifecycle event, system event, or capability result can trigger pr
 
 No autonomous background planning loops in v1.
 
+> **Amended by ADR-0024 (accepted 2026-12-13):** no autonomous background work. A bounded agent loop may run only inside one interaction started by the user, only while the app is in the foreground and the triggering screen exists, within limits the runtime enforces, and the user can cancel it at any time. A loop never starts or resumes because of a capability result, stream value, lifecycle or system event, host envelope, timer, push message or restored state. The original text above is kept as written.
+
 Multi-step execution within one triggered interaction is permitted.
 
 ## 4.4 adar-context

@@ -26,17 +26,22 @@ public abstract interface class io/github/achakri/adar/contracts/ADARBuiltInEffe
 }
 
 public final class io/github/achakri/adar/contracts/ADARBuiltInEffect$ConfirmationRequired : io/github/achakri/adar/contracts/ADARBuiltInEffect {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/contracts/SideEffect;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/contracts/SideEffect;Ljava/lang/String;Ljava/lang/Integer;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/contracts/SideEffect;Ljava/lang/String;Ljava/lang/Integer;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Lio/github/achakri/adar/contracts/SideEffect;
 	public final fun component4 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/contracts/SideEffect;Ljava/lang/String;)Lio/github/achakri/adar/contracts/ADARBuiltInEffect$ConfirmationRequired;
-	public static synthetic fun copy$default (Lio/github/achakri/adar/contracts/ADARBuiltInEffect$ConfirmationRequired;Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/contracts/SideEffect;Ljava/lang/String;ILjava/lang/Object;)Lio/github/achakri/adar/contracts/ADARBuiltInEffect$ConfirmationRequired;
+	public final fun component5 ()Ljava/lang/Integer;
+	public final fun component6 ()Z
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/contracts/SideEffect;Ljava/lang/String;Ljava/lang/Integer;Z)Lio/github/achakri/adar/contracts/ADARBuiltInEffect$ConfirmationRequired;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/contracts/ADARBuiltInEffect$ConfirmationRequired;Ljava/lang/String;Ljava/lang/String;Lio/github/achakri/adar/contracts/SideEffect;Ljava/lang/String;Ljava/lang/Integer;ZILjava/lang/Object;)Lio/github/achakri/adar/contracts/ADARBuiltInEffect$ConfirmationRequired;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCanAllowForSession ()Z
 	public final fun getCapabilityId ()Ljava/lang/String;
 	public final fun getConfirmationId ()Ljava/lang/String;
 	public final fun getSideEffect ()Lio/github/achakri/adar/contracts/SideEffect;
+	public final fun getStep ()Ljava/lang/Integer;
 	public final fun getSummary ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -1172,6 +1177,9 @@ public final class io/github/achakri/adar/contracts/ExecutionStrategy$DefaultImp
 	public static fun isAvailable (Lio/github/achakri/adar/contracts/ExecutionStrategy;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public abstract interface annotation class io/github/achakri/adar/contracts/ExperimentalADARLoop : java/lang/annotation/Annotation {
+}
+
 public abstract interface class io/github/achakri/adar/contracts/IdGenerator {
 	public static final field Companion Lio/github/achakri/adar/contracts/IdGenerator$Companion;
 	public abstract fun next ()Ljava/lang/String;
@@ -1191,16 +1199,19 @@ public final class io/github/achakri/adar/contracts/IntentComplexity : java/lang
 }
 
 public final class io/github/achakri/adar/contracts/InteractionContext {
-	public fun <init> (Ljava/lang/String;Lio/github/achakri/adar/contracts/ADAREventEnvelope;Lkotlinx/serialization/descriptors/SerialDescriptor;ILjava/util/List;)V
+	public fun <init> (Ljava/lang/String;Lio/github/achakri/adar/contracts/ADAREventEnvelope;Lkotlinx/serialization/descriptors/SerialDescriptor;ILjava/util/List;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Lio/github/achakri/adar/contracts/ADAREventEnvelope;Lkotlinx/serialization/descriptors/SerialDescriptor;ILjava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Lio/github/achakri/adar/contracts/ADAREventEnvelope;
 	public final fun component3 ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public final fun component4 ()I
 	public final fun component5 ()Ljava/util/List;
-	public final fun copy (Ljava/lang/String;Lio/github/achakri/adar/contracts/ADAREventEnvelope;Lkotlinx/serialization/descriptors/SerialDescriptor;ILjava/util/List;)Lio/github/achakri/adar/contracts/InteractionContext;
-	public static synthetic fun copy$default (Lio/github/achakri/adar/contracts/InteractionContext;Ljava/lang/String;Lio/github/achakri/adar/contracts/ADAREventEnvelope;Lkotlinx/serialization/descriptors/SerialDescriptor;ILjava/util/List;ILjava/lang/Object;)Lio/github/achakri/adar/contracts/InteractionContext;
+	public final fun component6 ()Z
+	public final fun copy (Ljava/lang/String;Lio/github/achakri/adar/contracts/ADAREventEnvelope;Lkotlinx/serialization/descriptors/SerialDescriptor;ILjava/util/List;Z)Lio/github/achakri/adar/contracts/InteractionContext;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/contracts/InteractionContext;Ljava/lang/String;Lio/github/achakri/adar/contracts/ADAREventEnvelope;Lkotlinx/serialization/descriptors/SerialDescriptor;ILjava/util/List;ZILjava/lang/Object;)Lio/github/achakri/adar/contracts/InteractionContext;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCorrelationId ()Ljava/lang/String;
+	public final fun getLoop ()Z
 	public final fun getPriorSteps ()Ljava/util/List;
 	public final fun getStep ()I
 	public final fun getTrigger ()Lio/github/achakri/adar/contracts/ADAREventEnvelope;
@@ -1225,19 +1236,26 @@ public final class io/github/achakri/adar/contracts/InteractionOutcome$Companion
 }
 
 public final class io/github/achakri/adar/contracts/InteractionStep {
-	public fun <init> (Ljava/lang/String;ZLkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Lio/github/achakri/adar/contracts/ADARError;)V
+	public fun <init> (Ljava/lang/String;ZLkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Lio/github/achakri/adar/contracts/ADARError;ILio/github/achakri/adar/contracts/StepStatus;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ZLkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Lio/github/achakri/adar/contracts/ADARError;ILio/github/achakri/adar/contracts/StepStatus;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Z
 	public final fun component3 ()Lkotlinx/serialization/json/JsonElement;
 	public final fun component4 ()Lkotlinx/serialization/descriptors/SerialDescriptor;
 	public final fun component5 ()Lio/github/achakri/adar/contracts/ADARError;
-	public final fun copy (Ljava/lang/String;ZLkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Lio/github/achakri/adar/contracts/ADARError;)Lio/github/achakri/adar/contracts/InteractionStep;
-	public static synthetic fun copy$default (Lio/github/achakri/adar/contracts/InteractionStep;Ljava/lang/String;ZLkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Lio/github/achakri/adar/contracts/ADARError;ILjava/lang/Object;)Lio/github/achakri/adar/contracts/InteractionStep;
+	public final fun component6 ()I
+	public final fun component7 ()Lio/github/achakri/adar/contracts/StepStatus;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;ZLkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Lio/github/achakri/adar/contracts/ADARError;ILio/github/achakri/adar/contracts/StepStatus;Ljava/lang/String;)Lio/github/achakri/adar/contracts/InteractionStep;
+	public static synthetic fun copy$default (Lio/github/achakri/adar/contracts/InteractionStep;Ljava/lang/String;ZLkotlinx/serialization/json/JsonElement;Lkotlinx/serialization/descriptors/SerialDescriptor;Lio/github/achakri/adar/contracts/ADARError;ILio/github/achakri/adar/contracts/StepStatus;Ljava/lang/String;ILjava/lang/Object;)Lio/github/achakri/adar/contracts/InteractionStep;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCapabilityId ()Ljava/lang/String;
+	public final fun getCode ()Ljava/lang/String;
 	public final fun getError ()Lio/github/achakri/adar/contracts/ADARError;
 	public final fun getResult ()Lkotlinx/serialization/json/JsonElement;
 	public final fun getResultSchema ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun getStatus ()Lio/github/achakri/adar/contracts/StepStatus;
+	public final fun getStep ()I
 	public final fun getSucceeded ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
@@ -1553,6 +1571,20 @@ public final class io/github/achakri/adar/contracts/SideEffect : java/lang/Enum 
 
 public final class io/github/achakri/adar/contracts/SideEffect$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class io/github/achakri/adar/contracts/StepStatus : java/lang/Enum {
+	public static final field CANCELLED Lio/github/achakri/adar/contracts/StepStatus;
+	public static final field DECLINED Lio/github/achakri/adar/contracts/StepStatus;
+	public static final field DENIED Lio/github/achakri/adar/contracts/StepStatus;
+	public static final field FAILED Lio/github/achakri/adar/contracts/StepStatus;
+	public static final field INVALID Lio/github/achakri/adar/contracts/StepStatus;
+	public static final field OK Lio/github/achakri/adar/contracts/StepStatus;
+	public static final field REFUSED_REPEAT Lio/github/achakri/adar/contracts/StepStatus;
+	public static final field TIMED_OUT Lio/github/achakri/adar/contracts/StepStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/achakri/adar/contracts/StepStatus;
+	public static fun values ()[Lio/github/achakri/adar/contracts/StepStatus;
 }
 
 public final class io/github/achakri/adar/contracts/StrategyKind : java/lang/Enum {

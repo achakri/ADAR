@@ -13,6 +13,13 @@ public interface ADARAppEffect
 @RequiresOptIn(level = RequiresOptIn.Level.ERROR)
 public annotation class InternalADARApi
 
+/**
+ * The bounded agent loop (ADR-0024). Experimental in its first release: its API may change, and it has
+ * had no human security review.
+ */
+@RequiresOptIn(level = RequiresOptIn.Level.WARNING, message = "The bounded agent loop is experimental (ADR-0024)")
+public annotation class ExperimentalADARLoop
+
 /** Extension points for SDK add-ons. */
 @RequiresOptIn(level = RequiresOptIn.Level.WARNING)
 public annotation class ADARExtensionApi

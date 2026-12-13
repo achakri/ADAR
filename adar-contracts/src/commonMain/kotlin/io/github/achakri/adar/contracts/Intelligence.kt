@@ -68,7 +68,12 @@ public data class InteractionContext(
     /** 0 for the first proposal; higher after capability results. */
     val step: Int,
     val priorSteps: List<InteractionStep>,
+    /** A bounded agent loop (ADR-0024): results reach the model as a status, plus what a capability declares safe. */
+    val loop: Boolean = false,
 )
+
+/** How one capability call ended, as a closed set a model can be told without any message text (ADR-0024). */
+public enum class StepStatus { OK, DENIED, DECLINED, INVALID, FAILED, TIMED_OUT, CANCELLED, REFUSED_REPEAT }
 
 /** The outcome of one capability within an interaction. */
 public data class InteractionStep(
@@ -77,6 +82,11 @@ public data class InteractionStep(
     val result: JsonElement?,
     val resultSchema: SerialDescriptor?,
     val error: ADARError?,
+    /** The proposal this call came from; 0 for the first. */
+    val step: Int = 0,
+    val status: StepStatus = if (succeeded) StepStatus.OK else StepStatus.FAILED,
+    /** A short code from a fixed list, never a message or any data. */
+    val code: String? = null,
 )
 
 /** A destination id or event serial name, with its shape and, for a model, what it is for. */
