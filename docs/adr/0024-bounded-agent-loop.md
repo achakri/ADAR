@@ -415,3 +415,17 @@ Step 4 (per-step authorization):
   backgrounding the app no longer leaves a dialog that could start a change later.
 - Not yet: the active-time clock still leaves out steps that change something (the clock stop during
   confirmation needs the phase from step 6), and `AgentActivity` is not published.
+
+Step 5 (what the model sees):
+
+- In loop mode a step's `result` is only the capability's `agentResult` view, encoded by the view's own
+  serializer; without a view it is null and the model sees the status alone. Outside loop mode the full
+  result is still sent, as before. `InteractionContext.loop` tells the context builder which format to use.
+- The loop history entry holds `step`, `capability`, `status`, an optional `code` and an optional `untrusted`
+  view. It has no `succeeded` flag and no error text. A view goes through the same redaction by
+  classification as before, so `SECRET` fields never appear.
+- Caps: 1,200 characters per view and 3,000 for all (`ContextBudget`). A view over its cap is left out whole
+  and the entry says `"truncated": true`; cutting JSON in the middle would produce data nobody wrote. The
+  newest results get the budget first. The smaller on-device caps (400 and 800) are set in step 8.
+- Taint is now decided from what the model saw: a read with no view cannot taint a loop, a view with a string
+  field can.

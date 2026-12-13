@@ -68,6 +68,8 @@ public data class InteractionContext(
     /** 0 for the first proposal; higher after capability results. */
     val step: Int,
     val priorSteps: List<InteractionStep>,
+    /** A bounded agent loop (ADR-0024): results reach the model as a status, plus what a capability declares safe. */
+    val loop: Boolean = false,
 )
 
 /** How one capability call ended, as a closed set a model can be told without any message text (ADR-0024). */

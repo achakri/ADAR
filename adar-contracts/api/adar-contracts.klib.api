@@ -1686,10 +1686,12 @@ final class io.github.achakri.adar.contracts/Destination { // io.github.achakri.
 }
 
 final class io.github.achakri.adar.contracts/InteractionContext { // io.github.achakri.adar.contracts/InteractionContext|null[0]
-    constructor <init>(kotlin/String, io.github.achakri.adar.contracts/ADAREventEnvelope, kotlinx.serialization.descriptors/SerialDescriptor, kotlin/Int, kotlin.collections/List<io.github.achakri.adar.contracts/InteractionStep>) // io.github.achakri.adar.contracts/InteractionContext.<init>|<init>(kotlin.String;io.github.achakri.adar.contracts.ADAREventEnvelope;kotlinx.serialization.descriptors.SerialDescriptor;kotlin.Int;kotlin.collections.List<io.github.achakri.adar.contracts.InteractionStep>){}[0]
+    constructor <init>(kotlin/String, io.github.achakri.adar.contracts/ADAREventEnvelope, kotlinx.serialization.descriptors/SerialDescriptor, kotlin/Int, kotlin.collections/List<io.github.achakri.adar.contracts/InteractionStep>, kotlin/Boolean = ...) // io.github.achakri.adar.contracts/InteractionContext.<init>|<init>(kotlin.String;io.github.achakri.adar.contracts.ADAREventEnvelope;kotlinx.serialization.descriptors.SerialDescriptor;kotlin.Int;kotlin.collections.List<io.github.achakri.adar.contracts.InteractionStep>;kotlin.Boolean){}[0]
 
     final val correlationId // io.github.achakri.adar.contracts/InteractionContext.correlationId|{}correlationId[0]
         final fun <get-correlationId>(): kotlin/String // io.github.achakri.adar.contracts/InteractionContext.correlationId.<get-correlationId>|<get-correlationId>(){}[0]
+    final val loop // io.github.achakri.adar.contracts/InteractionContext.loop|{}loop[0]
+        final fun <get-loop>(): kotlin/Boolean // io.github.achakri.adar.contracts/InteractionContext.loop.<get-loop>|<get-loop>(){}[0]
     final val priorSteps // io.github.achakri.adar.contracts/InteractionContext.priorSteps|{}priorSteps[0]
         final fun <get-priorSteps>(): kotlin.collections/List<io.github.achakri.adar.contracts/InteractionStep> // io.github.achakri.adar.contracts/InteractionContext.priorSteps.<get-priorSteps>|<get-priorSteps>(){}[0]
     final val step // io.github.achakri.adar.contracts/InteractionContext.step|{}step[0]
@@ -1704,7 +1706,8 @@ final class io.github.achakri.adar.contracts/InteractionContext { // io.github.a
     final fun component3(): kotlinx.serialization.descriptors/SerialDescriptor // io.github.achakri.adar.contracts/InteractionContext.component3|component3(){}[0]
     final fun component4(): kotlin/Int // io.github.achakri.adar.contracts/InteractionContext.component4|component4(){}[0]
     final fun component5(): kotlin.collections/List<io.github.achakri.adar.contracts/InteractionStep> // io.github.achakri.adar.contracts/InteractionContext.component5|component5(){}[0]
-    final fun copy(kotlin/String = ..., io.github.achakri.adar.contracts/ADAREventEnvelope = ..., kotlinx.serialization.descriptors/SerialDescriptor = ..., kotlin/Int = ..., kotlin.collections/List<io.github.achakri.adar.contracts/InteractionStep> = ...): io.github.achakri.adar.contracts/InteractionContext // io.github.achakri.adar.contracts/InteractionContext.copy|copy(kotlin.String;io.github.achakri.adar.contracts.ADAREventEnvelope;kotlinx.serialization.descriptors.SerialDescriptor;kotlin.Int;kotlin.collections.List<io.github.achakri.adar.contracts.InteractionStep>){}[0]
+    final fun component6(): kotlin/Boolean // io.github.achakri.adar.contracts/InteractionContext.component6|component6(){}[0]
+    final fun copy(kotlin/String = ..., io.github.achakri.adar.contracts/ADAREventEnvelope = ..., kotlinx.serialization.descriptors/SerialDescriptor = ..., kotlin/Int = ..., kotlin.collections/List<io.github.achakri.adar.contracts/InteractionStep> = ..., kotlin/Boolean = ...): io.github.achakri.adar.contracts/InteractionContext // io.github.achakri.adar.contracts/InteractionContext.copy|copy(kotlin.String;io.github.achakri.adar.contracts.ADAREventEnvelope;kotlinx.serialization.descriptors.SerialDescriptor;kotlin.Int;kotlin.collections.List<io.github.achakri.adar.contracts.InteractionStep>;kotlin.Boolean){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.contracts/InteractionContext.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.github.achakri.adar.contracts/InteractionContext.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // io.github.achakri.adar.contracts/InteractionContext.toString|toString(){}[0]

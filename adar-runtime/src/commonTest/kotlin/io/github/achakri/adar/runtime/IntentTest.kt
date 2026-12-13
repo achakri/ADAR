@@ -540,7 +540,7 @@ class IntentTest {
                 else -> proposal()
             }
         }
-        runADARTest({ assistant(strategy); registerCapability(bump); limits = loopLimits }) {
+        runADARTest({ assistant(strategy, textyFetch()); registerCapability(bump); limits = loopLimits }) {
             screen(Assistant).send(ListEvent.Add(-1))
             runtime.resolveConfirmation(confirmation().confirmationId, true, allowForSession = true)
             awaitIdle()
@@ -625,6 +625,78 @@ class IntentTest {
             runtime.resolveConfirmation(confirmation().confirmationId, false)
             awaitIdle()
             assertEquals(1, strategy.contexts.size)
+        }
+    }
+
+    // ---- what a loop's model sees (ADR-0024, step 5) ----
+
+    @kotlinx.serialization.Serializable
+    private data class Hit(val id: Int)
+
+    private fun viewed(withView: Boolean) = FakeCapability(
+        CapabilityDescriptor(
+            Fetch, "fetch", SideEffect.READ_ONLY, AccessRequirement.None, agentExposure = AgentExposure.PROPOSABLE,
+            agentResult = if (withView) {
+                io.github.achakri.adar.capabilities.AgentResultView<String, Hit>(Hit.serializer()) { Hit(it.length) }
+            } else {
+                null
+            },
+        ),
+    ) { query: String, _ -> CapabilityResult.Success("secret-looking:$query") }
+
+    @kotlinx.serialization.Serializable
+    private data class Named(val name: String)
+
+    /** A read whose view holds text, so a loop that used it has shown the model words from outside. */
+    private fun textyFetch() = FakeCapability(
+        CapabilityDescriptor(
+            Fetch, "fetch", SideEffect.READ_ONLY, AccessRequirement.None, agentExposure = AgentExposure.PROPOSABLE,
+            agentResult = io.github.achakri.adar.capabilities.AgentResultView<String, Named>(Named.serializer()) { Named(it) },
+        ),
+    ) { query: String, _ -> CapabilityResult.Success(query) }
+
+    private fun seenAfterOneRead(capability: FakeCapability<String, String>, loop: Boolean): io.github.achakri.adar.contracts.InteractionStep {
+        val strategy = Scripted { context -> if (context.interaction.step == 0) proposal(Fetch.command("q")) else proposal() }
+        var seen: io.github.achakri.adar.contracts.InteractionStep? = null
+        runADARTest({
+            assistant(strategy, capability)
+            if (loop) limits = loopLimits
+        }) {
+            ask()
+            seen = strategy.contexts[1].interaction.priorSteps.single()
+        }
+        return checkNotNull(seen)
+    }
+
+    @Test
+    fun inALoopTheModelSeesNoResultUnlessTheCapabilityOffersAView() {
+        val without = seenAfterOneRead(viewed(false), loop = true)
+        assertEquals(null, without.result)
+        assertEquals(io.github.achakri.adar.contracts.StepStatus.OK, without.status)
+        val with = seenAfterOneRead(viewed(true), loop = true)
+        assertEquals("""{"id":${"secret-looking:q".length}}""", with.result.toString())
+    }
+
+    @Test
+    fun withoutLoopLimitsTheModelStillSeesTheFullResult() {
+        val seen = seenAfterOneRead(viewed(false), loop = false)
+        assertEquals("\"secret-looking:q\"", seen.result.toString())
+    }
+
+    @Test
+    fun aLoopThatSawNoTextIsNotTaintedAndOneThatDidIs() {
+        val bump = bump(auto = true)
+        val strategy = Scripted { context -> if (context.interaction.step == 0) proposal(Fetch.command("a")) else proposal(Bump.command("b")) }
+        // The read has no view, so the model saw only "OK": the change may be allowed for the session.
+        runADARTest({ assistant(strategy, viewed(false)); registerCapability(bump); limits = loopLimits }) {
+            screen(Assistant).send(ListEvent.Add(-1))
+            assertEquals(true, confirmation().canAllowForSession)
+        }
+        // A view with a string field is text the model read: no offer.
+        val texty = textyFetch()
+        runADARTest({ assistant(strategy, texty); registerCapability(bump); limits = loopLimits }) {
+            screen(Assistant).send(ListEvent.Add(-1))
+            assertEquals(false, confirmation().canAllowForSession)
         }
     }
 

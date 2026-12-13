@@ -8,6 +8,7 @@ import io.github.achakri.adar.runtime.AgentLoopLimits
 import io.github.achakri.adar.runtime.LoopEndReason
 import kotlinx.coroutines.withTimeoutOrNull
 import io.github.achakri.adar.contracts.StepStatus
+import io.github.achakri.adar.capabilities.AgentResultView
 import kotlinx.serialization.descriptors.PolymorphicKind
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -377,7 +378,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
             ),
             InteractionContext(
                 current.trigger.correlationId, current.trigger, definition.eventSerializer.descriptor,
-                current.step, current.history.toList(),
+                current.step, current.history.toList(), intents.loopMode,
             ),
         )
     }
@@ -570,11 +571,27 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         @Suppress("UNCHECKED_CAST")
         val serializer = executor.descriptorOf(capabilityId)?.key?.output as KSerializer<Any?>?
         return when (result) {
-            is CapabilityResult.Success -> InteractionStep(
-                capabilityId, true,
-                serializer?.let { ADARProtocol.json.encodeToJsonElement(it, result.value) },
-                serializer?.descriptor, null, step = stepNumber,
-            )
+            is CapabilityResult.Success -> if (intents.loopMode) {
+                // In a loop the model sees only what the capability's own view says, or nothing but "OK".
+                @Suppress("UNCHECKED_CAST")
+                val view = executor.descriptorOf(capabilityId)?.agentResult as AgentResultView<Any?, Any?>?
+                val projected = view?.let {
+                    try {
+                        ADARProtocol.json.encodeToJsonElement(it.serializer, it.project(result.value))
+                    } catch (e: Exception) {
+                        null // A view that fails is no view.
+                    }
+                }
+                InteractionStep(
+                    capabilityId, true, projected, projected?.let { view?.serializer?.descriptor }, null, step = stepNumber,
+                )
+            } else {
+                InteractionStep(
+                    capabilityId, true,
+                    serializer?.let { ADARProtocol.json.encodeToJsonElement(it, result.value) },
+                    serializer?.descriptor, null, step = stepNumber,
+                )
+            }
             is CapabilityResult.Failure -> InteractionStep(
                 capabilityId, false, null, null, result.error,
                 step = stepNumber, status = statusOf(result.error), code = codeOf(result.error),
