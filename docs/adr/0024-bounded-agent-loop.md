@@ -370,3 +370,18 @@ Decisions 1–10 above, and also:
   model never writes text the user reads as fact.
 - Should `BOUNDED_LOOP` be marked experimental for its first release, with a new opt-in marker next to
   `ADARExtensionApi`? Recommendation: yes.
+
+## Implementation notes
+
+Step 2 (budgets and end reasons):
+
+- Active time counts model calls and read-only capability calls. A step that changes something is left
+  out of it, because its time may include waiting for the user's confirmation; the total budget still
+  covers it. Step 4 adds confirmation tracking, after which these steps are counted too.
+- A model call after the first is cut off when it would pass the active budget. The first call keeps the
+  routing timeouts it had before.
+- `AgentLoopEnded` telemetry is sent only for interactions where a model made at least one proposal. An
+  interaction cancelled before its first proposal is not reported, because its kind is not known yet.
+  `SCREEN_DISPOSED`, `SESSION_CHANGED` and `NAVIGATED` are not reported yet.
+- Without `RuntimeLimits.agentLoop`, the reactive behaviour keeps `maxAgentSteps` and gains the default
+  time budgets (decision 10).

@@ -1,8 +1,12 @@
-@file:OptIn(InternalADARApi::class)
+@file:OptIn(InternalADARApi::class, ExperimentalADARLoop::class)
 
 package io.github.achakri.adar.runtime.internal
 
 import kotlinx.serialization.json.JsonElement
+import io.github.achakri.adar.contracts.ExperimentalADARLoop
+import io.github.achakri.adar.runtime.AgentLoopLimits
+import io.github.achakri.adar.runtime.LoopEndReason
+import kotlinx.coroutines.withTimeoutOrNull
 import io.github.achakri.adar.observability.RecordedEntry
 import io.github.achakri.adar.capabilities.CommandOrigin
 import io.github.achakri.adar.contracts.ADARContext
@@ -60,7 +64,10 @@ import kotlin.time.TimeSource
 internal sealed interface LaneMessage {
     class Event(val envelope: ADAREventEnvelope, val decoded: Any?) : LaneMessage
     class Result(val token: Long, val result: CapabilityResult<Any?>) : LaneMessage
-    class Proposed(val interaction: Long, val outcome: StrategyOutcome) : LaneMessage
+    class Proposed(val interaction: Long, val outcome: StrategyOutcome, val millis: Long = 0) : LaneMessage
+
+    /** A model call ran past the loop's active time budget and was cancelled. */
+    class LoopTimedOut(val interaction: Long) : LaneMessage
 
     /** The app went to the background: stop thinking. */
     data object StopInteractions : LaneMessage
@@ -101,9 +108,18 @@ private class Interaction<E>(
     val event: E,
     val trigger: ADAREventEnvelope,
     val intent: EventClass.Intent,
+    val startedAt: Long,
 ) {
     var kind: StrategyKind = StrategyKind.DETERMINISTIC
     var step = 0
+
+    /** Model time, plus the time of read-only calls. Time that may be spent waiting for the user is left out. */
+    var activeMillis = 0L
+    var dispatchedAt = 0L
+    var stepReadOnly = true
+
+    /** Proposals so far that changed, or asked to change, something. */
+    var mutations = 0
     var financialAsked = 0
     val history = mutableListOf<InteractionStep>()
     val awaiting = mutableListOf<String>()
@@ -113,7 +129,7 @@ private class Interaction<E>(
 /** What the lane needs from the runtime to handle intents. */
 internal class IntentServices(
     val runner: InteractionRunner,
-    val maxSteps: Int,
+    val loop: AgentLoopLimits,
     val surroundings: () -> Pair<ApplicationContext, NavigationContext>,
     /** Null when a proposal may navigate to the destination. */
     val checkDestination: (Destination) -> ADARError?,
@@ -239,7 +255,9 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
                 deliver(work.capabilityId, work.correlationId, work.interaction, work.origin, work.keyScope, message.result)
             }
             is LaneMessage.Proposed -> proposed(message)
-            LaneMessage.StopInteractions -> abandonInteraction()
+            is LaneMessage.LoopTimedOut -> interaction?.takeIf { it.id == message.interaction }
+                ?.let { complete(it, LoopEndReason.TIME_LIMIT) }
+            LaneMessage.StopInteractions -> abandonInteraction(LoopEndReason.BACKGROUNDED)
             is LaneMessage.Cancel -> cancelWork(message.correlationId)
             is LaneMessage.Effect -> effects.trySend(message.effect)
             is LaneMessage.StreamReady -> streams.drain(message.key, message.generation)
@@ -297,8 +315,11 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         // Only events from outside can be intents, so results and proposals can never loop.
         val classifier = definition.classifier ?: return
         val intent = guarded(envelope.correlationId) { classifier(event) } as? EventClass.Intent ?: return
-        interaction?.job?.cancel()
-        val next = Interaction(nextInteraction++, event, envelope, intent)
+        interaction?.let { old ->
+            old.job?.cancel()
+            ended(old, LoopEndReason.SUPERSEDED)
+        }
+        val next = Interaction(nextInteraction++, event, envelope, intent, environment.clock.nowMillis())
         interaction = next
         think(next)
     }
@@ -311,12 +332,19 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         val context = guarded(current.trigger.correlationId) { context(current) } ?: return
         val trigger = current.trigger
         current.job = scope.launch {
+            val started = environment.clock.nowMillis()
             val outcome = if (current.step == 0) {
                 intents.runner.run(trigger, context, current.intent)
             } else {
-                intents.runner.attempt(current.kind, trigger, context)
+                // A follow-up model call may not outlast what is left of the active time budget.
+                val left = (intents.loop.activeBudget.inWholeMilliseconds - current.activeMillis).coerceAtLeast(1)
+                withTimeoutOrNull(left) { intents.runner.attempt(current.kind, trigger, context) }
             }
-            inbox.trySend(LaneMessage.Proposed(current.id, outcome))
+            if (outcome == null) {
+                inbox.trySend(LaneMessage.LoopTimedOut(current.id))
+            } else {
+                inbox.trySend(LaneMessage.Proposed(current.id, outcome, environment.clock.nowMillis() - started))
+            }
         }
     }
 
@@ -342,6 +370,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     private fun proposed(message: LaneMessage.Proposed) {
         val current = interaction?.takeIf { it.id == message.interaction } ?: return
         current.kind = message.outcome.kind
+        current.activeMillis += message.millis
         val correlationId = current.trigger.correlationId
         recorder.record {
             val commands = (message.outcome.result as? ExecutionResult.Proposal)?.commands
@@ -354,7 +383,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         // Rules are application code; anything else is untrusted and checked again here.
         val trusted = current.kind == StrategyKind.DETERMINISTIC
         val commands = when (val result = message.outcome.result) {
-            is ExecutionResult.Failed -> return fail(current, result.error)
+            is ExecutionResult.Failed -> return fail(current, result.error, LoopEndReason.MODEL_ERROR)
             is ExecutionResult.Proposal -> result.commands
         }
         val financial = commands.count {
@@ -364,9 +393,11 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         if (!trusted && (!acceptable(commands) || current.financialAsked + financial > 1)) {
             val error = ADARError.InvalidModelOutput(null, listOf("proposal refused by the runtime"))
             environment.record { TelemetryEvent.ExecutionFailed(it, correlationId, error) }
-            return fail(current, error)
+            return fail(current, error, LoopEndReason.PROPOSAL_REFUSED)
         }
         current.financialAsked += financial
+        current.stepReadOnly = commands.none { it is ADARCommand.Invoke && executor.sideEffectOf(it.capabilityId) != SideEffect.READ_ONLY }
+        if (!current.stepReadOnly) current.mutations++
         val origin = if (trusted) CommandOrigin.REDUCER else CommandOrigin.AGENT
         commands.forEachIndexed { position, command ->
             val index = current.step * 10 + position
@@ -388,6 +419,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
                 }
             }
         }
+        current.dispatchedAt = environment.clock.nowMillis()
         if (current.awaiting.isEmpty()) complete(current)
     }
 
@@ -414,23 +446,34 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     }
 
     /** After the first step, work has already happened, so the interaction simply ends. */
-    private fun fail(current: Interaction<E>, error: ADARError) {
-        if (current.step > 0) return complete(current)
+    private fun fail(current: Interaction<E>, error: ADARError, reason: LoopEndReason) {
+        if (current.step > 0) return complete(current, reason)
         interaction = null
+        ended(current, reason)
         val event = guarded(current.trigger.correlationId) { definition.intentFallback?.invoke(current.event, error) }
         if (event != null) apply(event, current.trigger.correlationId, UpdateSource.EVENT)
     }
 
-    private fun complete(current: Interaction<E>) {
+    /** Tells telemetry how a model-driven interaction ended. Rules never form a loop, so they are not reported. */
+    private fun ended(current: Interaction<E>, reason: LoopEndReason) {
+        if (current.kind == StrategyKind.DETERMINISTIC) return
+        environment.record {
+            TelemetryEvent.AgentLoopEnded(it, current.trigger.correlationId, reason.name, current.step + 1, current.mutations)
+        }
+    }
+
+    private fun complete(current: Interaction<E>, reason: LoopEndReason = LoopEndReason.DONE) {
         interaction = null
+        ended(current, reason)
         val event = guarded(current.trigger.correlationId) { definition.intentCompleted?.invoke(current.event) }
         if (event != null) apply(event, current.trigger.correlationId, UpdateSource.EVENT)
     }
 
-    private fun abandonInteraction() {
+    private fun abandonInteraction(reason: LoopEndReason) {
         val current = interaction ?: return
         current.job?.cancel()
         interaction = null
+        ended(current, reason)
         val correlationId = current.trigger.correlationId
         environment.record { TelemetryEvent.Cancelled(it, correlationId, CancellationScope.UI) }
         val error = ADARError.OperationCancelled(correlationId, CancellationScope.UI)
@@ -443,11 +486,18 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
         if (!current.awaiting.remove(capabilityId)) return
         current.history += step(capabilityId, result)
         if (current.awaiting.isNotEmpty()) return
-        if (current.kind != StrategyKind.DETERMINISTIC && current.step + 1 < intents.maxSteps) {
-            current.step++
-            think(current)
-        } else {
-            complete(current)
+        val now = environment.clock.nowMillis()
+        if (current.stepReadOnly) current.activeMillis += (now - current.dispatchedAt).coerceAtLeast(0)
+        val limits = intents.loop
+        when {
+            current.kind == StrategyKind.DETERMINISTIC -> complete(current)
+            current.step + 1 >= limits.maxSteps -> complete(current, LoopEndReason.STEP_LIMIT)
+            current.activeMillis >= limits.activeBudget.inWholeMilliseconds ||
+                now - current.startedAt >= limits.totalBudget.inWholeMilliseconds -> complete(current, LoopEndReason.TIME_LIMIT)
+            else -> {
+                current.step++
+                think(current)
+            }
         }
     }
 
@@ -612,7 +662,7 @@ internal class ScreenInstance<P, S : ADARScreenState, E : ADARScreenEvent>(
     private fun cancelWork(correlationId: String) {
         streams.cancel(correlationId)
         operations.cancel(correlationId)
-        if (interaction?.trigger?.correlationId == correlationId) abandonInteraction()
+        if (interaction?.trigger?.correlationId == correlationId) abandonInteraction(LoopEndReason.CANCELLED)
         val matching = pending.filterValues { it.correlationId == correlationId }.keys.toList()
         if (matching.isEmpty()) return
         environment.record { TelemetryEvent.Cancelled(it, correlationId, CancellationScope.UI) }

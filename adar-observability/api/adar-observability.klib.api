@@ -344,6 +344,33 @@ sealed interface io.github.achakri.adar.observability/TelemetryEvent { // io.git
     abstract val timestampMillis // io.github.achakri.adar.observability/TelemetryEvent.timestampMillis|{}timestampMillis[0]
         abstract fun <get-timestampMillis>(): kotlin/Long // io.github.achakri.adar.observability/TelemetryEvent.timestampMillis.<get-timestampMillis>|<get-timestampMillis>(){}[0]
 
+    final class AgentLoopEnded : io.github.achakri.adar.observability/TelemetryEvent { // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded|null[0]
+        constructor <init>(kotlin/Long, kotlin/String?, kotlin/String, kotlin/Int, kotlin/Int) // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.<init>|<init>(kotlin.Long;kotlin.String?;kotlin.String;kotlin.Int;kotlin.Int){}[0]
+
+        final val correlationId // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.correlationId|{}correlationId[0]
+            final fun <get-correlationId>(): kotlin/String? // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.correlationId.<get-correlationId>|<get-correlationId>(){}[0]
+        final val level // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.level|{}level[0]
+            final fun <get-level>(): io.github.achakri.adar.observability/DiagnosticLevel // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.level.<get-level>|<get-level>(){}[0]
+        final val mutations // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.mutations|{}mutations[0]
+            final fun <get-mutations>(): kotlin/Int // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.mutations.<get-mutations>|<get-mutations>(){}[0]
+        final val reason // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.reason.<get-reason>|<get-reason>(){}[0]
+        final val steps // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.steps|{}steps[0]
+            final fun <get-steps>(): kotlin/Int // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.steps.<get-steps>|<get-steps>(){}[0]
+        final val timestampMillis // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.timestampMillis|{}timestampMillis[0]
+            final fun <get-timestampMillis>(): kotlin/Long // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.timestampMillis.<get-timestampMillis>|<get-timestampMillis>(){}[0]
+
+        final fun component1(): kotlin/Long // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.component1|component1(){}[0]
+        final fun component2(): kotlin/String? // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.component2|component2(){}[0]
+        final fun component3(): kotlin/String // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.component3|component3(){}[0]
+        final fun component4(): kotlin/Int // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.component4|component4(){}[0]
+        final fun component5(): kotlin/Int // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.component5|component5(){}[0]
+        final fun copy(kotlin/Long = ..., kotlin/String? = ..., kotlin/String = ..., kotlin/Int = ..., kotlin/Int = ...): io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.copy|copy(kotlin.Long;kotlin.String?;kotlin.String;kotlin.Int;kotlin.Int){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.achakri.adar.observability/TelemetryEvent.AgentLoopEnded.toString|toString(){}[0]
+    }
+
     final class AuthorizationDecided : io.github.achakri.adar.observability/TelemetryEvent { // io.github.achakri.adar.observability/TelemetryEvent.AuthorizationDecided|null[0]
         constructor <init>(kotlin/Long, kotlin/String?, kotlin/String, kotlin/String, kotlin/Boolean, io.github.achakri.adar.contracts/DenialReason?) // io.github.achakri.adar.observability/TelemetryEvent.AuthorizationDecided.<init>|<init>(kotlin.Long;kotlin.String?;kotlin.String;kotlin.String;kotlin.Boolean;io.github.achakri.adar.contracts.DenialReason?){}[0]
 

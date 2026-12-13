@@ -1,9 +1,11 @@
-@file:OptIn(InternalADARApi::class, ADARExtensionApi::class)
+@file:OptIn(InternalADARApi::class, ADARExtensionApi::class, ExperimentalADARLoop::class)
 
 package io.github.achakri.adar.runtime.internal
 
 import io.github.achakri.adar.observability.RecordedEntry
 import io.github.achakri.adar.contracts.ADARExtensionApi
+import io.github.achakri.adar.contracts.ExperimentalADARLoop
+import io.github.achakri.adar.runtime.AgentLoopLimits
 import io.github.achakri.adar.contracts.ApplicationContext
 import io.github.achakri.adar.contracts.ExecutionStrategy
 import io.github.achakri.adar.contracts.NavigationContext
@@ -180,7 +182,8 @@ internal class DefaultADARRuntime(private val config: ADARConfigBuilder) : ADARA
 
     private val intents = IntentServices(
         runner,
-        config.limits.maxAgentSteps,
+        // Without loop limits, the reactive behaviour keeps its step count and gains the time budgets (ADR-0024).
+        config.limits.agentLoop ?: AgentLoopLimits(maxSteps = config.limits.maxAgentSteps.coerceIn(1, AgentLoopLimits.MAX_STEPS)),
         surroundings = { surroundings() },
         checkDestination = { coordinator.validate(it, NavigationOrigin.AGENT, sessionFlow.value) },
     )

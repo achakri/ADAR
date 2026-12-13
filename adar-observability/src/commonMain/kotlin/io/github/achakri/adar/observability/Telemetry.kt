@@ -118,6 +118,14 @@ public sealed interface TelemetryEvent {
         override val level: DiagnosticLevel get() = DiagnosticLevel.ERRORS
     }
 
+    /** A model-driven interaction ended. [reason] is the name of a fixed list; it holds no text from a model. */
+    public data class AgentLoopEnded(
+        override val timestampMillis: Long, override val correlationId: String?,
+        val reason: String, val steps: Int, val mutations: Int,
+    ) : TelemetryEvent {
+        override val level: DiagnosticLevel get() = DiagnosticLevel.STANDARD
+    }
+
     public data class InteractionCompleted(
         override val timestampMillis: Long, override val correlationId: String?, val result: ADARExecutionResult,
     ) : TelemetryEvent {

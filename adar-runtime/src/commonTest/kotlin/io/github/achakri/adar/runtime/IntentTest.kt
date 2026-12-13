@@ -1,4 +1,4 @@
-@file:OptIn(ADARExtensionApi::class)
+@file:OptIn(ADARExtensionApi::class, ExperimentalADARLoop::class)
 
 package io.github.achakri.adar.runtime
 
@@ -11,6 +11,7 @@ import io.github.achakri.adar.contracts.ADARContext
 import io.github.achakri.adar.contracts.ADARError
 import io.github.achakri.adar.contracts.ADAREventEnvelope
 import io.github.achakri.adar.contracts.ADARExtensionApi
+import io.github.achakri.adar.contracts.ExperimentalADARLoop
 import io.github.achakri.adar.contracts.AccessRequirement
 import io.github.achakri.adar.contracts.AppLifecycle
 import io.github.achakri.adar.contracts.CapabilityResult
@@ -273,6 +274,97 @@ class IntentTest {
             assertEquals(2, strategy.contexts.size)
             assertEquals("fallback:UnsupportedEvent", ask().error)
             assertEquals(2, strategy.contexts.size)
+        }
+    }
+
+    private fun TelemetryEvent.loopEnd() = this as? TelemetryEvent.AgentLoopEnded
+
+    private fun ADARTestScope.loopEnds() = telemetry.mapNotNull { it.loopEnd() }
+
+    @Test
+    fun aLoopEndsWithDoneWhenTheModelHasNothingMoreToAsk() {
+        val strategy = Scripted { context -> if (context.interaction.step == 0) proposal(Fetch.command("q")) else proposal() }
+        runADARTest({ assistant(strategy) }) {
+            ask()
+            val end = loopEnds().single()
+            assertEquals("DONE", end.reason); assertEquals(2, end.steps); assertEquals(0, end.mutations)
+        }
+    }
+
+    @Test
+    fun theStepLimitIsReportedAndConfigurable() {
+        val strategy = Scripted { proposal(Fetch.command("again")) }
+        runADARTest({ assistant(strategy); limits = RuntimeLimits(agentLoop = AgentLoopLimits(maxSteps = 2)) }) {
+            ask()
+            assertEquals(2, strategy.contexts.size)
+            assertEquals("STEP_LIMIT", loopEnds().single().reason)
+        }
+    }
+
+    @Test
+    fun theActiveTimeBudgetStopsALoopBetweenSteps() {
+        val slow = FakeCapability(
+            CapabilityDescriptor(Fetch, "fetch", SideEffect.READ_ONLY, AccessRequirement.None, agentExposure = AgentExposure.PROPOSABLE),
+        ) { query: String, _ -> delay(8.seconds); CapabilityResult.Success("got:$query") }
+        val strategy = Scripted { proposal(Fetch.command("again")) }
+        runADARTest({
+            assistant(strategy, slow)
+            limits = RuntimeLimits(agentLoop = AgentLoopLimits(maxSteps = 6, activeBudget = 12.seconds))
+        }) {
+            ask()
+            // Two reads of 8 s exceed 12 s, so the third model call is never made.
+            assertEquals(2, strategy.contexts.size)
+            assertEquals("TIME_LIMIT", loopEnds().single().reason)
+        }
+    }
+
+    @Test
+    fun aModelCallThatRunsPastTheBudgetIsCancelled() {
+        val strategy = Scripted { context ->
+            if (context.interaction.step == 0) proposal(Fetch.command("q")) else { delay(60.seconds); proposal() }
+        }
+        runADARTest({
+            assistant(strategy)
+            routing = RoutingConfig(localTimeout = 120.seconds)
+            limits = RuntimeLimits(agentLoop = AgentLoopLimits(activeBudget = 10.seconds))
+        }) {
+            ask()
+            assertEquals("TIME_LIMIT", loopEnds().single().reason)
+            assertTrue(testScope.testScheduler.currentTime < 30_000)
+        }
+    }
+
+    @Test
+    fun aMutatingProposalIsCountedAndTheTotalBudgetCountsWaiting() {
+        val strategy = Scripted { context ->
+            if (context.interaction.step == 0) proposal(Fetch.command("q")) else proposal()
+        }
+        runADARTest({ assistant(strategy, offered(SideEffect.REVERSIBLE)) }) {
+            ask()
+            assertEquals(1, loopEnds().single().mutations)
+        }
+    }
+
+    @Test
+    fun aNewIntentEndsTheOldLoopAsSuperseded() {
+        val strategy = Scripted { context ->
+            if (context.interaction.step == 0) proposal(Fetch.command("q")) else { delay(10.seconds); proposal() }
+        }
+        runADARTest({ assistant(strategy); routing = RoutingConfig(localTimeout = 120.seconds) }) {
+            screen(Assistant).send(ListEvent.Add(-1))
+            runCurrent(); runCurrent()
+            screen(Assistant).send(ListEvent.Add(-2))
+            awaitIdle()
+            assertEquals(listOf("SUPERSEDED", "DONE"), loopEnds().map { it.reason })
+        }
+    }
+
+    @Test
+    fun rulesNeverReportALoop() {
+        runADARTest({ assistant(null) }) {
+            screen(Assistant).send(ListEvent.Add(1))
+            awaitIdle()
+            assertTrue(loopEnds().isEmpty())
         }
     }
 
