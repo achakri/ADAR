@@ -1,6 +1,6 @@
 # Publishing and installing ADAR
 
-**Version 0.2.0 is hosted in GitHub Packages** and tagged `0.2.0` in this repository. GitHub asks for a token to
+**Version 0.2.1 is hosted in GitHub Packages** and tagged `0.2.1` in this repository. GitHub asks for a token to
 download, even though the repository and packages are public.
 
 0.2.0 renamed the group and Kotlin packages from `io.adar` to `io.github.achakri` (source code:
@@ -23,7 +23,7 @@ Android apps use the JVM variant of the Kotlin modules.
 
 `./gradlew clean` deletes `build/repo`. Copy it elsewhere to keep a version.
 
-For a local pre-release that is never uploaded, pass `-PadarVersion=0.2.1-appscoped.1` (overrides the catalog version
+For a local pre-release that is never uploaded, pass `-PadarVersion=0.2.2-dev.1` (overrides the catalog version
 for every module), then use `build/repo` as a local Maven folder.
 
 To upload a new version, change `adar` in `gradle/libs.versions.toml`, then:
@@ -54,9 +54,9 @@ dependencyResolutionManagement {
 }
 
 // the shared module
-commonMain.dependencies { api("io.github.achakri:adar-runtime:0.2.0") }
+commonMain.dependencies { api("io.github.achakri:adar-runtime:0.2.1") }
 // the Android app
-implementation("io.github.achakri:adar-compose:0.2.0")
+implementation("io.github.achakri:adar-compose:0.2.1")
 ```
 
 Each user creates a GitHub token (classic) with `read:packages` and puts it in **their own**
@@ -67,7 +67,7 @@ adarUsername=<github login>
 adarPassword=<token>
 ```
 
-For iOS, add the Swift package `https://github.com/achakri/ADAR` at version `0.2.0` and choose the
+For iOS, add the Swift package `https://github.com/achakri/ADAR` at version `0.2.1` and choose the
 products. Xcode needs to be signed in to GitHub, or use your git login with `-scmProvider system`. Export the ADAR
 modules from your own shared framework as `samples/shared` does, and copy
 `samples/ios-app/Sources/ADARBridge.swift`.
